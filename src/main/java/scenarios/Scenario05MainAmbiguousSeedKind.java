@@ -50,8 +50,7 @@ public final class Scenario05MainAmbiguousSeedKind {
         workspace.provision("flight-01", "FlightBooking", flights);
 
         faber.agent.LlmProfile profile = ProfileParser.fetchProfile(args);
-        System.out.println("[faber] llm profile: " + profile.name + " (" + profile.provider + ", model " + profile.modelId + "), prompt " + profile.promptId());
-        System.out.println("[faber] llm: " + profile.describeSettings());
+        ProfileParser.announce(profile);
 
         Agent agent = new Agent("agent-0", profile, new SeedGoal("track-preferences",
                 "Keep track of any standing preferences this user mentions — for example, seat or "

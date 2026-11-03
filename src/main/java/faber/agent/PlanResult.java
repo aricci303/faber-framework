@@ -63,6 +63,23 @@ public final class PlanResult {
      * GoalLedger's own doc for the history of why this replaced an
      * earlier, less reliable approach.
      */
+    /** A reflex (ReflexMode): the operation the harness performs when the trigger's signal arrives (parameters may take {name} from the signal's declared values), and the reason the agent gives for its being safe to do without thinking again. */
+    public static final class ReflexSpec {
+        public final String artifactId, operationName, reason; public final java.util.Map<String, String> parameters;
+        ReflexSpec(String artifactId, String operationName, java.util.Map<String, String> parameters, String reason) { this.artifactId = artifactId; this.operationName = operationName; this.parameters = parameters; this.reason = reason; }
+
+        static ReflexSpec parse(Object obj) {
+            if (!(obj instanceof JSONObject)) throw new IllegalStateException("the field \"reflex\" of a pending_trigger must be an object with an \"operation\" and a \"reason\", but it is " + typeName(obj) + ": " + obj);
+            JSONObject r = (JSONObject) obj; Object opObj = r.opt("operation");
+            if (!(opObj instanceof JSONObject)) throw new IllegalStateException("a reflex needs an \"operation\" object: {\"artifact_id\": ..., \"operation_name\": ..., \"parameters\": {...}}");
+            JSONObject op = (JSONObject) opObj; java.util.Map<String, String> params = new java.util.LinkedHashMap<>();
+            JSONObject pj = op.optJSONObject("parameters"); if (pj != null) for (String k : pj.keySet()) params.put(k, String.valueOf(pj.get(k)));
+            String reason = optStr(r, "reason");
+            if (reason == null || reason.isBlank()) throw new IllegalStateException("a reflex needs a \"reason\": why this operation is safe to do without thinking again");
+            return new ReflexSpec(reqStr(op, "artifact_id"), reqStr(op, "operation_name"), params, reason.trim());
+        }
+    }
+
     public static final class TriggerSpec {
         public final String condition;
         public final String plannedAction;
@@ -72,10 +89,19 @@ public final class PlanResult {
         public final String signalValueContains;
         public final String operationName;
         public final boolean recurring;
+        /** Null unless ReflexMode is on and the trigger carries one. */
+        public final ReflexSpec reflex;
 
         TriggerSpec(String condition, String plannedAction, String signalArtifactId,
                     String signalName, java.util.List<String> signalNameAlternatives,
                     String signalValueContains, String operationName, boolean recurring) {
+            this(condition, plannedAction, signalArtifactId, signalName, signalNameAlternatives, signalValueContains, operationName, recurring, null);
+        }
+
+        TriggerSpec(String condition, String plannedAction, String signalArtifactId,
+                    String signalName, java.util.List<String> signalNameAlternatives,
+                    String signalValueContains, String operationName, boolean recurring, ReflexSpec reflex) {
+            this.reflex = reflex;
             this.condition = condition;
             this.plannedAction = plannedAction;
             this.signalArtifactId = signalArtifactId;
@@ -102,8 +128,9 @@ public final class PlanResult {
             String signalValueContains = optStr(t, "signal_value_contains");
             String operationName = optStr(t, "operation_name");
             boolean recurring = t.optBoolean("recurring", false);
+            ReflexSpec reflex = ReflexMode.enabled() && t.has("reflex") && !t.isNull("reflex") ? ReflexSpec.parse(t.get("reflex")) : null;     // not even read with the mode off
             return new TriggerSpec(condition, plannedAction, signalArtifactId, signalName,
-                    signalNameAlternatives, signalValueContains, operationName, recurring);
+                    signalNameAlternatives, signalValueContains, operationName, recurring, reflex);
         }
     }
 
@@ -122,6 +149,38 @@ public final class PlanResult {
      * ACHIEVEMENT (has a terminal state) or MAINTENANCE (a standing
      * condition with none) — see GoalKind's own doc.
      */
+    /** A step of reasoning on a goal (ReasoningMode): what this step did; optionally when or on what the agent will stop and decide (advisory: read by the scorers, not tracked), and how many steps it expects. */
+    public static final class ReasoningSpec {
+        public final String step, decideBy;
+        public final Integer stepsPlanned;
+        ReasoningSpec(String step, String decideBy, Integer stepsPlanned) { this.step = step; this.decideBy = decideBy; this.stepsPlanned = stepsPlanned; }
+
+        static ReasoningSpec parse(Object obj) {
+            if (!(obj instanceof JSONObject)) throw new IllegalStateException("the field \"reasoning\" must be an object with a \"step\", but it is " + typeName(obj) + ": " + obj);
+            JSONObject d = (JSONObject) obj; Integer planned = null;
+            if (d.has("steps_planned") && !d.isNull("steps_planned")) {
+                Object n = d.get("steps_planned");
+                if (!(n instanceof Number)) throw new IllegalStateException("the field \"steps_planned\" of a reasoning must be a number, but it is " + typeName(n) + ": " + n);
+                planned = ((Number) n).intValue();
+            }
+            return new ReasoningSpec(reqStr(d, "step"), optStr(d, "decide_by"), planned);
+        }
+    }
+
+    /** The reactivity a task asks for (Reactivity): a level, and optionally what the agent must stay reactive to. A bare text ("high") is accepted as the level. */
+    public static final class ReactivitySpec {
+        public final Reactivity level;
+        public final String to;
+        ReactivitySpec(Reactivity level, String to) { this.level = level; this.to = to; }
+
+        static ReactivitySpec parse(Object obj) {
+            if (obj instanceof String) return new ReactivitySpec(Reactivity.fromJsonValue((String) obj), null);
+            if (!(obj instanceof JSONObject)) throw new IllegalStateException("the field \"reactivity\" must be an object with a \"level\", but it is " + typeName(obj) + ": " + obj);
+            JSONObject r = (JSONObject) obj;
+            return new ReactivitySpec(Reactivity.fromJsonValue(optStr(r, "level")), optStr(r, "to"));
+        }
+    }
+
     public static final class IntentionEntry {
         public final String goalId;
         public final String goalDescription;
@@ -130,9 +189,17 @@ public final class PlanResult {
         public final TriggerSpec trigger;
         public final String parentGoalId;
         public final GoalKind goalKind;
+        /** Both null unless ReasoningMode is on and the entry carries them. */
+        public final ReasoningSpec reasoning;
+        public final ReactivitySpec reactivity;
 
         IntentionEntry(String goalId, String goalDescription, String plan, GoalStatus status,
                        TriggerSpec trigger, String parentGoalId, GoalKind goalKind) {
+            this(goalId, goalDescription, plan, status, trigger, parentGoalId, goalKind, null, null);
+        }
+
+        IntentionEntry(String goalId, String goalDescription, String plan, GoalStatus status,
+                       TriggerSpec trigger, String parentGoalId, GoalKind goalKind, ReasoningSpec reasoning, ReactivitySpec reactivity) {
             this.goalId = goalId;
             this.goalDescription = goalDescription;
             this.plan = plan;
@@ -140,6 +207,8 @@ public final class PlanResult {
             this.trigger = trigger;
             this.parentGoalId = parentGoalId;
             this.goalKind = goalKind;
+            this.reasoning = reasoning;
+            this.reactivity = reactivity;
         }
 
         static IntentionEntry parse(JSONObject g) {
@@ -158,7 +227,13 @@ public final class PlanResult {
             		throw new IllegalStateException("the field \"pending_trigger\" must be an object, but it is " + typeName(obj) + ": " + obj);
             	}
             }
-            return new IntentionEntry(goalId, goalDescription, plan, status, trigger, parentGoalId, goalKind);
+            // Only read when a reasoning may span turns: with the mode off the two fields are ignored, as any unknown field always was, so that nothing a model writes can make a response fail that failed not before.
+            ReasoningSpec reasoning = null; ReactivitySpec reactivity = null;
+            if (ReasoningMode.enabled()) {
+                if (g.has("reasoning") && !g.isNull("reasoning")) reasoning = ReasoningSpec.parse(g.get("reasoning"));
+                if (g.has("reactivity") && !g.isNull("reactivity")) reactivity = ReactivitySpec.parse(g.get("reactivity"));
+            }
+            return new IntentionEntry(goalId, goalDescription, plan, status, trigger, parentGoalId, goalKind, reasoning, reactivity);
         }
     }
     
@@ -223,7 +298,7 @@ public final class PlanResult {
         try {
             var som = parseStateOfMindBlock(rawModelOutput);
             var intentionChanges = parseIntentionChangesBlock(rawModelOutput);
-            var actions = parseActionsBlock(rawModelOutput);
+            var actions = parseActionsBlock(rawModelOutput, intentionChanges);
             return new PlanResult(som, intentionChanges, actions);
         } catch (IllegalStateException e) {
             throw e;
@@ -241,7 +316,7 @@ public final class PlanResult {
         return somMatcher.group(1).trim();
     }
     
-    private static java.util.List<ActionInfo> parseActionsBlock(String rawModelOutput){
+    private static java.util.List<ActionInfo> parseActionsBlock(String rawModelOutput, java.util.List<IntentionEntry> intentionChanges){
         Matcher actionsMatcher = ACTIONS.matcher(rawModelOutput);
         if (!actionsMatcher.find()) {
             throw new IllegalStateException("Model output missing the actions section.");
@@ -254,6 +329,11 @@ public final class PlanResult {
             throw new IllegalStateException("Model output's actions section is malformed (not a valid JSON array): " + actionsText);
         }
         if (actionsArr.length() == 0) {
+            // A cycle with no action is allowed in exactly one case: a reasoning may span turns (ReasoningMode) and this cycle advances one, said on the goal it advances.
+            if (ReasoningMode.enabled()) {
+                if (intentionChanges.stream().anyMatch(e -> e.reasoning != null)) return new java.util.ArrayList<>();
+                throw new IllegalStateException("Model output's actions array is empty — every cycle commits to at least one action, or advances a step of reasoning: put a \"reasoning\" object (with a \"step\") on the entry of the goal you are deliberating on, in the intention changes.");
+            }
             throw new IllegalStateException("Model output's actions array is empty — every cycle commits to at least one action.");
         }
 

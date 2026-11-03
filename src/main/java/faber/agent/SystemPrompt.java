@@ -45,16 +45,30 @@ public class SystemPrompt {
 	 */
 	public static String compose(String overlay) {
 		if (overlay == null || overlay.isBlank() || CORE.equals(overlay.trim())) return systemPrompt;
-		return composed.computeIfAbsent(overlay.trim(), id -> CORE_TEXT + "\n" + overlayText(id) + "\n" + MANUALS);
+		return composed.computeIfAbsent(overlay.trim(), id -> CORE_TEXT + "\n" + overlaysText(id) + "\n" + MANUALS);
 	}
 
 	/** What a record says about the prompt: "core", or the overlay's id and the first 12 hex digits of its hash. */
 	public static String identity(String overlay) {
 		if (overlay == null || overlay.isBlank() || CORE.equals(overlay.trim())) return CORE;
-		return overlay.trim() + "@" + sha12(overlayText(overlay.trim()));
+		StringBuilder sb = new StringBuilder();           // "a@hash" for one overlay, "a@hash+b@hash" for two or more (in the order given)
+		for (String id : overlay.trim().split("\\+")) sb.append(sb.length() == 0 ? "" : "+").append(id.trim()).append('@').append(sha12(overlayText(id.trim())));
+		return sb.toString();
 	}
 
-	static String overlayText(String id) {
+	/** The text of one overlay, or of several joined with '+' (a+b: a's text, a blank line, b's text), each checked as a single one is. */
+	static String overlaysText(String ids) {
+		StringBuilder sb = new StringBuilder();
+		for (String id : ids.split("\\+")) sb.append(sb.length() == 0 ? "" : "\n\n").append(overlayText(id.trim()));
+		return sb.toString();
+	}
+
+	private static final java.util.Map<String, String> overlays = new java.util.concurrent.ConcurrentHashMap<>();
+
+	/** The text of an overlay, read once per id in a JVM (compose and identity see the same text; one that fails is not remembered). */
+	static String overlayText(String id) { return overlays.computeIfAbsent(id, SystemPrompt::readOverlay); }
+
+	private static String readOverlay(String id) {
 		if (!id.matches("[A-Za-z0-9._-]+")) throw new IllegalArgumentException("a prompt overlay is named by letters, digits, dots, dashes and underscores (got '" + id + "')");
 		String text = null; String where = "faber/agent/prompt-overlays/" + id + ".md";
 		try (InputStream in = SystemPrompt.class.getResourceAsStream("prompt-overlays/" + id + ".md")) {
@@ -66,10 +80,15 @@ public class SystemPrompt {
 			where += " or " + f;
 			try { if (java.nio.file.Files.isRegularFile(f)) text = java.nio.file.Files.readString(f, StandardCharsets.UTF_8); } catch (IOException e) { throw new IllegalStateException("could not read the prompt overlay " + f, e); }
 		}
-		if (text == null) throw new IllegalArgumentException("no prompt overlay '" + id + "': looked for " + where + (dir == null ? " (a directory of overlays can be named with -Dfaber.prompt.overlays=DIR)" : ""));
+		if (text == null) throw new IllegalArgumentException("no prompt overlay '" + id + "': looked for the classpath resource " + where
+				+ ". If that file exists under src/main/resources, the build has not copied it to the output folder: refresh the project and clean it (tools/check_tree.py PROJECT_ROOT shows whether the output folder has it). "
+				+ "-Dfaber.prompt.overlays=DIR is only for an overlay kept in a directory outside the project; an overlay that ships as a resource needs no property");
 		if (text.isBlank()) throw new IllegalStateException("the prompt overlay '" + id + "' is empty");
 		return text.stripTrailing();
 	}
+
+	/** "N chars, sha256 xxxxxxxxxxxx": what a run prints about the exact text its agent reads. */
+	public static String fingerprint(String text) { return text.length() + " chars, sha256 " + sha12(text); }
 
 	static String sha12(String text) {
 		try {

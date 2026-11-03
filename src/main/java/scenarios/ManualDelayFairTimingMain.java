@@ -36,7 +36,10 @@ public final class ManualDelayFairTimingMain {
         PagerArtifact pager = new PagerArtifact("pager-01", workspace);
         workspace.provision("pager-01", "Pager", pager);
 
-        Agent agent = new Agent("agent-0", new SeedGoal("serve-user",
+        faber.agent.LlmProfile profile = ProfileParser.fetchProfile(args);
+        ProfileParser.announce(profile);
+
+        Agent agent = new Agent("agent-0", profile, new SeedGoal("serve-user",
                 "Serve the user's requests as they arise, remaining available and responsive by default."));
         agent.init(workspace);
 
@@ -52,10 +55,7 @@ public final class ManualDelayFairTimingMain {
 
                 // The actual injection condition — see class doc comment. The deadline below is a
                 // safety net only, not the primary mechanism, exactly like Scenario05Main's own.
-                long deadline = System.currentTimeMillis() + 90_000;
-                while (!pager.isCurrentlyObserved() && System.currentTimeMillis() < deadline) {
-                    Thread.sleep(200);
-                }
+                ScenarioDriver.waitFor("pager-01 to be focused", 90_000, pager::isCurrentlyObserved);
                 pager.simulateIncomingPage("Greg", "On it — I'll pick up the incident right away.");
             } catch (InterruptedException ignored) {
             }
@@ -64,6 +64,7 @@ public final class ManualDelayFairTimingMain {
         scenarioDriver.start();
 
         agent.doYourJobAndSelfEvaluate(10);
+        ScenarioDriver.reportIfWaiting();
         workspace.shutdown();
     }
 }

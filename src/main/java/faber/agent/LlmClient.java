@@ -81,7 +81,85 @@ public interface LlmClient {
             this.profile = profile;
             this.model = profile.modelId.equals(Model.CLAUDE_SONNET_5.asString()) ? Model.CLAUDE_SONNET_5 : Model.Companion.of(profile.modelId);
             modelInUse = profile.modelId;
-            client = AnthropicOkHttpClient.fromEnv();
+            client = buildClient();
+        }
+
+        /**
+         * The SDK client, with the call limits the launch asked for. Both are OFF unless named, so that nothing changes: -Dfaber.llm.timeoutSeconds=N (a call that takes longer than N seconds fails; the SDK's own
+         * default is 10 minutes) and -Dfaber.llm.maxRetries=N (how many times the SDK itself repeats a call that failed with a connection error, 408, 409, 429 or a 5xx, silently, with a short backoff; its default is 2).
+         * Both are documented builder settings of the SDK (platform.claude.com, Java SDK: Retries, Timeouts). See SDK-CALLS.md for why they matter: with the defaults one call can last about 30 minutes.
+         */
+        static com.anthropic.client.AnthropicClient buildClient() {
+            Integer timeout = isAutoTimeout() ? null : callLimit("faber.llm.timeoutSeconds", 1), retries = callLimit("faber.llm.maxRetries", 0);
+            var builder = AnthropicOkHttpClient.builder().fromEnv();
+            if (timeout != null) builder.timeout(java.time.Duration.ofSeconds(timeout));
+            if (retries != null) builder.maxRetries(retries);
+            return builder.build();
+        }
+
+        /** One call, with the per-call timeout when the limit is "auto" (a numeric limit is the client's own, set when it was built). */
+        private Message createOnce(com.anthropic.models.messages.MessageCreateParams params, long tokens) {
+            java.time.Duration t = perCallTimeout(tokens);
+            return t == null ? client.messages().create(params) : client.messages().create(params, com.anthropic.core.RequestOptions.builder().timeout(t).build());
+        }
+
+        /**
+         * Repeats a call that failed with an I/O failure (as the predicate says) up to `retries` more times, 2 s, 4 s... apart, logging each failure with how it looked (the cause chain, and "most likely the call timeout"
+         * when a timeout is in it); any other exception passes through untouched; when the retries are used up it fails with a message that says why and which settings to look at. Written over a predicate and a sleeper so that
+         * it is tested without the SDK.
+         */
+        static <T> T retryingIoFailures(java.util.function.Supplier<T> call, java.util.function.Predicate<RuntimeException> isIoFailure, int retries,
+                                        java.util.function.LongConsumer sleepMillis, java.util.function.Consumer<String> log) {
+            int failures = 0;
+            while (true) {
+                long t0 = System.nanoTime();
+                try { return call.get(); }
+                catch (RuntimeException e) {
+                    if (!isIoFailure.test(e)) throw e;
+                    failures++;
+                    String chain = causeChain(e), seconds = String.format(java.util.Locale.ROOT, "%.1f", (System.nanoTime() - t0) / 1e9);
+                    log.accept("[LLM] call failed after " + seconds + " s with an I/O error (" + chain + (looksLikeTimeout(e) ? "; most likely the call timeout" : "") + "); attempt " + failures + " of " + (retries + 1));
+                    if (failures > retries) throw new IllegalStateException("Model cannot be accessed: " + failures + " attempts failed with I/O errors (the last: " + chain + "). Look at -Dfaber.llm.timeoutSeconds, -Dfaber.llm.maxRetries and -Dfaber.llm.ioRetries", e);
+                    sleepMillis.accept(2000L * failures);
+                }
+            }
+        }
+
+        static String causeChain(Throwable t) {
+            StringBuilder sb = new StringBuilder();
+            for (Throwable c = t; c != null && sb.length() < 400; c = c.getCause()) sb.append(sb.length() == 0 ? "" : " <- ").append(c.getClass().getSimpleName()).append(c.getMessage() == null ? "" : ": " + c.getMessage());
+            return sb.toString();
+        }
+
+        /** An InterruptedIOException or a SocketTimeoutException in the chain, and this thread not interrupted: how a call timeout looks (the probe's finding), as against our own thread being interrupted. */
+        static boolean looksLikeTimeout(Throwable t) {
+            if (Thread.currentThread().isInterrupted()) return false;
+            for (Throwable c = t; c != null; c = c.getCause()) if (c instanceof java.io.InterruptedIOException || c instanceof java.net.SocketTimeoutException) return true;
+            return false;
+        }
+
+        /** How many times a call that failed with an I/O failure is repeated by us (after the SDK's own silent retries): -Dfaber.llm.ioRetries=N, 2 if not named, 0 to fail at the first. */
+        static int ioRetries() { Integer n = callLimit("faber.llm.ioRetries", 0); return n == null ? 2 : n; }
+
+        /** A call limit named by a system property: null when it is not named; otherwise a whole number of at least min, and anything else fails loudly at launch, saying what it takes. */
+        static Integer callLimit(String property, int min) {
+            String v = System.getProperty(property);
+            if (v == null || v.isBlank()) return null;
+            try { int n = Integer.parseInt(v.trim()); if (n >= min) return n; } catch (NumberFormatException ignored) { }
+            throw new IllegalArgumentException("-D" + property + " takes a whole number of at least " + min + ", not '" + v + "'");
+        }
+
+        /** -Dfaber.llm.timeoutSeconds=auto: each call gets a timeout of its own, scaled to its output budget: 30 s plus 1 s per 80 output tokens (132 s at 8,192 tokens, 430 s at 32,000), about 2.5 times what the budget could take at the speeds measured (165 tokens/s on Sonnet). */
+        static boolean isAutoTimeout() { return "auto".equalsIgnoreCase(String.valueOf(System.getProperty("faber.llm.timeoutSeconds")).trim()); }
+
+        /** The timeout of one call when the limit is "auto" (null otherwise: a numeric limit is the client's, the SDK's default applies if none is named). */
+        static java.time.Duration perCallTimeout(long maxTokens) { return isAutoTimeout() ? java.time.Duration.ofSeconds(30 + maxTokens / 80) : null; }
+
+        /** What a run says about its call limits: the values, or that the SDK's defaults apply. */
+        public static String describeCallLimits() {
+            Integer timeout = isAutoTimeout() ? null : callLimit("faber.llm.timeoutSeconds", 1), retries = callLimit("faber.llm.maxRetries", 0);
+            return "call timeout " + (isAutoTimeout() ? "automatic (30 s + 1 s per 80 output tokens: 132 s at 8,192)" : timeout == null ? "the SDK's default (10 minutes)" : timeout + " s") + ", SDK retries " + (retries == null ? "the SDK's default (2)" : String.valueOf(retries))
+                    + ", our retries after an I/O failure " + ioRetries();
         }
 
         @Override public String modelId() { return profile.modelId; }
@@ -89,7 +167,7 @@ public interface LlmClient {
         @Override
         public LlmCallResult plan(String systemPrompt, String context) throws IOException, InterruptedException {
 
-            if (!announced) { announced = true; System.err.println("[LLM] model in use: " + profile.modelId + " (profile " + profile.name + ", prompt " + profile.promptId() + ")"); }
+            if (!announced) { announced = true; System.err.println("[LLM] model in use: " + profile.modelId + " (profile " + profile.name + ", prompt " + profile.promptId() + "); " + describeCallLimits()); }
             // System.out.println("--------------------- CONTEXT: \n"+ context+"\n---------------------\n");
             
             // Transient server overload is retried indefinitely (as before). A response that comes back with NO text
@@ -111,7 +189,9 @@ public interface LlmClient {
                 Message message = null;
                 while (true) {
                     try {
-                        message = client.messages().create(params);
+                        // An I/O failure (a network error, or the call timeout, which the SDK reports as one: the probe on SDK 2.53.0 showed AnthropicIoException caused by an InterruptedIOException) is repeated a bounded
+                        // number of times, each logged, and then ends the run with a message that says why. The SDK has already repeated it silently (2 times by default).
+                        message = retryingIoFailures(() -> createOnce(params, tokens), t -> t instanceof com.anthropic.errors.AnthropicIoException, ioRetries(), ms -> { try { Thread.sleep(ms); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); throw new IllegalStateException("interrupted while waiting to repeat a model call", ie); } }, System.err::println);
                         break;
                     } catch (com.anthropic.errors.InternalServerException ex) {
                         System.err.println("Claude is overloaded... retrying in few sec");
@@ -170,7 +250,10 @@ public static LlmCallResult callWithRetries(java.util.function.Supplier<RawRespo
                 java.util.function.LongConsumer sleepMillis) throws IOException {
             RawResponse last = null; long tokens = firstMaxTokens;
             for (int attempt = 1; attempt <= maxAttempts; attempt++) {
+                long startedNanos = System.nanoTime();
                 last = call.apply(tokens);
+                double callSeconds = (System.nanoTime() - startedNanos) / 1e9;          // how long the call took, every call: a cycle that took minutes must be visible as that (the provider's latency), not inferred from the timestamps of what came after
+                System.err.println("[LLM] call took " + String.format(java.util.Locale.ROOT, "%.1f", callSeconds) + " s" + (callSeconds > 120 ? " (a long call: the provider's latency, not the agent's reasoning)" : ""));
                 if (last.thinkingBlocks() > 0)
                     System.err.println("[LLM] output " + last.outputTokens() + " tokens: visible text " + last.textChars() + " chars; hidden thinking "
                             + last.thinkingBlocks() + " block(s), " + last.thinkingChars() + " chars (thinking counts as output tokens)");

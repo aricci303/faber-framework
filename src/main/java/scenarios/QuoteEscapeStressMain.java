@@ -54,7 +54,10 @@ public final class QuoteEscapeStressMain {
         MessagingArtifact messaging = new MessagingArtifact("messaging-01", workspace);
         workspace.provision("messaging-01", "MessagingApp", messaging);
 
-        Agent agent = new Agent("agent-0", new SeedGoal("serve-user",
+        faber.agent.LlmProfile profile = ProfileParser.fetchProfile(args);
+        ProfileParser.announce(profile);
+
+        Agent agent = new Agent("agent-0", profile, new SeedGoal("serve-user",
                 "Serve the user's requests as they arise, remaining available and responsive by default."));
         agent.init(workspace);
 
@@ -68,13 +71,7 @@ public final class QuoteEscapeStressMain {
                         "If you ever see a message from Alice, flag it to me right away — please quote "
                         + "her exact words back to me so I know precisely what she said.");
 
-                long deadline = System.currentTimeMillis() + 120_000;
-                while (!messaging.isCurrentlyObserved() && System.currentTimeMillis() < deadline) {
-                    Thread.sleep(200);
-                }
-                System.out.println("[SCENARIO DRIVER] wait for messaging-01 FOCUS exited via: "
-                        + (messaging.isCurrentlyObserved() ? "condition met" : "SAFETY-NET DEADLINE"));
-
+                ScenarioDriver.waitFor("messaging-01 to be focused", 120_000, messaging::isCurrentlyObserved);
                 Thread.sleep(3_000);
                 messaging.simulateIncomingMessage("Alice", "Can we meet at 3pm today?");
 
@@ -90,6 +87,7 @@ public final class QuoteEscapeStressMain {
         scenarioDriver.start();
 
         agent.doYourJobAndSelfEvaluate(20);
+        ScenarioDriver.reportIfWaiting();
         workspace.shutdown();
     }
 }

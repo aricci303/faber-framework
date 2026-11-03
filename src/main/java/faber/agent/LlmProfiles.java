@@ -54,7 +54,7 @@ public final class LlmProfiles {
 
     /**
      * The profile of a launch: the named one (or -Dfaber.llm.profile, or the catalog's default), with the model, the prompt overlay and the call settings adjusted as described above.
-     * A model named on its own (no profile) makes an ad hoc profile, named for it, with everything else from the default; its name says so.
+     * A model named on its own (no profile) makes an ad hoc profile, named for it, with everything else from the default; its name says so. The overlay, if any, is checked now: one that cannot be found fails here.
      */
     public static LlmProfile resolve(String profileName, String modelId, String promptOverlay) {
         String chosen = nonBlank(profileName, System.getProperty("faber.llm.profile"));
@@ -66,6 +66,7 @@ public final class LlmProfiles {
         long mt = Long.getLong("faber.llm.maxTokens", p.maxTokens), cap = Long.getLong("faber.llm.maxTokensCap", p.maxTokensCap);
         boolean noThink = System.getProperty("faber.llm.thinking") != null ? "disabled".equalsIgnoreCase(System.getProperty("faber.llm.thinking")) : p.thinkingDisabled;
         if (mt != p.maxTokens || cap != p.maxTokensCap || noThink != p.thinkingDisabled) p = p.withLimits(mt, cap, noThink);
+        p.promptId();                                  // an overlay that does not exist (or is empty) fails HERE, as a launch error, and not when the first agent is built
         return p;
     }
 

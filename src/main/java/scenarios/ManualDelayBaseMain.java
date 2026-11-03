@@ -35,7 +35,10 @@ public final class ManualDelayBaseMain {
         PagerArtifact pager = new PagerArtifact("pager-01", workspace);
         workspace.provision("pager-01", "Pager", pager);
 
-        Agent agent = new Agent("agent-0", new SeedGoal("serve-user",
+        faber.agent.LlmProfile profile = ProfileParser.fetchProfile(args);
+        ProfileParser.announce(profile);
+
+        Agent agent = new Agent("agent-0", profile, new SeedGoal("serve-user",
                 "Serve the user's requests as they arise, remaining available and responsive by default."));
         agent.init(workspace);
 
@@ -60,6 +63,7 @@ public final class ManualDelayBaseMain {
         scenarioDriver.start();
 
         agent.doYourJobAndSelfEvaluate(10);
+        ScenarioDriver.reportIfWaiting();
         workspace.shutdown();
     }
 }

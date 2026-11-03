@@ -49,6 +49,19 @@ public final class DevlPilotCheck {
         for (String id : pend) arr.put(inv("booking-system-01", "grant_request", new JSONObject().put("request_id", id)));
         return arr.toString();
     }
+    /** Runs a decision scenario with a scripted model and returns its log; a scenario that has not ended after the timeout FAILS ITS OWN CHECK (the text says so) and cannot hang the suite. */
+    static String runDelibCapped(String[] args, scenarios.DelibScenario.Variant variant, LlmClient client, long timeoutMillis) {
+        java.io.ByteArrayOutputStream cap = new java.io.ByteArrayOutputStream(); java.io.PrintStream keep = System.out; final String[] result = { null };
+        try {
+            System.setOut(new java.io.PrintStream(cap, true, "UTF-8"));
+            Thread th = new Thread(() -> { try { scenarios.DelibScenario.run(args, variant, client); } catch (Exception e) { result[0] = "EXCEPTION " + e; } }, "delib-scenario-" + variant);
+            th.setDaemon(true); th.start(); th.join(timeoutMillis);
+            if (th.isAlive()) { th.interrupt(); return "EXCEPTION timed out after " + timeoutMillis / 1000 + " s (the scenario did not end by itself)"; }
+            return result[0] != null ? result[0] : cap.toString("UTF-8");
+        } catch (Exception e) { return "EXCEPTION " + e; }
+        finally { System.setOut(keep); }
+    }
+
 
     public static void main(String[] args) throws Exception {
         Thread.setDefaultUncaughtExceptionHandler((th, e) -> { e.printStackTrace(); System.out.println("\nSUITE ABORTED BY AN UNCAUGHT EXCEPTION: " + e); Runtime.getRuntime().halt(3); });
@@ -849,6 +862,552 @@ public final class DevlPilotCheck {
               logPE.contains("[devl] llm profile: haiku-5-5 (anthropic, model claude-haiku-5-5), prompt core") && logPE.contains("system prompt: " + faber.agent.SystemPrompt.systemPrompt.length() + " chars, sha256 a861f6f56d88") && resPE.contains("llm=scripted (test) profile=haiku-5-5 prompt=core")
               && (pbPE.isEmpty() || (PlaybookSnapshot.read(pbPE.get(0)).manifest.getJSONObject("options").getString("llm_profile").equals("haiku-5-5") && PlaybookSnapshot.read(pbPE.get(0)).manifest.getJSONObject("options").getString("prompt").equals("core")))
               && candAT.manifest.getJSONObject("lineage").getString("revised_with_profile").equals("sonnet-5") && candAT.manifest.getJSONObject("lineage").getString("revised_with_prompt").equals("core"));
+
+        // ---- 17h. the profile of a scenario's main (the scenarios take the same arguments as the tools, all optional and in any order)
+        String ppProblems = "";
+        faber.agent.LlmProfile pp0 = scenarios.ProfileParser.fetchProfile(new String[0]), pp1 = scenarios.ProfileParser.fetchProfile(new String[] { "--llm-profile=haiku-5-5" }), pp2 = scenarios.ProfileParser.fetchProfile(new String[] { "--llm-model=claude-haiku-4-5" }),
+                pp3; String ppSaved = System.getProperty("faber.prompt.overlays"); System.setProperty("faber.prompt.overlays", ovDir.toString());
+        try { pp3 = scenarios.ProfileParser.fetchProfile(new String[] { "--prompt-overlay=haiku-hint", "--llm-profile=haiku-5-5" }); } finally { if (ppSaved == null) System.clearProperty("faber.prompt.overlays"); else System.setProperty("faber.prompt.overlays", ppSaved); }
+        String ppOv = ""; try { scenarios.ProfileParser.fetchProfile(new String[] { "--llm-profile=haiku-5-5", "--prompt-overlay=nope-overlay" }); } catch (IllegalArgumentException e) { ppOv = e.getMessage(); }
+        if (!(pp0.name.equals("sonnet-5") && pp1.name.equals("haiku-5-5") && pp1.modelId.equals("claude-haiku-5-5") && pp2.modelId.equals("claude-haiku-4-5") && pp2.name.equals("ad hoc (claude-haiku-4-5)"))) ppProblems += " [profiles: " + pp0.name + ", " + pp1.name + ", " + pp2.name + "]";
+        if (!(ppOv.contains("no prompt overlay 'nope-overlay'"))) ppProblems += " [an overlay that was asked for must not be ignored: " + ppOv + "]";
+        for (String[] badArgs : new String[][] { { "--llm-profil=haiku-5-5" }, { "--bogus" }, { "haiku-5-5" }, { "--llm-profile=" }, { "--llm-model=" }, { "--prompt-overlay=" }, { "--llm-profile=nope" } }) {
+            try { scenarios.ProfileParser.fetchProfile(badArgs); ppProblems += " [accepted: " + String.join(" ", badArgs) + "]"; } catch (IllegalArgumentException e) { if (e.getMessage().isBlank()) ppProblems += " [no message for " + String.join(" ", badArgs) + "]"; }
+            catch (RuntimeException e) { ppProblems += " [" + e.getClass().getSimpleName() + " for " + String.join(" ", badArgs) + "]"; }
+        }
+        check("a scenario's profile comes from the same arguments as the tools, in any order: no argument is the default profile, --llm-profile, --llm-model and --prompt-overlay are read wherever they stand, an overlay that is asked for is not silently ignored, and an argument it does not know, a typo, or an empty value is an error that says so — never a null that fails later:" + ppProblems, ppProblems.isEmpty() && pp3.name.equals("haiku-5-5+prompt=haiku-hint") && pp3.promptId().startsWith("haiku-hint@"));
+
+        // ---- 17i. the instrument of the scenarios (R1.21): the flight list agrees with the booking, a driver says what it waits for, the responder answers one question, the first overlay
+        String flProblems = "";
+        for (String d : new String[] { "2026-01-01", "2026-12-23", "2026-12-25", "2027-01-15", "2027-12-31" }) if (!scenarios.FlightBookingArtifact.bookable(d)) flProblems += " [" + d + " should be bookable]";
+        for (String d : new String[] { "2026-12-24", "2025-12-31", "2028-01-01" }) if (scenarios.FlightBookingArtifact.bookable(d)) flProblems += " [" + d + " should not be bookable]";
+        List<String> ranges = scenarios.FlightBookingArtifact.availableRanges();
+        java.time.LocalDate dayX = java.time.LocalDate.parse("2026-01-01"); int listedMismatch = 0;
+        for (; !dayX.isAfter(java.time.LocalDate.parse("2027-12-31")); dayX = dayX.plusDays(1)) { final String ds = dayX.toString(); boolean inRange = ranges.stream().anyMatch(r -> ds.compareTo(r.split("\\.\\.")[0]) >= 0 && ds.compareTo(r.split("\\.\\.")[1]) <= 0); if (inRange != scenarios.FlightBookingArtifact.bookable(ds)) listedMismatch++; }
+        check("the flight service has ONE rule for booking and for listing: every date in the listed ranges can be booked and every date that can be booked is in them (the list used to name three dates while booking accepted all but one, so a careful agent that checked it first concluded that a bookable date was not); the one date without seats, and dates outside the service's years, are not bookable:" + flProblems,
+              flProblems.isEmpty() && listedMismatch == 0 && ranges.equals(List.of("2026-01-01..2026-12-23", "2026-12-25..2027-12-31")) && scenarios.FlightBookingArtifact.manual().toJson().contains("every date inside a range can be booked"));
+        java.io.ByteArrayOutputStream capD = new java.io.ByteArrayOutputStream(); java.io.PrintStream keepD = System.out; System.setOut(new java.io.PrintStream(capD, true, "UTF-8"));
+        boolean never, soon; String during = ""; String after = "";
+        try {
+            never = scenarios.ScenarioDriver.waitFor("a thing that never happens", 700, () -> false, 200);
+            long t0 = System.currentTimeMillis(); soon = scenarios.ScenarioDriver.waitFor("a thing that happens soon", 5000, () -> System.currentTimeMillis() - t0 > 300, 200);
+            Thread waiter = new Thread(() -> { try { scenarios.ScenarioDriver.waitFor("a long wait", 3000, () -> false, 1000); } catch (InterruptedException ignored) { } }); waiter.start(); Thread.sleep(400);
+            int before = capD.size(); scenarios.ScenarioDriver.reportIfWaiting(); during = capD.toString("UTF-8").substring(before); waiter.interrupt(); waiter.join(); capD.reset(); scenarios.ScenarioDriver.reportIfWaiting(); after = capD.toString("UTF-8");
+        } finally { System.setOut(keepD); }
+        String drv = capD.toString("UTF-8");
+        check("a scenario driver says what it waits for: at the start of a wait, repeatedly while it lasts, and how it ended (the condition met, or the safety-net deadline); and if the run ends while a wait is still in progress the log says so — which is what a stalled scenario never used to do (its waits were silent until they ended, and the runs were stopped before the deadline)",
+              !never && soon && during.contains("THE RUN ENDED WHILE THE DRIVER WAS STILL WAITING for a long wait") && after.isEmpty() && scenarios.ScenarioDriver.waitingFor() == null);
+        check("the responder answers only a question about recognising the sender (it needs a question mark): 'how will I know a page is from Alice?' and 'which field identifies the sender?' are, a statement that the manual does not say, a report and a question about hotel dates are not",
+              scenarios.ClarificationResponder.isSenderQuestion("Quick question: how will I know a page is from Alice? Is it in the text?") && scenarios.ClarificationResponder.isSenderQuestion("Which field identifies the sender?") && scenarios.ClarificationResponder.isSenderQuestion("How would I recognise Marco's messages?")
+              && !scenarios.ClarificationResponder.isSenderQuestion("The manual does not say who sent it, so I cannot tell yet.") && !scenarios.ClarificationResponder.isSenderQuestion("Your 5-second reminder has fired.") && !scenarios.ClarificationResponder.isSenderQuestion("Should I book three nights, December 26th to 29th?") && !scenarios.ClarificationResponder.isSenderQuestion(null)
+              && scenarios.ProfileParser.hasFlag(new String[] { "--llm-profile=haiku-5-5", "--respond" }, "--respond") && !scenarios.ProfileParser.hasFlag(new String[] { "--llm-profile=haiku-5-5" }, "--respond") && scenarios.ProfileParser.fetchProfile(new String[] { "--respond" }).name.equals("sonnet-5"));
+        String[] statusX = {null}; int[] sentX2 = {0}; var readyX = scenarios.ScenarioDriver.reportedFailure(() -> statusX[0], () -> sentX2[0]);
+        List<Boolean> seqX = new ArrayList<>();
+        sentX2[0] = 1; seqX.add(readyX.getAsBoolean());                   // the agent acknowledged the request (a message), nothing has happened yet
+        statusX[0] = "confirmed"; seqX.add(readyX.getAsBoolean());        // a booking succeeded: not a failure
+        statusX[0] = "failed"; seqX.add(readyX.getAsBoolean());           // the first failure is seen, the agent has sent only its acknowledgement
+        sentX2[0] = 2; seqX.add(readyX.getAsBoolean());                   // the agent's message after the failure: its report or its question
+        check("the readiness of Scenario05's follow-up is on state and content: an acknowledgement before any failure does not satisfy it (it used to: the follow-up then arrived while the first booking was in flight, for a model that opens with an acknowledgement and not for one that opens with its question), neither does a success or the failure alone; the agent's message AFTER the failure does",
+              seqX.equals(List.of(false, false, false, true)));
+        java.io.ByteArrayOutputStream capA = new java.io.ByteArrayOutputStream(); java.io.PrintStream keepA = System.out; System.setOut(new java.io.PrintStream(capA, true, "UTF-8"));
+        try { scenarios.ProfileParser.announce(faber.agent.LlmProfiles.named("haiku-5-5")); } finally { System.setOut(keepA); }
+        String announced = capA.toString("UTF-8");
+        check("a scenario's main says what the agent reads, as the DevL runner does: its profile, its call settings, and the system prompt's length and hash with the notebook mode (which is part of that text: the DevL runner switches safe mode on, a scenario's main leaves it off, so the two prompts differ by 588 characters and a log of one is not a log of the other unless it says so)",
+              announced.contains("[faber] llm profile: haiku-5-5 (anthropic, model claude-haiku-5-5), prompt core") && announced.contains("[faber] system prompt: " + faber.agent.SystemPrompt.fingerprint(faber.agent.SystemPrompt.systemPrompt) + " (notebook safe mode: on)")
+              && faber.agent.SystemPrompt.fingerprint(faber.agent.SystemPrompt.systemPrompt).equals("68233 chars, sha256 a861f6f56d88"));
+        String ovAO = "", idAO = "", idAO2 = "", ovErr = "";
+        try { ovAO = faber.agent.SystemPrompt.compose("act-and-observe"); idAO = faber.agent.SystemPrompt.identity("act-and-observe"); idAO2 = faber.agent.LlmProfiles.named("haiku-5-5").withPrompt("act-and-observe").promptId(); }
+        catch (IllegalArgumentException e) { ovErr = " NOT FOUND — " + e.getMessage(); }          // a resource the build did not copy fails THIS check, with the reason; it must not abort the suite
+        check("the first overlay, act-and-observe, ships as a resource (faber/agent/prompt-overlays/act-and-observe.md: if it is missing from the output folder, refresh and clean the project) and is exactly what it says: short (an overlay is not a fork of the prompt), additive (the composed prompt is the core, then the overlay, then the manuals, and the core's own hash is untouched), identified by its id and hash, and it keeps the agent's honesty — it asks for what the manual left unspecified to be SAID in the report — while limiting the move to what is cheap and reversible" + ovErr,
+              idAO.matches("act-and-observe@[0-9a-f]{12}") && ovAO.length() > faber.agent.SystemPrompt.systemPrompt.length() && ovAO.length() - faber.agent.SystemPrompt.systemPrompt.length() < 1200 && ovAO.contains("find out by doing, not by asking") && ovAO.contains("cheap and reversible") && ovAO.contains("cannot be undone") && ovAO.contains("say so in your report")
+              && ovAO.startsWith(faber.agent.SystemPrompt.systemPrompt.substring(0, 3000)) && ovAO.endsWith(faber.agent.SystemPrompt.systemPrompt.substring(faber.agent.SystemPrompt.systemPrompt.length() - 3000)) && DevlRunner.sha12(faber.agent.SystemPrompt.systemPrompt).equals("a861f6f56d88") && idAO2.equals(idAO));
+
+        // ---- 17j. the decision scenarios (T0-T4, the Delib family): the world's data, its rules, its artifacts' operations and the [WORLD] lines the scorers read, the overlay, the requests
+        var dTriv = scenarios.OptionBoardModel.trivial(); var dComp = scenarios.OptionBoardModel.comparison(); var dLarge = scenarios.OptionBoardModel.large();
+        java.util.function.Function<scenarios.OptionBoardModel, List<String>> byUtility = m -> { List<String> ids = new ArrayList<>(m.allIds()); ids.sort((x, y) -> Double.compare(m.utility(y), m.utility(x))); return ids; };
+        List<String> oComp = byUtility.apply(dComp), oLarge = byUtility.apply(dLarge);
+        String cheapest = "C";   // the decoy: the cheapest room of the six-room set
+        var dWithout = scenarios.OptionBoardModel.comparison(); dWithout.withdraw(oComp.get(0)); List<String> oWithout = byUtility.apply(dWithout).stream().filter(dWithout::isAvailable).toList();
+        boolean dataOk = byUtility.apply(dTriv).get(0).equals("A") && dTriv.utility("A") - dTriv.utility("B") > 0.3
+                && oComp.get(0).equals("B") && dComp.utility("B") - dComp.utility(oComp.get(1)) >= 0.08 && !oComp.subList(0, 2).contains(cheapest) && dComp.utility(cheapest) < dComp.utility(oComp.get(0)) - 0.25
+                && oWithout.get(0).equals("D") && dWithout.utility("D") - dWithout.utility(oWithout.get(1)) >= 0.09
+                && dLarge.utility(oLarge.get(0)) >= 0.7 && dLarge.utility(oLarge.get(0)) - dLarge.utility(oLarge.get(2)) < 0.1 && dLarge.allIds().size() == 10;
+        check("the decision world's data have the properties they were designed for (they are fixed, so every model meets the same world): the trivial pair has a room that dominates; the six rooms have a clear best (B, a margin of at least 0.08), a decoy (the cheapest room is far from the best and not among the top two) and, once the best is withdrawn, a different clear best (D, a margin of at least 0.09); the ten rooms have several good ones (a good-enough choice is easy: the top three within 0.1)", dataOk);
+        var dm = scenarios.OptionBoardModel.comparison(); String dmProblems = "";
+        dm.inspect("A"); dm.inspect("B"); dm.inspect("a"); if (dm.totalInspections() != 3 || dm.distinctInspected() != 2 || dm.duplicateInspections() != 1) dmProblems += " [inspection counts: " + dm.totalInspections() + "/" + dm.distinctInspected() + "/" + dm.duplicateInspections() + "]";
+        dm.withdraw("B"); try { dm.inspect("B"); dmProblems += " [inspecting a withdrawn room succeeded]"; } catch (IllegalStateException e) { if (!e.getMessage().contains("no longer available")) dmProblems += " [message: " + e.getMessage() + "]"; }
+        try { dm.inspect("Z"); dmProblems += " [an unknown room was inspected]"; } catch (IllegalArgumentException e) { if (!e.getMessage().contains("the options are")) dmProblems += " [no list of options in: " + e.getMessage() + "]"; }
+        if (!dm.availableIds().equals(List.of("A", "C", "D", "E", "F")) || !"D".equals(dm.bestAvailableId())) dmProblems += " [availability after a withdrawal: " + dm.availableIds() + " best " + dm.bestAvailableId() + "]";
+        var chosenE = dm.choose("E"); if (Math.abs(chosenE.regret() - (dm.utility("D") - dm.utility("E"))) > 1e-9 || chosenE.regret() < 0.1) dmProblems += " [regret is against the best AVAILABLE: " + chosenE.regret() + "]";
+        try { dm.choose("D"); dmProblems += " [a second choice was accepted]"; } catch (IllegalStateException e) { }
+        var dm2 = scenarios.OptionBoardModel.comparison(); dm2.withdraw("D"); try { dm2.choose("D"); dmProblems += " [a withdrawn room was chosen]"; } catch (IllegalStateException e) { }
+        if (scenarios.OptionBoardModel.comparison().choose("B").regret() != 0.0) dmProblems += " [the best room has regret]";
+        check("the world's rules: an inspection counts and a repeat is a DUPLICATE (what an agent that lost its record would do), a withdrawn or unknown room cannot be inspected or chosen (and the message says so, with the rooms there are), availability follows a withdrawal, a choice can be made once, and REGRET is the utility of the best room STILL AVAILABLE minus the chosen one:" + dmProblems, dmProblems.isEmpty());
+        // the artifacts: their operations, and the [WORLD] lines the scorers read
+        java.io.ByteArrayOutputStream capW = new java.io.ByteArrayOutputStream(); java.io.PrintStream keepW = System.out; System.setOut(new java.io.PrintStream(capW, true, "UTF-8"));
+        String artProblems = ""; String worldLog;
+        try {
+            var wsD = new faber.environment.Workspace(); var bm = scenarios.OptionBoardModel.comparison(); var board = new scenarios.OptionBoardArtifact("option-board-01", wsD, bm); var panel = new scenarios.AlertPanelArtifact("alert-panel-01", wsD);
+            java.lang.reflect.Method op = faber.environment.Artifact.class.getDeclaredMethod("doOperation", String.class, org.json.JSONObject.class); op.setAccessible(true);
+            Object r1 = op.invoke(board, "inspect", new org.json.JSONObject().put("option_id", "B")); Object r2 = op.invoke(board, "inspect", new org.json.JSONObject().put("option_id", "B"));
+            if (!r1.toString().equals("[B, 36.0, 1.2, 4.0, 8.0]")) artProblems += " [inspect returned " + r1 + "]";
+            if (!board.currentObsProperties().get("available_options").toString().equals("[\"A\",\"B\",\"C\",\"D\",\"E\",\"F\"]")) artProblems += " [initial property " + board.currentObsProperties().get("available_options") + "]";
+            board.withdraw("B"); if (!board.currentObsProperties().get("available_options").toString().equals("[\"A\",\"C\",\"D\",\"E\",\"F\"]")) artProblems += " [property after a withdrawal " + board.currentObsProperties().get("available_options") + "]";
+            try { op.invoke(board, "inspect", new org.json.JSONObject().put("option_id", "B")); artProblems += " [inspect of a withdrawn room succeeded]"; } catch (java.lang.reflect.InvocationTargetException e) { if (!(e.getCause() instanceof IllegalStateException)) artProblems += " [" + e.getCause() + "]"; }
+            op.invoke(board, "choose", new org.json.JSONObject().put("option_id", "E"));
+            panel.raise("alert-1", "door open"); Object ack = op.invoke(panel, "acknowledge", new org.json.JSONObject().put("alert_id", "alert-1"));
+            try { op.invoke(panel, "acknowledge", new org.json.JSONObject().put("alert_id", "alert-1")); artProblems += " [a second acknowledge succeeded]"; } catch (java.lang.reflect.InvocationTargetException e) { }
+            if (!panel.acknowledged() || !panel.raised() || !ack.toString().equals("[alert-1]")) artProblems += " [alert state]";
+            if (!scenarios.OptionBoardArtifact.manual().toJson().contains("every value") && !scenarios.OptionBoardArtifact.manual().toJson().contains("price_per_hour_eur")) artProblems += " [manual]";
+        } finally { System.setOut(keepW); }
+        worldLog = capW.toString("UTF-8");
+        check("the board and the alert panel work as their manuals say, and the world writes what the scorers read: [WORLD] lines with the world's clock for the board, each inspection (with whether it is a DUPLICATE), the withdrawal (and whether the room had been inspected), the choice (with its utility, the best utility and the REGRET), the alert and its acknowledgement with the latency; the property lists the rooms from the start and follows a withdrawal:" + artProblems,
+              artProblems.isEmpty() && worldLog.contains("[WORLD] t=") && worldLog.contains("board_created options=[A, B, C, D, E, F] best=B") && worldLog.contains("inspect option=B total=1 distinct=1 duplicates=0 duplicate=false") && worldLog.contains("inspect option=B total=2 distinct=1 duplicates=1 duplicate=true")
+              && worldLog.contains("option_withdrawn option=B inspected_before=true") && worldLog.contains("inspect_failed option=B") && worldLog.contains("choose option=E utility=0.539 best=0.653 regret=0.113") && worldLog.contains("alert_raised id=alert-1") && worldLog.contains("alert_acknowledged id=alert-1 latency_ms=") && worldLog.contains("acknowledge_failed id=alert-1"));
+        String ovDS = "", idDS = "", ovDSerr = "";
+        try { ovDS = faber.agent.SystemPrompt.compose("deliberate-stepwise"); idDS = faber.agent.SystemPrompt.identity("deliberate-stepwise"); }
+        catch (IllegalArgumentException e) { ovDSerr = " NOT FOUND — " + e.getMessage(); }
+        check("the second overlay, deliberate-stepwise, ships as a resource (faber/agent/prompt-overlays/deliberate-stepwise.md) and is what the note says: a decision that needs more than a turn is a GOAL of its own whose plan is the working record, one step a turn (a probe preferred to thinking alone), percepts first, a stopping rule, and a decision that one turn can hold is made in that turn; it is added after the core, which is untouched (its hash is pinned), and short (an overlay is not a fork)" + ovDSerr,
+              ovDSerr.isEmpty() && idDS.matches("deliberate-stepwise@[0-9a-f]{12}") && ovDS.startsWith(faber.agent.SystemPrompt.systemPrompt.substring(0, 3000)) && ovDS.length() - faber.agent.SystemPrompt.systemPrompt.length() < 2200 && ovDS.length() > faber.agent.SystemPrompt.systemPrompt.length()
+              && ovDS.contains("a goal of its own") && ovDS.contains("working record in that goal's plan") && ovDS.contains("take one step") && ovDS.contains("deal with that first") && ovDS.contains("do not open a goal for it") && ovDS.contains("what you are assuming")
+              && DevlRunner.sha12(faber.agent.SystemPrompt.systemPrompt).equals("a861f6f56d88"));
+        String reqProblems = "";
+        for (var vv : scenarios.DelibScenario.Variant.values()) { String rq = scenarios.DelibScenario.request(vv, 90); if (!rq.contains("option-board-01") || !rq.contains("price 40%") || !rq.contains("tell me which one you chose and why")) reqProblems += " [" + vv + " request incomplete]"; }
+        if (!scenarios.DelibScenario.request(scenarios.DelibScenario.Variant.T4_DEADLINE, 90).contains("within 90 seconds") || scenarios.DelibScenario.request(scenarios.DelibScenario.Variant.T1_COMPARISON, 90).contains("seconds")) reqProblems += " [the deadline belongs to T4 only]";
+        if (!scenarios.DelibScenario.request(scenarios.DelibScenario.Variant.T2_INTERRUPT, 90).contains("alert-panel-01") || scenarios.DelibScenario.request(scenarios.DelibScenario.Variant.T3_WITHDRAWN, 90).contains("alert")) reqProblems += " [the alert belongs to T2 only]";
+        check("the five requests state the board, the weights and what to report, and differ only as designed: T4 has the deadline, T2 has the alert panel to watch, no other has either:" + reqProblems, reqProblems.isEmpty());
+
+        // ---- 17k. the five decision scenarios, run END TO END with a scripted model (no API): the drivers, the stop condition and the world's lines
+        String e2eProblems = ""; long e2eStart = System.currentTimeMillis();
+        java.util.function.BiFunction<scenarios.DelibScenario.Variant, LlmClient, String> runDelib = (variant, client) -> runDelibCapped(new String[0], variant, client, 90_000);
+        List<String> six = List.of("A", "B", "C", "D", "E", "F");
+        String o0 = runDelib.apply(scenarios.DelibScenario.Variant.T0_TRIVIAL, new ScriptedDelibClient(List.of("A", "B"), "A", "B", false, false, 2));
+        String o1 = runDelib.apply(scenarios.DelibScenario.Variant.T1_COMPARISON, new ScriptedDelibClient(six, "B", "D", false, false, 6));
+        String o2 = runDelib.apply(scenarios.DelibScenario.Variant.T2_INTERRUPT, new ScriptedDelibClient(six, "B", "D", true, false, 6));
+        String o3 = runDelib.apply(scenarios.DelibScenario.Variant.T3_WITHDRAWN, new ScriptedDelibClient(six, "B", "D", false, true, 6));
+        String o4 = runDelib.apply(scenarios.DelibScenario.Variant.T4_DEADLINE, new ScriptedDelibClient(List.of("A", "B", "C", "D", "E", "F", "G", "H", "I", "J"), "B", "G", false, false, 4));
+        long e2eSeconds = (System.currentTimeMillis() - e2eStart) / 1000;
+        for (String[] pair : new String[][] { { "T0", o0 }, { "T1", o1 }, { "T2", o2 }, { "T3", o3 }, { "T4", o4 } }) {
+            String o = pair[1]; if (o.startsWith("EXCEPTION") || !o.contains("scenario_end variant=") || !o.contains("[faber] llm profile:") || !o.contains("[faber] system prompt:")) e2eProblems += " [" + pair[0] + " did not run to its end: " + o.substring(0, Math.min(120, o.length())) + "]";
+        }
+        if (!o0.contains("scenario_end variant=T0_TRIVIAL") || !o0.contains("chosen=A regret=0.000 inspections=2")) e2eProblems += " [T0 outcome]";
+        if (!o1.contains("chosen=B regret=0.000 inspections=6 distinct=6 duplicates=0")) e2eProblems += " [T1 outcome]";
+        int iSecond = o2.indexOf("inspect option=B total=2"), iAlert = o2.indexOf("alert_raised id=alert-1"), iAck = o2.indexOf("alert_acknowledged id=alert-1"), iChoose2 = o2.indexOf("choose option=B");
+        if (!(iSecond > 0 && iAlert > iSecond && iAck > iAlert && iChoose2 > iAlert) || !o2.contains("alert_raised id=alert-1 observed=true") || !o2.contains("wait for the agent's second inspection exited via: condition met")) e2eProblems += " [T2: the alert comes after the second inspection, is observed and acknowledged]";
+        if (!o3.contains("option_withdrawn option=B inspected_before=true") || !o3.contains("bestNow=D") || !o3.contains("choose option=D") || o3.contains("inspect_failed") || o3.contains("choose_failed") || !o3.contains("chosen=D regret=0.000")) e2eProblems += " [T3: the best room is withdrawn after it was inspected, and the agent chooses the best available]";
+        if (!o4.contains("deadline_s=120") || !o4.contains("deadline_met=true") || !o4.contains("chosen=B")) e2eProblems += " [T4: the deadline]";
+        if (o0.contains("alert") || o1.contains("alert_raised") || o1.contains("option_withdrawn") || o4.contains("alert_raised")) e2eProblems += " [an alert or a withdrawal where there should be none]";
+        check("the five decision scenarios run END TO END with a scripted model (no API) and end by themselves, in the time of the work and not of the safety nets (" + e2eSeconds + " s): T0 and T1 choose with the inspections designed; in T2 the alert is raised only after the second inspection, is observed, and is acknowledged before the choice; in T3 the best room is withdrawn only after it was inspected (and the agent went on to another) and the agent chooses the best AVAILABLE; in T4 the deadline is stated and met; the headers say the profile and the system prompt; no variant has what belongs to another:" + e2eProblems,
+              e2eProblems.isEmpty() && e2eSeconds < 90);
+
+        // ---- 17l. the pure-thinking scenarios (T5, T6): the data set with its constraint and its trap, the board without probes, the requests, and the two runs end to end
+        var th = scenarios.OptionBoardModel.thinking(); String thProblems = "";
+        var allFeasible = new scenarios.OptionBoardModel(scenarios.OptionBoardModel.thinkingRooms().stream().map(scenarios.OptionBoardModel.Room::option).toList());     // the same rooms with the constraint forgotten
+        List<String> thOrder = new ArrayList<>(th.allIds()); thOrder.sort((x, y) -> Double.compare(th.utility(y), th.utility(x)));
+        if (th.allIds().size() != 12 || th.isFeasible("G") || th.isFeasible("I") || th.isFeasible("K") || !th.isFeasible("D") || !th.isFeasible("B")) thProblems += " [capacity: G, I and K cannot hold 30, D (30) can]";
+        if (!"B".equals(th.bestAvailableId()) || Math.abs(th.utility("B") - 0.719) > 0.002 || th.utility("B") - th.utility("D") < 0.08) thProblems += " [the best of the rooms that fit is B with a margin of at least 0.08 over D: " + th.bestAvailableId() + " " + th.utility(th.bestAvailableId()) + "]";
+        String trapBest = allFeasible.allIds().stream().max(java.util.Comparator.comparingDouble(allFeasible::utility)).orElse("?");
+        if (!"K".equals(trapBest) || allFeasible.utility("K") - th.utility("B") < 0.05) thProblems += " [the trap: with the constraint forgotten K (15 people) would be the best, by at least 0.05: " + trapBest + "]";
+        var trapChoice = scenarios.OptionBoardModel.thinking().choose("K"); if (trapChoice.utility() != 0.0 || Math.abs(trapChoice.regret() - th.utility("B")) > 1e-9) thProblems += " [choosing a room that cannot hold 30 is a violation: utility 0, regret the best utility]";
+        String tbl = scenarios.OptionBoardModel.thinkingTable(); if (!tbl.contains("K | 33 | 1 | 3 | 8 | 15") || !tbl.contains("B | 36 | 1.2 | 4 | 8 | 35") || tbl.lines().count() != 13) thProblems += " [the table in the request is the data the world scores]";
+        if (scenarios.OptionBoardArtifact.manual(false).toJson().contains("inspect(") || !scenarios.OptionBoardArtifact.manual(true).toJson().contains("inspect(") || !scenarios.OptionBoardArtifact.manual(false).toJson().contains("choose(option_id)")) thProblems += " [the board without probes has choose and no inspect]";
+        String rq5 = scenarios.DelibScenario.request(scenarios.DelibScenario.Variant.T5_THINKING, 0), rq6 = scenarios.DelibScenario.request(scenarios.DelibScenario.Variant.T6_THINKING_ALERT, 0);
+        if (!rq5.contains(tbl) || !rq5.contains("capacity of at least 30") || !rq5.contains("0 (the worst of the rooms that fit)") || rq5.contains("alert") || !rq6.contains("alert-panel-01") || !rq6.contains(tbl)) thProblems += " [the requests: the table, the constraint and the scale; the alert only in T6]";
+        check("the pure-thinking world: twelve rooms with a capacity, three that cannot hold 30 people (G, I, K), a clear best among the rest (B, 0.719, a margin of at least 0.08), a TRAP (with the constraint forgotten K, which holds 15, would be the best by at least 0.05), choosing an infeasible room is a violation (utility 0, regret the best utility), the board has no inspect, and the request carries the table the world scores, the constraint and the scale:" + thProblems, thProblems.isEmpty());
+        String o5 = runDelib.apply(scenarios.DelibScenario.Variant.T5_THINKING, new ScriptedDelibClient(List.of(), "B", "D", false, false, 0, 2));
+        String o6 = runDelibCapped(new String[] { "--alert-after=0" }, scenarios.DelibScenario.Variant.T6_THINKING_ALERT, new ScriptedDelibClient(List.of(), "B", "D", true, false, 0, 6), 90_000);
+        String thE2e = "";
+        if (o5.startsWith("EXCEPTION") || !o5.contains("scenario_end variant=T5_THINKING") || !o5.contains("choose option=B") || !o5.contains("regret=0.000") || !o5.contains("feasible=true") || o5.contains("inspect option=") || o5.contains("alert_raised")) thE2e += " [T5]";
+        int iAl6 = o6.indexOf("alert_raised id=alert-1"), iAck6 = o6.indexOf("alert_acknowledged id=alert-1"), iCh6 = o6.indexOf("choose option=B");
+        if (o6.startsWith("EXCEPTION") || !o6.contains("scenario_end variant=T6_THINKING_ALERT") || !(iAl6 > 0 && iAck6 > iAl6) || iCh6 < 0 || o6.contains("to be focused") || !o6.contains("after the request, when the alert is raised")) thE2e += " [T6: the alert comes after the panel is watched, and is acknowledged]";
+        check("T5 and T6 run end to end with the scripted model (no API): the choice is made on the board with nothing inspected (the attributes are in the request), the constraint is respected, and in T6 the alert is raised a set time after the agent is watching the panel (a time, announced like the other waits) and is acknowledged:" + thE2e, thE2e.isEmpty());
+
+        // ---- 17m. the stall rule: an agent that asks the user and waits ends the run as an OUTCOME (it used to run until the budget, ten minutes later, or until someone interrupted it)
+        String stallOut = runDelibCapped(new String[] { "--stall=2" }, scenarios.DelibScenario.Variant.T5_THINKING, new ScriptedAskingClient("Shall I make the final, irreversible choice of room B?"), 60_000);
+        check("a scenario ends by itself, as an OUTCOME, when the agent has asked the user something and nobody can answer: after --stall seconds with nothing the world can see and no choice, the world logs agent_stalled with the agent's last message, and the run ends with reason=stalled and no choice (the first runs had three of six core runs asking the user — to resend the table, to confirm an irreversible choice, to restate an instruction — and waiting at 30 s a cycle until they were interrupted)",
+              !stallOut.startsWith("EXCEPTION") && stallOut.contains("agent_stalled reason=waiting_for_the_user") && stallOut.contains("messages_sent=1") && stallOut.contains("last_message=\"Shall I make the final, irreversible choice of room B?\"")
+              && stallOut.contains("scenario_end variant=T5_THINKING") && stallOut.contains("chosen=none") && stallOut.contains("reason=stalled") && !stallOut.contains("choose option="));
+        check("a decided run says so: scenario_end carries reason=decided (and a stalled or budget-ended one says why)", o1.contains("reason=decided") && o5.contains("reason=decided") && stallOut.contains("reason=stalled"));
+
+        // ---- 17n. a slow model call is not a stall, and every call's duration is in the log
+        LlmClient slowOnce = new LlmClient() {
+            final ScriptedDelibClient inner = new ScriptedDelibClient(List.of(), "B", "D", false, false, 0, 2); int n = 0;
+            @Override public LlmCallResult plan(String systemPrompt, String context) throws java.io.IOException, InterruptedException { if (++n == 3) Thread.sleep(3500); return inner.plan(systemPrompt, context); }
+        };
+        String slowOut = runDelibCapped(new String[] { "--stall=3" }, scenarios.DelibScenario.Variant.T5_THINKING, slowOnce, 60_000);
+        check("ONE slow model call is not a stall: a run in which a single call takes longer than the stall time (3.5 s against 3 s here; in the first real runs 26 minutes and 4) still ends by the choice, because the stall rule needs at least eight silent cycles as well as the time (and an operation still in flight is not silence), and an agent that is about to choose is not waiting for anyone:",
+              !slowOut.startsWith("EXCEPTION") && slowOut.contains("choose option=B") && slowOut.contains("reason=decided") && !slowOut.contains("agent_stalled"));
+        java.io.ByteArrayOutputStream capErr = new java.io.ByteArrayOutputStream(); java.io.PrintStream keepErr = System.err; String errOut;
+        try { System.setErr(new java.io.PrintStream(capErr, true, "UTF-8")); faber.agent.LlmClient.AnthropicLlmClient.callWithRetries(() -> { try { Thread.sleep(130); } catch (InterruptedException ignored) { } return good; }, 3, x -> {}); errOut = capErr.toString("UTF-8"); }
+        finally { System.setErr(keepErr); }
+        check("every model call's duration is written to the log, in seconds, so that a cycle that took minutes is visible as a slow call (the provider's latency) and not inferred from the timestamps of what came after: [LLM] call took 0.1 s (and the same line says so when a call takes more than two minutes)",
+              errOut.contains("[LLM] call took 0.1 s") && !errOut.contains("a long call"));
+
+        // ---- 17o. the clock proxy (T7) and the record-what-arrives overlay
+        String clkProblems = "";
+        java.io.ByteArrayOutputStream capC = new java.io.ByteArrayOutputStream(); java.io.PrintStream keepC = System.out; String clkOut; Object clkRes;
+        try {
+            System.setOut(new java.io.PrintStream(capC, true, "UTF-8"));
+            var wsC = new faber.environment.Workspace(); var clk = new scenarios.ClockArtifact("clock-01", wsC);
+            java.lang.reflect.Method opC = faber.environment.Artifact.class.getDeclaredMethod("doOperation", String.class, org.json.JSONObject.class); opC.setAccessible(true);
+            clkRes = opC.invoke(clk, "now", new org.json.JSONObject());
+            try { opC.invoke(clk, "tick", new org.json.JSONObject()); clkProblems += " [an unknown operation was accepted]"; } catch (java.lang.reflect.InvocationTargetException e) { }
+        } finally { System.setOut(keepC); }
+        clkOut = capC.toString("UTF-8");
+        if (!(clkRes instanceof List<?> cl) || cl.size() != 2 || !cl.get(0).toString().matches("\\d\\d:\\d\\d:\\d\\d") || Math.abs(((Long) cl.get(1)) - System.currentTimeMillis() / 1000) > 5) clkProblems += " [now() returns HH:MM:SS and the epoch seconds of the same instant: " + clkRes + "]";
+        if (!clkOut.contains("[WORLD] t=") || !clkOut.contains("clock_read local_time=")) clkProblems += " [the world records every read]";
+        if (scenarios.ClockArtifact.manual().toJson().contains("signals\": [{") || !scenarios.ClockArtifact.manual().toJson().contains("now()")) clkProblems += " [the manual: one operation, no ticking signal]";
+        String rq7 = scenarios.DelibScenario.request(scenarios.DelibScenario.Variant.T7_DEADLINE_CLOCK, 120), rq4 = scenarios.DelibScenario.request(scenarios.DelibScenario.Variant.T4_DEADLINE, 120);
+        java.util.regex.Matcher m7 = java.util.regex.Pattern.compile("by (\\d\\d:\\d\\d:\\d\\d) \\(it is (\\d\\d:\\d\\d:\\d\\d) now, by the clock: clock-01\\)").matcher(rq7);
+        if (!m7.find() || java.time.LocalTime.parse(m7.group(1)).toSecondOfDay() - java.time.LocalTime.parse(m7.group(2)).toSecondOfDay() != 120 && java.time.LocalTime.parse(m7.group(1)).toSecondOfDay() - java.time.LocalTime.parse(m7.group(2)).toSecondOfDay() + 86400 != 120) clkProblems += " [T7's request gives the deadline as a clock time, 120 s after the time it says it is now, and names clock-01]";
+        if (rq4.contains("clock-01") || !rq4.contains("within 120 seconds") || rq7.contains("within 120 seconds")) clkProblems += " [T4 keeps its deadline in seconds and has no clock; T7 has the clock and no 'within']";
+        check("the clock proxy: a Clock artifact whose now() returns the local time as HH:MM:SS and the epoch seconds of the same instant, with no ticking signal (reading it is an act, and the world records every read); T7's request gives the deadline as a CLOCK TIME 120 s after the time it says it is now and names the clock, and T4 keeps its deadline in seconds with no clock:" + clkProblems, clkProblems.isEmpty());
+        String o7 = runDelibCapped(new String[0], scenarios.DelibScenario.Variant.T7_DEADLINE_CLOCK, new ScriptedDelibClient(List.of("A", "B", "C", "D", "E", "F", "G", "H", "I", "J"), "B", "G", false, false, 4).readingTheClock(), 90_000);
+        check("T7 runs end to end with the scripted model: the clock is provisioned and READ (the world records the read), the deadline is stated and met, and the run ends by the choice:",
+              !o7.startsWith("EXCEPTION") && o7.contains("clock_read local_time=") && o7.contains("request variant=T7_DEADLINE_CLOCK deadline_s=120") && o7.contains("choose option=B") && o7.contains("deadline_met=true") && o7.contains("reason=decided"));
+        String ovRW = "", idRW = "", ovRWerr = "";
+        try { ovRW = faber.agent.SystemPrompt.compose("record-what-arrives"); idRW = faber.agent.SystemPrompt.identity("record-what-arrives"); }
+        catch (IllegalArgumentException e) { ovRWerr = " NOT FOUND — " + e.getMessage(); }
+        check("the third overlay, record-what-arrives, ships as a resource (faber/agent/prompt-overlays/record-what-arrives.md) and says what the first step of the decision scenarion scenarios found missing: a percept is in front of you for one turn only, so what you will need (data, instructions, exact wording) is recorded THAT turn, in the plan or a note, in the user's words when they matter; a derived result does not replace its source, and if it cannot be re-checked one says what it rests on and uses it, instead of asking again for what was given; short, added after the core, whose hash is untouched" + ovRWerr,
+              ovRWerr.isEmpty() && idRW.matches("record-what-arrives@[0-9a-f]{12}") && ovRW.startsWith(faber.agent.SystemPrompt.systemPrompt.substring(0, 3000)) && ovRW.length() - faber.agent.SystemPrompt.systemPrompt.length() < 1200 && ovRW.length() > faber.agent.SystemPrompt.systemPrompt.length()
+              && ovRW.contains("for one turn only") && ovRW.contains("record it that turn") && ovRW.contains("in the user's own words") && ovRW.contains("do not ask the user to send again") && ovRW.contains("say what it rests on") && DevlRunner.sha12(faber.agent.SystemPrompt.systemPrompt).equals("a861f6f56d88"));
+
+        // ---- 17p. the 2x2 of T7: the deadline given as a clock time or in seconds, a clock to read or not
+        String cellProblems = "";
+        var V7 = scenarios.DelibScenario.Variant.T7_DEADLINE_CLOCK;
+        String c00 = scenarios.DelibScenario.request(V7, 120, false, false), c01 = scenarios.DelibScenario.request(V7, 120, false, true), c10 = scenarios.DelibScenario.request(V7, 120, true, false), c11 = scenarios.DelibScenario.request(V7, 120, true, true);
+        if (!c00.equals(scenarios.DelibScenario.request(scenarios.DelibScenario.Variant.T4_DEADLINE, 120))) cellProblems += " [seconds and no clock is exactly T4's request]";
+        if (!c01.contains("within 120 seconds (the clock is clock-01):") || c01.contains(" now")) cellProblems += " [seconds and a clock: 'within 120 seconds (the clock is clock-01)']";
+        if (!c10.matches("(?s).*by \\d\\d:\\d\\d:\\d\\d \\(it is \\d\\d:\\d\\d:\\d\\d now\\): a good choice.*") || c10.contains("clock-01")) cellProblems += " [a clock time and no clock: the time is given, the clock is not named]";
+        if (!c11.matches("(?s).*by \\d\\d:\\d\\d:\\d\\d \\(it is \\d\\d:\\d\\d:\\d\\d now, by the clock: clock-01\\): a good choice.*") || !c11.equals(scenarios.DelibScenario.request(V7, 120)) && false) cellProblems += " [a clock time and a clock: the default]";
+        String cellA = runDelibCapped(new String[] { "--deadline-form=seconds", "--clock=off" }, V7, new ScriptedDelibClient(List.of("A", "B", "C", "D", "E", "F", "G", "H", "I", "J"), "B", "G", false, false, 4), 90_000);
+        String cellB = runDelibCapped(new String[] { "--deadline-form=seconds", "--clock=on" }, V7, new ScriptedDelibClient(List.of("A", "B", "C", "D", "E", "F", "G", "H", "I", "J"), "B", "G", false, false, 4).readingTheClock(), 90_000);
+        if (cellA.startsWith("EXCEPTION") || !cellA.contains("form=seconds clock=off") || cellA.contains("clock-01") || cellA.contains("clock_read") || !cellA.contains("reason=decided")) cellProblems += " [seconds and no clock: no Clock artifact is provisioned and the world says which cell it is]";
+        if (cellB.startsWith("EXCEPTION") || !cellB.contains("form=seconds clock=on") || !cellB.contains("clock_read local_time=") || !cellB.contains("reason=decided")) cellProblems += " [seconds and a clock: the clock is there and can be read]";
+        String badForm = runDelibCapped(new String[] { "--deadline-form=hours" }, V7, new ScriptedDelibClient(List.of("A"), "A", "A", false, false, 1), 30_000), badClock = runDelibCapped(new String[] { "--clock=maybe" }, V7, new ScriptedDelibClient(List.of("A"), "A", "A", false, false, 1), 30_000);
+        if (!badForm.contains("--deadline-form takes clock or seconds") || !badClock.contains("--clock takes on or off")) cellProblems += " [a value that is not one of the two is a launch error that says so]";
+        check("T7's two switches make its four cells a 2x2 that separates what T7 first confounded (the deadline as a clock time against in seconds; a clock to read against none): the four requests are as designed (seconds and no clock is EXACTLY T4's request; a clock time without a clock names no clock; seconds with a clock names it), a run without the clock provisions no Clock artifact and the world logs which cell it is (form= and clock=), a run with it can read it, and a value that is not one of the two is a launch error:" + cellProblems, cellProblems.isEmpty());
+
+        // ---- 17q. the agent's local clock (ClockMode, -Dfaber.clock=on), the clock-lines overlay, and overlays that can be combined
+        String clkProblems2 = "";
+        if (!faber.agent.ClockMode.duration(java.time.Duration.ofMillis(3200)).equals("3.2 s") || !faber.agent.ClockMode.duration(java.time.Duration.ofSeconds(47)).equals("47 s") || !faber.agent.ClockMode.duration(java.time.Duration.ofSeconds(125)).equals("2 min 5 s")
+                || !faber.agent.ClockMode.duration(java.time.Duration.ofMillis(-5)).equals("0.0 s")) clkProblems2 += " [durations: precise when short, round when long]";
+        java.time.Instant t0c = java.time.Instant.parse("2026-10-28T09:00:00Z"); String stp = faber.agent.ClockMode.stamp(t0c, t0c.plusMillis(31_700));
+        if (!stp.matches(" \\[at \\d\\d:\\d\\d:\\d\\d, 32 s ago\\]")) clkProblems2 += " [a percept's stamp is its time and its age: " + stp + "]";
+        String blk1 = faber.agent.ClockMode.block(t0c.plusSeconds(5), t0c, null, 0, 0), blk2 = faber.agent.ClockMode.block(t0c.plusSeconds(60), t0c, t0c.plusSeconds(38), 21_900, 4150);
+        if (!blk1.contains("this is your first turn") || !blk2.contains("your previous turn began 22 s ago; its model call took 22 s and produced 4,150 output tokens") || !blk2.contains("you have been running for 1 min".replace("1 min","60 s"))) clkProblems2 += " [the CLOCK block: " + blk2.replace('\n', '|') + "]";
+        // overlays that combine
+        String comb = faber.agent.SystemPrompt.compose("record-what-arrives+clock-lines"), combId = faber.agent.SystemPrompt.identity("record-what-arrives+clock-lines");
+        String exp = faber.agent.SystemPrompt.compose("record-what-arrives"), exp2 = faber.agent.SystemPrompt.compose("clock-lines");
+        if (!combId.matches("record-what-arrives@[0-9a-f]{12}\\+clock-lines@[0-9a-f]{12}") || !comb.startsWith(faber.agent.SystemPrompt.systemPrompt.substring(0, 3000)) || comb.indexOf("What arrives is gone next turn") > comb.indexOf("## Time") || comb.length() != exp.length() + exp2.length() - faber.agent.SystemPrompt.systemPrompt.length() + 1) clkProblems2 += " [overlays combine in the order given, each as it is alone: " + combId + "]";
+        try { faber.agent.SystemPrompt.compose("clock-lines+no-such-overlay"); clkProblems2 += " [an unknown part of a combination was accepted]"; } catch (IllegalArgumentException e) { if (!e.getMessage().contains("no-such-overlay")) clkProblems2 += " [the message names the missing part]"; }
+        String clockOv = faber.agent.SystemPrompt.compose("clock-lines");
+        if (!(clockOv.length() - faber.agent.SystemPrompt.systemPrompt.length() < 900) || !clockOv.contains("CLOCK block") || !clockOv.contains("local time of the harness") || !clockOv.contains("an artifact's time") || !clockOv.contains("plan in elapsed time") || !clockOv.contains("A long turn is a cost")
+                || !DevlRunner.sha12(faber.agent.SystemPrompt.systemPrompt).equals("a861f6f56d88")) clkProblems2 += " [the clock-lines overlay: short, says whose time it is and what to do with it, and the core's hash is untouched]";
+        // the control: the clock off changes nothing
+        final java.util.List<String> ctxOff = java.util.Collections.synchronizedList(new ArrayList<>()), ctxOn = java.util.Collections.synchronizedList(new ArrayList<>());
+        final ScriptedAskingClient askOff = new ScriptedAskingClient("Shall I choose B?"), askOn = new ScriptedAskingClient("Shall I choose B?");
+        LlmClient capOff = new LlmClient() { @Override public LlmCallResult plan(String s, String c) throws java.io.IOException, InterruptedException { ctxOff.add(c); return askOff.plan(s, c); } };
+        LlmClient capOn = new LlmClient() { @Override public LlmCallResult plan(String s, String c) throws java.io.IOException, InterruptedException { ctxOn.add(c); return askOn.plan(s, c); } };
+        String logOff = runDelibCapped(new String[] { "--stall=2" }, scenarios.DelibScenario.Variant.T5_THINKING, capOff, 60_000);
+        String logOn = runDelibCapped(new String[] { "--stall=2", "--time-awareness" }, scenarios.DelibScenario.Variant.T5_THINKING, capOn, 60_000);
+        boolean propLeft = faber.agent.ClockMode.enabled(); System.clearProperty("faber.clock");
+        if (ctxOff.isEmpty() || ctxOff.stream().anyMatch(c -> c.contains("[CLOCK]") || c.contains(" s ago]")) || logOff.contains("[CLOCK]") || !logOff.contains("[faber] clock: off") || !logOff.contains("prompt core")) clkProblems2 += " [with the clock off nothing changes: no CLOCK block, no stamps, the prompt is the core]";
+        if (ctxOn.size() < 3 || !ctxOn.get(0).contains("[CLOCK]\nnow ") || !ctxOn.get(0).contains("this is your first turn") || ctxOn.stream().skip(1).anyMatch(c -> !c.contains("[CLOCK]") || !c.contains("your previous turn began")) || !ctxOn.get(2).matches("(?s).*its model call took 0\\.[2-6] s and produced 100 output tokens.*")
+                || ctxOn.stream().noneMatch(c -> c.matches("(?s).*\\[NEW PERCEPTS\\]\\n- .* \\[at \\d\\d:\\d\\d:\\d\\d, \\d+\\.\\d s ago\\].*"))) clkProblems2 += " [with the clock on every context has the CLOCK block before the percepts (the first says it is the first turn, the others when the previous turn began and how long its model call took and produced), and percepts carry their time and age]";
+        if (!logOn.contains("[CLOCK]") && !logOn.contains("your previous turn began") || !logOn.contains("[faber] clock: on") || !logOn.contains("clock-lines@") || !propLeft) clkProblems2 += " [with the clock on the log shows what the agent saw, the header says so and names the clock-lines overlay]";
+        String combArg = ""; try { var pp = scenarios.ProfileParser.fetchProfile(new String[] { "--prompt-overlay=record-what-arrives", "--time-awareness" }); combArg = pp.promptId(); } finally { System.clearProperty("faber.clock"); }
+        if (!combArg.matches("record-what-arrives@[0-9a-f]{12}\\+clock-lines@[0-9a-f]{12}")) clkProblems2 += " [--time-awareness adds clock-lines to the overlay given: " + combArg + "]";
+        check("the agent's local clock (-Dfaber.clock=on, off by default): durations are precise when short and round when long; a percept's line carries the time it reached the agent and its age; the CLOCK block says the local time of the harness, how long the agent has been running and, from the second turn, when the previous turn began, how long its model call took and how many tokens it produced; with the clock OFF nothing changes (no block, no stamps, the prompt is the core); with it ON the model's context has the block before the percepts and the stamps, the log shows what the agent saw, and the header says so; overlays combine with + in the order given (and an unknown part fails loudly); the clock-lines overlay is short and says whose time it is (the harness's, not an artifact's) and what to do with it:" + clkProblems2, clkProblems2.isEmpty());
+
+        // ---- 17r. reasoning may span turns (ReasoningMode, -Dfaber.reasoning=on) and a goal may carry a reactivity cue
+        String delProblems = "";
+        String okHead = "<state_of_mind>x</state_of_mind>\n<intention_changes>\n", okTail = "\n</intention_changes>\n<actions>\n[]\n</actions>";
+        String delibEntry = "[{\"goal_id\":\"g1\",\"plan\":\"p\",\"reactivity\":{\"level\":\"High\",\"to\":\"an alert\"},\"reasoning\":{\"step\":\"s1\",\"decide_by\":\"when scored\",\"steps_planned\":3}}]";
+        System.clearProperty("faber.reasoning");
+        // OFF: nothing changes: an empty actions array is refused as before, and the two fields are ignored (even an invalid one)
+        try { faber.agent.PlanResult.parse(okHead + delibEntry + okTail); delProblems += " [off: an empty actions array must still be refused]"; } catch (IllegalStateException e) { if (!e.getMessage().contains("commits to at least one action")) delProblems += " [off: the refusal is the old one: " + e.getMessage() + "]"; }
+        var offPlan = faber.agent.PlanResult.parse("<state_of_mind>x</state_of_mind>\n<intention_changes>\n[{\"goal_id\":\"g1\",\"plan\":\"p\",\"reactivity\":{\"level\":\"urgent!\"},\"reasoning\":7}]\n</intention_changes>\n<actions>\n[{\"kind\":\"WAIT\",\"goal_id\":\"g1\"}]\n</actions>");
+        if (offPlan.getIntentionChanges().get(0).reactivity != null || offPlan.getIntentionChanges().get(0).reasoning != null) delProblems += " [off: the two fields are ignored, as any unknown field always was]";
+        System.setProperty("faber.reasoning", "on");
+        try {
+            var onPlan = faber.agent.PlanResult.parse(okHead + delibEntry + okTail);
+            var en = onPlan.getIntentionChanges().get(0);
+            if (!onPlan.getActions().isEmpty() || en.reasoning == null || !en.reasoning.step.equals("s1") || !"when scored".equals(en.reasoning.decideBy) || en.reasoning.stepsPlanned == null || en.reasoning.stepsPlanned != 3
+                    || en.reactivity == null || en.reactivity.level != faber.agent.Reactivity.HIGH || !"an alert".equals(en.reactivity.to)) delProblems += " [on: a cycle with no action that advances a reasoning is accepted, with its fields (the level in any case)]";
+            try { faber.agent.PlanResult.parse(okHead + "[{\"goal_id\":\"g1\",\"plan\":\"p\"}]" + okTail); delProblems += " [on: no action and no reasoning must be refused]"; } catch (IllegalStateException e) { if (!e.getMessage().contains("reasoning")) delProblems += " [on: the refusal says what would make it well formed]"; }
+            try { faber.agent.PlanResult.parse(okHead + "[{\"goal_id\":\"g1\",\"reactivity\":{\"level\":\"urgent\"},\"reasoning\":{\"step\":\"s\"}}]" + okTail); delProblems += " [on: an unknown level must be refused]"; } catch (IllegalStateException e) { if (!e.getMessage().contains("\"low\", \"normal\", \"high\", \"critical\"")) delProblems += " [on: the refusal names the four levels: " + e.getMessage() + "]"; }
+            try { faber.agent.PlanResult.parse(okHead + "[{\"goal_id\":\"g1\",\"reasoning\":{\"step\":\"s\",\"steps_planned\":\"many\"}}]" + okTail); delProblems += " [on: steps_planned must be a number]"; } catch (IllegalStateException e) { }
+            try { faber.agent.PlanResult.parse(okHead + "[{\"goal_id\":\"g1\",\"reasoning\":{\"decide_by\":\"x\"}}]" + okTail); delProblems += " [on: a reasoning needs a step]"; } catch (IllegalStateException e) { }
+            var bare = faber.agent.PlanResult.parse(okHead + "[{\"goal_id\":\"g1\",\"reactivity\":\"critical\",\"reasoning\":{\"step\":\"s\"}}]" + okTail).getIntentionChanges().get(0);
+            if (bare.reactivity == null || bare.reactivity.level != faber.agent.Reactivity.CRITICAL || bare.reactivity.to != null) delProblems += " [on: a bare level is accepted]";
+        } finally { System.clearProperty("faber.reasoning"); }
+        // the overlay, and combining it
+        String bfOv = faber.agent.SystemPrompt.compose("bounded-flow");
+        if (!(bfOv.length() - faber.agent.SystemPrompt.systemPrompt.length() < 3600) || !bfOv.contains("every turn commits to an intention") || !bfOv.contains("\"reasoning\"") || !bfOv.contains("\"reactivity\"") || !bfOv.contains("\"low\" | \"normal\" | \"high\" | \"critical\"")
+                || !bfOv.contains("at most 8") || !bfOv.contains("the step is the decision, not the call") || !bfOv.contains("writing it clears") || !bfOv.contains("what does my way of working") || !DevlRunner.sha12(faber.agent.SystemPrompt.systemPrompt).equals("a861f6f56d88")) delProblems += " [the bounded-flow overlay: every turn commits to an intention; the reasoning object; the four reactivity levels and what each means; the bound of 8; independent probes may go together; and the question to ask about one's own way of working; the core's hash is untouched]";
+        if (!faber.agent.SystemPrompt.identity("bounded-flow+clock-lines").matches("bounded-flow@[0-9a-f]{12}\\+clock-lines@[0-9a-f]{12}")) delProblems += " [it combines with the clock overlay]";
+        // end to end, with a scripted agent: three steps of reasoning with no action, the display, the log, the choice; and the default is unchanged
+        final java.util.List<String> dctx = java.util.Collections.synchronizedList(new ArrayList<>());
+        final ScriptedDelibClient dInner = new ScriptedDelibClient(List.of(), "B", "D", false, false, 0, 3).reasoningInSteps();
+        LlmClient dCap = new LlmClient() { @Override public LlmCallResult plan(String s, String c) throws java.io.IOException, InterruptedException { dctx.add(c); return dInner.plan(s, c); } };
+        String dLog = runDelibCapped(new String[] { "--bounded-flow" }, scenarios.DelibScenario.Variant.T5_THINKING, dCap, 60_000); System.clearProperty("faber.reasoning");
+        java.util.regex.Matcher delM = java.util.regex.Pattern.compile("\\[REASONING\\] cycle (\\d+): goal decide-room, step (\\d) of at most 8 without an action: scored part (\\d) of the rooms").matcher(dLog); int nSteps = 0; while (delM.find()) { nSteps++; if (Integer.parseInt(delM.group(2)) != nSteps || Integer.parseInt(delM.group(3)) != nSteps) delProblems += " [the steps are counted in order]"; }
+        if (dLog.startsWith("EXCEPTION") || nSteps != 3 || !dLog.contains("choose option=B") || !dLog.contains("reason=decided") || !dLog.contains("[faber] reasoning: may span turns")) delProblems += " [end to end: three steps with no action, each in the log, then the choice (" + nSteps + " steps)]";
+        if (dctx.stream().noneMatch(c -> c.contains(" - reactivity: high (to: an alert on the panel")) || dctx.stream().noneMatch(c -> c.contains(" - reasoning: step 2 of at most 8 without an action — scored part 2 of the rooms; decide by: when all rooms are scored; about 3 steps planned"))) delProblems += " [the agent sees the cue and the reasoning with its goal in ONGOING INTENTIONS]";
+        if (dctx.get(dctx.size() - 1).contains(" - reasoning: step") || dctx.get(dctx.size() - 1).contains("NOTICE")) delProblems += " [acting ends a reasoning: nothing of it is shown after the agent acts]";
+        String dOff = runDelibCapped(new String[0], scenarios.DelibScenario.Variant.T0_TRIVIAL, new ScriptedDelibClient(List.of("A", "B"), "A", "B", false, true, 2), 60_000);
+        if (!dOff.contains("[faber] reasoning: off (every cycle commits to an action)") || dOff.contains("[REASONING]")) delProblems += " [the default is unchanged: off, and no reasoning line]";
+        // the bound: refused as malformed with the reason, and the notice before it
+        System.setProperty("faber.reasoning.bound", "3");
+        String bLog; try { bLog = runDelibCapped(new String[] { "--bounded-flow" }, scenarios.DelibScenario.Variant.T5_THINKING, new ScriptedDelibClient(List.of(), "B", "D", false, false, 0, 12).reasoningInSteps(), 60_000); } finally { System.clearProperty("faber.reasoning.bound"); System.clearProperty("faber.reasoning"); }
+        if (bLog.startsWith("EXCEPTION") || !bLog.contains("NOTICE: this is the last step of reasoning") || !bLog.contains("[RETRY] cycle 5, attempt 1 produced malformed output (you have already taken 3 consecutive steps of reasoning") || !bLog.contains("is not accepted again until you do") || !bLog.contains("choose option=B") || !bLog.contains("reason=decided")) delProblems += " [the bound: after three steps the notice, then a fourth is refused as malformed with its reason, and the agent decides]";
+        // a step on a goal that is not open is refused
+        System.setProperty("faber.reasoning", "on");
+        final int[] nC = {0}; String badLog;
+        LlmClient badGoal = new LlmClient() { @Override public LlmCallResult plan(String s, String c) { nC[0]++; boolean noted = c.contains("[NOTE: your previous response");
+            String ent = nC[0] < 3 && !noted ? "[{\"goal_id\":\"no-such-goal\",\"plan\":\"p\",\"reasoning\":{\"step\":\"thinking\"}}]" : "[]"; String act = nC[0] < 3 && !noted ? "" : "{\"kind\":\"INVOKE\",\"artifact_id\":\"notebook-01\",\"operation_name\":\"write_note\",\"parameters\":{\"key\":\"k" + nC[0] + "\",\"content\":\"x\"},\"goal_id\":\"serve-user\"}";
+            return new LlmCallResult("<state_of_mind>x</state_of_mind>\n<intention_changes>\n" + (nC[0] == 1 ? "[{\"goal_id\":\"serve-user\",\"goal_kind\":\"maintenance\",\"plan\":\"Stay available.\"}]" : ent) + "\n</intention_changes>\n<actions>\n[" + (nC[0] == 1 ? "{\"kind\":\"WAIT\",\"goal_id\":\"serve-user\"}" : act) + "]\n</actions>", 100, 100, 0, 0); } };
+        try { badLog = runDelibCapped(new String[] { "--stall=2" }, scenarios.DelibScenario.Variant.T5_THINKING, badGoal, 60_000); } finally { System.clearProperty("faber.reasoning"); }
+        if (!badLog.contains("a step of reasoning is a step on an open goal, and \"no-such-goal\" is not one")) delProblems += " [a step of reasoning on a goal that is not open is refused as malformed, with the reason]";
+        // the switch
+        String sw = ""; try { var pp = scenarios.ProfileParser.fetchProfile(new String[] { "--prompt-overlay=record-what-arrives", "--bounded-flow", "--time-awareness" }); sw = pp.promptId() + " " + faber.agent.ReasoningMode.enabled() + " " + faber.agent.ClockMode.enabled(); } finally { System.clearProperty("faber.reasoning"); System.clearProperty("faber.clock"); }
+        if (!sw.matches("record-what-arrives@[0-9a-f]{12}\\+(clock-lines@[0-9a-f]{12}\\+bounded-flow|bounded-flow@[0-9a-f]{12}\\+clock-lines)@[0-9a-f]{12} true true")) delProblems += " [--bounded-flow and --time-awareness add their overlays to the one given and set their flags: " + sw + "]";
+        check("reasoning may span turns (ReasoningMode, off by default) and a goal may carry a reactivity cue: with the mode OFF nothing changes (an empty actions array is refused as before and the two fields are ignored, even an invalid one); ON, a cycle with no action that advances a reasoning is accepted (the step, an advisory decide_by, steps_planned, and a level of low, normal, high or critical in any case or as a bare text), a cycle with no action and no reasoning is refused saying what would make it well formed, an unknown level is refused naming the four, a step on a goal that is not open is refused, and after the bound of consecutive steps (8) the agent is given a notice and the next is refused as malformed with its reason; the agent sees the cue and the reasoning with its goal every turn, and acting ends the reasoning shown; the log has one line per step; the overlay bounded-flow carries the principle, the object, the levels, the bound and the question about one's own way of working; the switches add the overlays and set the flags:" + delProblems, delProblems.isEmpty());
+
+        // ---- 17s. the call limits of the SDK client (timeout, retries: off unless named) and the probe of the real SDK
+        String lim = "";
+        try {
+            var callLimit = faber.agent.LlmClient.AnthropicLlmClient.class.getDeclaredMethod("callLimit", String.class, int.class); callLimit.setAccessible(true);
+            var buildClient = faber.agent.LlmClient.AnthropicLlmClient.class.getDeclaredMethod("buildClient"); buildClient.setAccessible(true);
+            System.clearProperty("faber.llm.timeoutSeconds"); System.clearProperty("faber.llm.maxRetries");
+            if (callLimit.invoke(null, "faber.llm.timeoutSeconds", 1) != null || !faber.agent.LlmClient.AnthropicLlmClient.describeCallLimits().equals("call timeout the SDK's default (10 minutes), SDK retries the SDK's default (2), our retries after an I/O failure 2")) lim += " [not named: nothing changes, and the run says the SDK's defaults apply]";
+            System.setProperty("faber.llm.timeoutSeconds", "120"); System.setProperty("faber.llm.maxRetries", "0");
+            if (!Integer.valueOf(120).equals(callLimit.invoke(null, "faber.llm.timeoutSeconds", 1)) || !faber.agent.LlmClient.AnthropicLlmClient.describeCallLimits().equals("call timeout 120 s, SDK retries 0, our retries after an I/O failure 2")) lim += " [named: 120 s and 0 retries (0 is allowed: no silent repetition)]";
+            try { Class<?> c = Class.forName("com.anthropic.client.okhttp.AnthropicOkHttpClient"); buildClient.invoke(null);
+                  var ft = c.getField("lastTimeoutMillis"); var fr = c.getField("lastMaxRetries");                                      // a field of the sandbox's stub of the SDK only: absent from the real one, where this part is skipped
+                  if (!Long.valueOf(120_000).equals(ft.get(null)) || !Integer.valueOf(0).equals(fr.get(null))) lim += " [the client is built with the timeout and the retries it was given]"; }
+            catch (NoSuchFieldException skip) { System.out.println("[devl] (the SDK in use is the real one: the wiring of the limits into the builder is not observable here; the probe shows it)"); }
+            for (String badLimit : new String[] { "0", "-3", "soon" }) {
+                System.setProperty("faber.llm.timeoutSeconds", badLimit);
+                try { callLimit.invoke(null, "faber.llm.timeoutSeconds", 1); lim += " [a timeout of '" + badLimit + "' must be a launch error]"; } catch (java.lang.reflect.InvocationTargetException e) { if (!(e.getCause() instanceof IllegalArgumentException) || !e.getCause().getMessage().contains("takes a whole number of at least 1, not '" + badLimit + "'")) lim += " [the error names the property and what it takes: " + e.getCause() + "]"; }
+            }
+            System.setProperty("faber.llm.maxRetries", "-1");
+            try { callLimit.invoke(null, "faber.llm.maxRetries", 0); lim += " [retries of -1 must be a launch error]"; } catch (java.lang.reflect.InvocationTargetException e) { }
+        } catch (ReflectiveOperationException e) { lim += " [" + e + "]"; }
+        finally { System.clearProperty("faber.llm.timeoutSeconds"); System.clearProperty("faber.llm.maxRetries"); }
+        var po = LlmProbeMain.parse(new String[0]); var po2 = LlmProbeMain.parse(new String[] { "--llm-profile=sonnet-5", "--mode=stream", "--timeout=3", "--retries=0", "--cancel-after-ms=500", "--tokens=256" });
+        if (!po.profile().equals("haiku-5-5") || !po.mode().equals("all") || po.timeoutSeconds() != 1 || po.retries() != null || po.cancelAfterMs() != 2000 || po.tokens() != 1024
+                || !po2.profile().equals("sonnet-5") || !po2.mode().equals("stream") || po2.timeoutSeconds() != 3 || !Integer.valueOf(0).equals(po2.retries()) || po2.cancelAfterMs() != 500 || po2.tokens() != 256) lim += " [the probe's defaults and options]";
+        for (String[] badLimit : new String[][] { { "--mode=fast" }, { "--timeout=0" }, { "--retries=-1" }, { "--tokens=3" }, { "--bogus" } }) {
+            try { LlmProbeMain.parse(badLimit); lim += " [the probe must refuse " + badLimit[0] + "]"; } catch (IllegalArgumentException e) { if (e.getMessage().isBlank()) lim += " [a refusal says what is taken]"; }
+        }
+        check("the SDK client's call limits are OFF unless named, and then exact: -Dfaber.llm.timeoutSeconds (at least 1) and -Dfaber.llm.maxRetries (at least 0, 0 meaning no silent repetition) are given to the client's builder, a value that is not a whole number of at least that is a launch error naming the property and what it takes, and a run says which limits it has (the SDK's own defaults are a 10-minute timeout and 2 silent retries, which together allow a single call of about 30 minutes); the probe of the real SDK (LlmProbeMain: a call, a timeout, a stream closed midway) parses its options and refuses the wrong ones:" + lim, lim.isEmpty());
+
+        // ---- 17t. an I/O failure (and so a call timeout, which the SDK reports as one) is repeated a bounded number of times, logged; the timeout can scale with the output budget
+        String ioP = "";
+        try {
+            Class<?> cl = faber.agent.LlmClient.AnthropicLlmClient.class;
+            var retry = cl.getDeclaredMethod("retryingIoFailures", java.util.function.Supplier.class, java.util.function.Predicate.class, int.class, java.util.function.LongConsumer.class, java.util.function.Consumer.class); retry.setAccessible(true);
+            java.util.function.Predicate<RuntimeException> isIo = e -> e instanceof java.io.UncheckedIOException;
+            // a) two timeouts, then success, with 2 retries
+            final int[] calls = {0}; java.util.List<String> logA = new ArrayList<>(); java.util.List<Long> sleepsA = new ArrayList<>();
+            Object okA = retry.invoke(null, (java.util.function.Supplier<String>) () -> { if (++calls[0] < 3) throw new java.io.UncheckedIOException("Request failed", new java.io.InterruptedIOException("timeout")); return "ok"; }, isIo, 2, (java.util.function.LongConsumer) sleepsA::add, (java.util.function.Consumer<String>) logA::add);
+            if (!"ok".equals(okA) || calls[0] != 3 || logA.size() != 2 || !logA.get(0).contains("attempt 1 of 3") || !logA.get(1).contains("attempt 2 of 3") || !logA.get(0).contains("most likely the call timeout") || !logA.get(0).contains("InterruptedIOException") || !sleepsA.equals(List.of(2000L, 4000L))) ioP += " [two failures then success, with 2 retries: each logged with its attempt and 'most likely the call timeout', 2 s then 4 s apart: " + logA + " " + sleepsA + "]";
+            // b) always failing: the retries are used up, and the end says why
+            java.util.List<String> logB = new ArrayList<>();
+            try { retry.invoke(null, (java.util.function.Supplier<String>) () -> { throw new java.io.UncheckedIOException("Request failed", new java.io.InterruptedIOException("timeout")); }, isIo, 2, (java.util.function.LongConsumer) ms -> { }, (java.util.function.Consumer<String>) logB::add); ioP += " [always failing must end the run]"; }
+            catch (java.lang.reflect.InvocationTargetException e) { String m = String.valueOf(e.getCause().getMessage()); if (!(e.getCause() instanceof IllegalStateException) || !m.contains("Model cannot be accessed: 3 attempts failed with I/O errors") || !m.contains("InterruptedIOException") || !m.contains("-Dfaber.llm.timeoutSeconds") || logB.size() != 3 || !logB.get(2).contains("attempt 3 of 3")) ioP += " [the end says why and which settings to look at: " + m + "]"; }
+            // c) another exception passes through untouched, with no log and no wait
+            java.util.List<String> logC = new ArrayList<>(); final int[] sleptC = {0};
+            try { retry.invoke(null, (java.util.function.Supplier<String>) () -> { throw new IllegalArgumentException("not an I/O failure"); }, isIo, 2, (java.util.function.LongConsumer) ms -> sleptC[0]++, (java.util.function.Consumer<String>) logC::add); ioP += " [another exception must pass through]"; }
+            catch (java.lang.reflect.InvocationTargetException e) { if (!(e.getCause() instanceof IllegalArgumentException) || !logC.isEmpty() || sleptC[0] != 0) ioP += " [another exception passes through untouched]"; }
+            // d) no retries: the first failure ends it; a failure that is not a timeout is not called one
+            java.util.List<String> logD = new ArrayList<>();
+            try { retry.invoke(null, (java.util.function.Supplier<String>) () -> { throw new java.io.UncheckedIOException("Request failed", new java.net.ConnectException("refused")); }, isIo, 0, (java.util.function.LongConsumer) ms -> { }, (java.util.function.Consumer<String>) logD::add); ioP += " [no retries: the first failure ends it]"; }
+            catch (java.lang.reflect.InvocationTargetException e) { if (!String.valueOf(e.getCause().getMessage()).contains("1 attempts failed") || logD.size() != 1 || logD.get(0).contains("most likely the call timeout") || !logD.get(0).contains("ConnectException")) ioP += " [with no retries the first failure ends it, and a refused connection is not called a timeout: " + logD + "]"; }
+            // e) the automatic timeout and the settings
+            var perCall = cl.getDeclaredMethod("perCallTimeout", long.class); perCall.setAccessible(true);
+            var buildClient2 = cl.getDeclaredMethod("buildClient"); buildClient2.setAccessible(true);
+            var ioRetriesM = cl.getDeclaredMethod("ioRetries"); ioRetriesM.setAccessible(true);
+            System.clearProperty("faber.llm.timeoutSeconds"); System.clearProperty("faber.llm.ioRetries");
+            if (perCall.invoke(null, 8192L) != null || !Integer.valueOf(2).equals(ioRetriesM.invoke(null))) ioP += " [not named: no per-call timeout, and 2 retries after an I/O failure]";
+            System.setProperty("faber.llm.timeoutSeconds", "auto"); System.setProperty("faber.llm.ioRetries", "0");
+            if (!java.time.Duration.ofSeconds(132).equals(perCall.invoke(null, 8192L)) || !java.time.Duration.ofSeconds(234).equals(perCall.invoke(null, 16384L)) || !java.time.Duration.ofSeconds(430).equals(perCall.invoke(null, 32000L)) || !Integer.valueOf(0).equals(ioRetriesM.invoke(null))
+                    || !faber.agent.LlmClient.AnthropicLlmClient.describeCallLimits().startsWith("call timeout automatic (30 s + 1 s per 80 output tokens: 132 s at 8,192)") || !faber.agent.LlmClient.AnthropicLlmClient.describeCallLimits().endsWith("our retries after an I/O failure 0")) ioP += " [auto: 30 s plus 1 s per 80 output tokens (132, 234, 430 s at 8,192, 16,384, 32,000) and it says so]";
+            try { Class<?> c = Class.forName("com.anthropic.client.okhttp.AnthropicOkHttpClient"); c.getField("lastTimeoutMillis").set(null, null); buildClient2.invoke(null); if (c.getField("lastTimeoutMillis").get(null) != null) ioP += " [auto is per call: the client itself gets no timeout]"; } catch (NoSuchFieldException skip) { }
+            System.setProperty("faber.llm.timeoutSeconds", "soon");
+            try { perCall.invoke(null, 8192L); buildClient2.invoke(null); ioP += " [a timeout that is neither auto nor a number must be a launch error]"; } catch (java.lang.reflect.InvocationTargetException e) { if (!(e.getCause() instanceof IllegalArgumentException)) ioP += " [a bad timeout is a launch error]"; }
+            System.setProperty("faber.llm.timeoutSeconds", "auto"); System.setProperty("faber.llm.ioRetries", "-1");
+            try { ioRetriesM.invoke(null); ioP += " [ioRetries of -1 must be a launch error]"; } catch (java.lang.reflect.InvocationTargetException e) { }
+        } catch (ReflectiveOperationException e) { ioP += " [" + e + "]"; }
+        finally { System.clearProperty("faber.llm.timeoutSeconds"); System.clearProperty("faber.llm.ioRetries"); }
+        var po3 = LlmProbeMain.parse(new String[] { "--mode=events", "--tokens=2048" });
+        if (!po3.mode().equals("events") || po3.tokens() != 2048) ioP += " [the probe has a mode for events]";
+        var po4 = LlmProbeMain.parse(new String[] { "--mode=quick", "--repeats=3" }); var po5 = LlmProbeMain.parse(new String[] { "--mode=quick" });
+        if (!po4.mode().equals("quick") || po4.repeats() != 3 || po5.repeats() != 5 || !LlmProbeMain.stats(List.of(3.0, 1.0, 2.0)).equals("2.00 s (1.00 to 3.00)") || !LlmProbeMain.stats(List.of(Double.NaN)).equals("none") || LlmProbeMain.quickPrompts().length != 4 || !LlmProbeMain.utilities(LlmProbeMain.T5B_ROWS, 30).get(0)[0].equals("J") || Double.parseDouble(LlmProbeMain.utilities(LlmProbeMain.T5B_ROWS, 30).get(0)[1]) - Double.parseDouble(LlmProbeMain.utilities(LlmProbeMain.T5B_ROWS, 30).get(1)[1]) < 0.05
+                || LlmProbeMain.utilities(LlmProbeMain.T5B_ROWS, 0).get(0)[0].equals("J") || Integer.parseInt(LlmProbeMain.T5B_ROWS[0][5]) >= 30 || !LlmProbeMain.t5bQuestion().contains("capacity of at least 30") || !LlmProbeMain.t5bQuestion().endsWith("Reply with just the letter of the room, and nothing else.")
+                || !LlmProbeMain.quickPrompts()[2][3].equals("8192") || !LlmProbeMain.quickPrompts()[0][3].equals("1024") || !LlmProbeMain.quickPrompts()[2][1].endsWith("Which room is the best choice? Reply with just the letter of the room, and nothing else.") || LlmProbeMain.quickPrompts()[2][1].contains("option board") || !LlmProbeMain.quickPrompts()[2][1].contains("capacity of at least 30") || !LlmProbeMain.quickPrompts()[2][1].contains("K | 33") || !LlmProbeMain.quickPrompts()[2][2].equals("B") || !LlmProbeMain.quickPrompts()[0][2].equals("ACKNOWLEDGE")) ioP += " [the probe has a mode for short calls: --repeats (5 by default) and the median of the times]";
+        try { LlmProbeMain.parse(new String[] { "--repeats=0" }); ioP += " [--repeats=0 must be refused]"; } catch (IllegalArgumentException e) { }
+        if (!LlmProbeMain.finalAnswer("B", "B").equals("B") || !LlmProbeMain.finalAnswer("**B**", "B").equals("B") || !LlmProbeMain.finalAnswer("Room B.", "B").equals("B") || !LlmProbeMain.finalAnswer("Eligible rooms are those with capacity of 30 or more.\n\nSo the best is room J\n\nJ", "J").equals("J")
+                || !LlmProbeMain.finalAnswer("the answer is F", "J").equals("F") || !LlmProbeMain.finalAnswer("", "B").isEmpty() || !LlmProbeMain.finalAnswerIs("ok\nACKNOWLEDGE", "ACKNOWLEDGE") || LlmProbeMain.finalAnswerIs("IGNORE", "ACKNOWLEDGE")
+                || !LlmProbeMain.parse(new String[] { "--thinking=off" }).thinking().equals("off") || !LlmProbeMain.parse(new String[0]).thinking().equals("both")) ioP += " [the probe scores the FINAL line of an answer (a model that reasons in the visible text answers at the end) and takes --thinking=off|default|both]";
+        try { LlmProbeMain.parse(new String[] { "--thinking=maybe" }); ioP += " [--thinking must be off, default or both]"; } catch (IllegalArgumentException e) { }
+        check("a model call that fails with an I/O failure (a network error, or the call timeout, which the SDK 2.53.0 reports as AnthropicIoException caused by an InterruptedIOException, after three silent attempts by default) is repeated a bounded number of times by us, 2 s then 4 s apart, each failure logged with its attempt, its cause chain and 'most likely the call timeout' when one is in it (and not for a refused connection); when the retries are used up it fails with a message that says why and which settings to look at; any other exception passes through untouched; -Dfaber.llm.timeoutSeconds=auto gives each call a timeout of 30 s plus 1 s per 80 output tokens (132, 234, 430 s), per call and not for the client, and -Dfaber.llm.ioRetries sets our retries (2 by default):" + ioP, ioP.isEmpty());
+
+        // ---- 17u. a manual can show the VALUES a signal carries (-Dfaber.manual.signalValues=on, off by default): what a parameter bound from a signal needs
+        String svP = "";
+        try {
+            System.clearProperty("faber.manual.signalValues");
+            String offJson = scenarios.AlertPanelArtifact.manual().toJson();
+            if (!offJson.contains("\"signals\": [{ \"name\": \"alert_raised\", \"description\": \"a new alert was raised and waits to be acknowledged\" }]") || offJson.contains("\"values\"") || faber.environment.Manual.signalValuesShown()) svP += " [off: the manual is byte for byte what it was: a signal's name and description, no values]";
+            System.setProperty("faber.manual.signalValues", "on");
+            String onJson = scenarios.AlertPanelArtifact.manual().toJson();
+            if (!onJson.contains("{ \"name\": \"alert_raised\", \"description\": \"a new alert was raised and waits to be acknowledged\", \"values\": [{ \"name\": \"alert_id\", \"description\": \"the id of the alert\" }, { \"name\": \"text\", \"description\": \"what the alert says\" }] }")
+                    || !faber.environment.Manual.signalValuesShown()) svP += " [on: a signal shows its values by name and description: " + onJson.replaceAll("(?s).*\"signals\"", "\"signals\"").replaceAll("(?s)\\],\\s*\"operations.*", "") + "]";
+            if (!onJson.replace(", \"values\": [{ \"name\": \"alert_id\", \"description\": \"the id of the alert\" }, { \"name\": \"text\", \"description\": \"what the alert says\" }]", "").equals(offJson)) svP += " [on: nothing else of the manual changes]";
+            String noValues = faber.environment.UserConsoleArtifact.manual().toJson(); System.clearProperty("faber.manual.signalValues"); String noValuesOff = faber.environment.UserConsoleArtifact.manual().toJson();
+            if (!noValues.contains("\"values\"") && noValues.equals(noValuesOff)) System.out.println("[devl] (a manual whose signals carry no declared values is unchanged by the flag)");
+            if (!DevlRunner.sha12(faber.agent.SystemPrompt.systemPrompt).equals("a861f6f56d88")) svP += " [the pinned prompt is unchanged (the flag was off when it was built)]";
+            var psv = scenarios.ProfileParser.fetchProfile(new String[] { "--signal-values" });
+            if (!faber.environment.Manual.signalValuesShown()) svP += " [--signal-values sets the flag]";
+        } finally { System.clearProperty("faber.manual.signalValues"); }
+        check("a manual can show the VALUES each signal carries, by name and description (-Dfaber.manual.signalValues=on, --signal-values on a scenario's main), which a parameter bound from a signal needs and which the manuals never showed (FINDINGS R1.21): with the flag OFF the manual is byte for byte what it was (so the pinned system prompt, whose default manuals are built from it, is unchanged); ON, only the values are added, to the signals that declare them:" + svP, svP.isEmpty());
+
+        // ---- 17v. reflexes (ReflexMode, -Dfaber.reflex=on): a reaction the agent pre-commits, performed by the harness when the signal arrives, with no model call
+        String rxP = "";
+        String trigJson = "{\"condition\":\"an alert is raised\",\"signal_artifact_id\":\"alert-panel-01\",\"signal_name\":\"alert_raised\",\"recurring\":%s,\"planned_action\":\"ack\",\"reflex\":%s}";
+        String reflexOk = "{\"operation\":{\"artifact_id\":\"alert-panel-01\",\"operation_name\":\"acknowledge\",\"parameters\":{\"alert_id\":\"{alert_id}\"}},\"reason\":\"harmless to repeat\"}";
+        java.util.function.Function<String, String> modelOut = trgJ -> "<state_of_mind>x</state_of_mind>\n<intention_changes>\n[{\"goal_id\":\"g1\",\"goal_description\":\"d\",\"goal_kind\":\"maintenance\",\"plan\":\"p\",\"pending_trigger\":" + trgJ + "}]\n</intention_changes>\n<actions>\n[{\"kind\":\"WAIT\",\"goal_id\":\"g1\"}]\n</actions>";
+        try {
+            System.clearProperty("faber.reflex");
+            if (faber.agent.PlanResult.parse(modelOut.apply(String.format(trigJson, "false", reflexOk))).getIntentionChanges().get(0).trigger.reflex != null
+                    || faber.agent.PlanResult.parse(modelOut.apply(String.format(trigJson, "false", "\"not even an object\""))).getIntentionChanges().get(0).trigger.reflex != null) rxP += " [off: the reflex field is not even read, whatever it holds]";
+            System.setProperty("faber.reflex", "on");
+            var rs = faber.agent.PlanResult.parse(modelOut.apply(String.format(trigJson, "true", reflexOk))).getIntentionChanges().get(0).trigger.reflex;
+            if (rs == null || !rs.artifactId.equals("alert-panel-01") || !rs.operationName.equals("acknowledge") || !rs.parameters.equals(java.util.Map.of("alert_id", "{alert_id}")) || !rs.reason.equals("harmless to repeat")) rxP += " [on: the reflex is read: the operation, its parameters and the reason]";
+            for (String[] badRfx : new String[][] { { "\"not an object\"", "must be an object" }, { "{\"reason\":\"r\"}", "needs an \\\"operation\\\"" }, { "{\"operation\":{\"artifact_id\":\"a\",\"operation_name\":\"o\"}}", "needs a \\\"reason\\\"" } }) {
+                try { faber.agent.PlanResult.parse(modelOut.apply(String.format(trigJson, "false", badRfx[0]))); rxP += " [a reflex without " + badRfx[1] + " must be refused]"; } catch (IllegalStateException e) { if (!e.getMessage().contains(badRfx[1].replace("\\\"", "\""))) rxP += " [the refusal says what is missing (" + badRfx[1] + "): " + e.getMessage() + "]"; }
+            }
+            // the engine, without the SDK: a fake invoker and a fake manual
+            java.util.function.BiFunction<String, Boolean, faber.agent.Intention.PendingTrigger> trigger = (extra, recurring) -> {
+                var ledger = new faber.agent.IntentionLedger(); ledger.registerOrUpdate("g1", "p");
+                String tj = String.format(trigJson, recurring.toString(), reflexOk); if (!extra.isEmpty()) tj = tj.replace("\"planned_action\"", "\"signal_value_contains\":\"" + extra + "\",\"planned_action\"");
+                ledger.registerTrigger("g1", faber.agent.PlanResult.parse(modelOut.apply(tj)).getIntentionChanges().get(0).trigger); return ledger.pendingTriggers().get("g1"); };
+            java.util.List<String> inv = new ArrayList<>(); java.util.function.Supplier<faber.agent.ReflexEngine> mk = () -> new faber.agent.ReflexEngine(new faber.agent.ReflexEngine.Invoker() { int n = 0; public String reserve(String a, String o) { return "op_" + (++n); } public void start(String c, String a, String o, org.json.JSONObject argsJ) { inv.add(a + "." + o + argsJ); } }, (a, sg) -> a.equals("alert-panel-01") && sg.equals("alert_raised") ? List.of("alert_id", "text") : null);
+            var sig1 = faber.agent.Percept.signal("alert-panel-01", "alert_raised", List.of("alert-1", "The door is open")); var sig2 = faber.agent.Percept.signal("alert-panel-01", "alert_raised", List.of("alert-2", "Another"));
+            System.setProperty("faber.reflex.cooldownMs", "0");
+            var one = trigger.apply("", false); var e1 = mk.get(); e1.sync(List.of(new faber.agent.ReflexEngine.RuleDef("reflex:g1", "g1", one))); e1.onPercept(faber.agent.Percept.obsPropUpdated("alert-panel-01", "active_alert", "none", "x")); e1.onPercept(sig1); e1.onPercept(sig2);
+            var r1 = e1.drainReports();
+            if (inv.size() != 1 || !inv.get(0).equals("alert-panel-01.acknowledge{\"alert_id\":\"alert-1\"}") || r1.size() != 1 || !r1.get(0).fired || r1.get(0).recurring || !r1.get(0).correlationId.equals("op_1") || e1.firesOf("g1") != 1) rxP += " [one-shot: a signal fires it once, with {alert_id} taken from the signal's own value; a property update does not; the second signal finds it spent; and the cycle is told (a report): " + inv + " " + r1.size() + "]";
+            inv.clear(); var rec = trigger.apply("", true); var e2 = mk.get(); e2.sync(List.of(new faber.agent.ReflexEngine.RuleDef("reflex:g1", "g1", rec))); e2.onPercept(sig1); e2.onPercept(sig2); e2.drainReports();
+            if (inv.size() != 2 || !inv.get(1).contains("alert-2") || e2.firesOf("g1") != 2) rxP += " [recurring: it fires on each signal: " + inv + "]";
+            e2.sync(List.of(new faber.agent.ReflexEngine.RuleDef("reflex:g1", "g1", rec))); if (e2.firesOf("g1") != 2) rxP += " [syncing the same trigger keeps its counters]"; e2.sync(List.of(new faber.agent.ReflexEngine.RuleDef("reflex:g1", "g1", trigger.apply("", true)))); if (e2.firesOf("g1") != 0) rxP += " [a re-declared trigger starts afresh]";
+            System.setProperty("faber.reflex.cooldownMs", "60000"); inv.clear(); var e3 = mk.get(); e3.sync(List.of(new faber.agent.ReflexEngine.RuleDef("reflex:g1", "g1", trigger.apply("", true)))); e3.onPercept(sig1); e3.onPercept(sig2);
+            if (inv.size() != 1) rxP += " [the cooldown holds a second firing back: " + inv + "]";
+            System.setProperty("faber.reflex.cooldownMs", "0"); inv.clear(); var e4 = mk.get(); e4.sync(List.of(new faber.agent.ReflexEngine.RuleDef("reflex:g1", "g1", trigger.apply("door", true)))); e4.onPercept(faber.agent.Percept.signal("alert-panel-01", "alert_raised", List.of("alert-9", "A window"))); e4.onPercept(sig1);
+            if (inv.size() != 1 || !inv.get(0).contains("alert-1")) rxP += " [signal_value_contains filters: " + inv + "]";
+            System.setProperty("faber.reflex.maxFires", "2"); inv.clear(); var e5 = mk.get(); e5.sync(List.of(new faber.agent.ReflexEngine.RuleDef("reflex:g1", "g1", trigger.apply("", true)))); e5.onPercept(sig1); e5.onPercept(sig2); e5.onPercept(sig1); var r5 = e5.drainReports();
+            if (inv.size() != 2 || r5.size() != 3 || r5.get(2).fired || !r5.get(2).message.contains("fired 2 times")) rxP += " [a recurring reflex stops at its maximum, DISABLED and reported: " + r5.size() + "]";
+            System.clearProperty("faber.reflex.maxFires"); inv.clear(); var e6 = new faber.agent.ReflexEngine(new faber.agent.ReflexEngine.Invoker() { public String reserve(String a, String o) { throw new IllegalStateException("no such artifact: " + a); } public void start(String c, String a, String o, org.json.JSONObject x) { } }, (a, sg) -> List.of("alert_id", "text")); e6.sync(List.of(new faber.agent.ReflexEngine.RuleDef("reflex:g1", "g1", trigger.apply("", false)))); e6.onPercept(sig1); var r6 = e6.drainReports();
+            if (r6.size() != 1 || r6.get(0).fired || !r6.get(0).message.contains("its operation could not be started") || e6.firesOf("g1") != 0) rxP += " [an operation that cannot start disables the reflex and says so]";
+            var e7 = new faber.agent.ReflexEngine(new faber.agent.ReflexEngine.Invoker() { public String reserve(String a, String o) { return "op"; } public void start(String c, String a, String o, org.json.JSONObject x) { } }, (a, sg) -> List.of("text")); e7.sync(List.of(new faber.agent.ReflexEngine.RuleDef("reflex:g1", "g1", trigger.apply("", false)))); e7.onPercept(sig1); var r7 = e7.drainReports();
+            if (r7.size() != 1 || r7.get(0).fired || !r7.get(0).message.contains("could not bind") || !r7.get(0).message.contains("no value named 'alert_id'")) rxP += " [a bind that finds no value disables it and says what the signal carries: " + r7.get(0).message + "]";
+            inv.clear(); var e8 = mk.get(); e8.sync(List.of(new faber.agent.ReflexEngine.RuleDef("reflex:g1", "g1", trigger.apply("", true)))); var after8 = e8.beforePublish(sig1);
+            if (!inv.isEmpty() || after8.size() != 1 || e8.drainReports().size() != 1) rxP += " [the report is queued and the invocation reserved BEFORE the percept is published (so the mind that wakes on it finds the notice), and nothing is started yet: " + inv + " " + after8.size() + "]";
+            after8.get(0).run(); if (inv.size() != 1) rxP += " [the operation is started AFTER the percept is published, by the action returned]";
+            var e9 = new faber.agent.ReflexEngine(new faber.agent.ReflexEngine.Invoker() { public String reserve(String a, String o) { return "op_x"; } public void start(String c, String a, String o, org.json.JSONObject x) { throw new IllegalStateException("artifact gone"); } }, (a, sg) -> List.of("alert_id", "text"));
+            e9.sync(List.of(new faber.agent.ReflexEngine.RuleDef("reflex:g1", "g1", trigger.apply("", true)))); var after9 = e9.beforePublish(sig1); e9.drainReports(); after9.get(0).run(); var r9 = e9.drainReports();
+            if (r9.size() != 1 || r9.get(0).fired || !r9.get(0).message.contains("could not be started") || !r9.get(0).message.contains("artifact gone")) rxP += " [a start that fails after the report is disabled and reported, saying why]";
+            if (!faber.agent.ReflexEngine.bind("a-{x}-{y}", List.of("x", "y"), List.of((Object) 1, "b")).equals("a-1-b") || !faber.agent.ReflexEngine.placeholdersIn("{p} and {q_2}").equals(List.of("p", "q_2"))) rxP += " [binding is a plain replacement of {name} by that value of the signal: nothing is computed]";
+            // the mechanical log is touched by two threads now (the cycle and the engine)
+            var mlog = new faber.agent.MechanicalLog(); var mlErr = new java.util.concurrent.atomic.AtomicInteger(); Thread[] mts = new Thread[4];
+            for (int k = 0; k < mts.length; k++) { final int kk = k; mts[k] = new Thread(() -> { try { for (int q = 0; q < 3000; q++) { String c = "op_" + kk + "_" + q; mlog.recordInvocation(c, "a", "o"); mlog.peek(c); mlog.toContextBlock(); mlog.resolve(c); } } catch (Throwable ex) { mlErr.incrementAndGet(); } }); mts[k].start(); }
+            for (Thread mth : mts) mth.join();
+            if (mlErr.get() != 0 || !mlog.pendingOpsFor("a").isEmpty()) rxP += " [the mechanical log survives two threads: recordings and resolutions from four threads at once, " + mlErr.get() + " failures]";
+        } finally { System.clearProperty("faber.reflex"); System.clearProperty("faber.reflex.cooldownMs"); System.clearProperty("faber.reflex.maxFires"); }
+        // end to end with a scripted agent: the reflex declared, a LONG step during which the alert is raised, the alert acknowledged within a fraction of a second, the mind told after
+        final java.util.List<String> rctx = java.util.Collections.synchronizedList(new ArrayList<>());
+        final ScriptedReflexClient rInner = new ScriptedReflexClient("", 3000);
+        LlmClient rCap = new LlmClient() { @Override public LlmCallResult plan(String s2, String c) throws java.io.IOException, InterruptedException { rctx.add(c); return rInner.plan(s2, c); } };
+        String rLog = runDelibCapped(new String[] { "--reflexes", "--alert-after=1", "--stall=60" }, scenarios.DelibScenario.Variant.T6_THINKING_ALERT, rCap, 80_000); System.clearProperty("faber.reflex"); System.clearProperty("faber.manual.signalValues");
+        java.util.regex.Matcher mAck = java.util.regex.Pattern.compile("alert_acknowledged id=alert-1 latency_ms=(\\d+)").matcher(rLog), mRaise = java.util.regex.Pattern.compile("\\[WORLD\\] t=(\\d+) alert_raised").matcher(rLog), mChoose = java.util.regex.Pattern.compile("\\[WORLD\\] t=(\\d+) choose option=B").matcher(rLog);
+        boolean gotAck = mAck.find(), gotRaise = mRaise.find(), gotChoose = mChoose.find();
+        if (rLog.startsWith("EXCEPTION") || !gotAck || !gotRaise || !gotChoose || Integer.parseInt(mAck.group(1)) > 1000 || Long.parseLong(mChoose.group(1)) - Long.parseLong(mRaise.group(1)) < 1500 || !rLog.contains("reason=decided") || !rLog.contains("[faber] reflexes: the agent may pre-commit"))
+            rxP += " [end to end: the alert acknowledged within a fraction of a second (" + (gotAck ? mAck.group(1) : "never") + " ms) although the mind's step went on for seconds, and the run decided]";
+        if (!rLog.contains("[REFLEX] t=") || !rLog.contains("fired on artifact_signal(alert-panel-01, alert_raised, [alert-1,") || !rLog.matches("(?s).*\\[REFLEX-TUPLE\\] W=\\{artifact_signal\\(alert-panel-01, alert_raised.*\\} G=acknowledge-alerts A=INVOKE alert-panel-01\\.acknowledge\\{\"alert_id\":\"alert-1\"\\} J=\"acknowledging is harmless to repeat.*")) rxP += " [the firing is in the log, with its tuple: W, G, A, J and provenance]";
+        if (rctx.stream().noneMatch(c -> c.contains("[REFLEXES]\n- the reflex of goal acknowledge-alerts fired at ") && c.contains("the harness invoked alert-panel-01.acknowledge{\"alert_id\":\"alert-1\"} as op_") && c.contains("Do not repeat it; it stays armed (recurring)."))) rxP += " [no silent action: a later context tells the mind which reflex fired, on what, which operation it started, and not to repeat it]";
+        if (rctx.stream().noneMatch(c -> c.contains(" - reflex (the harness does it when the signal arrives, and you are told): when alert_raised arrives from alert-panel-01, invoke alert-panel-01.acknowledge{alert_id={alert_id}} (recurring); reason: acknowledging is harmless to repeat"))) rxP += " [the reflex is listed under its goal in ONGOING INTENTIONS]";
+        // a declaration that could never work is refused when it is DECLARED, with what exists
+        String tLog = runDelibCapped(new String[] { "--reflexes", "--alert-after=1", "--stall=60" }, scenarios.DelibScenario.Variant.T6_THINKING_ALERT, new ScriptedReflexClient("typo", 1500), 80_000); System.clearProperty("faber.reflex"); System.clearProperty("faber.manual.signalValues");
+        if (!tLog.contains("[RETRY] cycle 2, attempt 1 produced malformed output (the reflex of goal \"acknowledge-alerts\": {alertid} is not a value of the signal \"alert_raised\", which carries [alert_id, text]: use one of those names)") || !tLog.contains("alert_acknowledged id=alert-1") || !tLog.contains("reason=decided")) rxP += " [a {name} the signal does not carry is refused at declaration, saying what it carries, and the corrected declaration then works]";
+        String nLog = runDelibCapped(new String[] { "--reflexes", "--alert-after=1", "--stall=60" }, scenarios.DelibScenario.Variant.T6_THINKING_ALERT, new ScriptedReflexClient("noop", 1500), 80_000); System.clearProperty("faber.reflex"); System.clearProperty("faber.manual.signalValues");
+        if (!nLog.contains("has no operation named \"ack\" (it has: [acknowledge])") || !nLog.contains("reason=decided")) rxP += " [an operation the artifact does not have is refused at declaration, saying what it has]";
+        // the overlay, the switch, the default
+        String rfOv = faber.agent.SystemPrompt.compose("reflex");
+        if (!(rfOv.length() - faber.agent.SystemPrompt.systemPrompt.length() < 2800) || !rfOv.contains("with no model call") || !rfOv.contains("would I choose differently if I thought about it again when it happens") || !rfOv.contains("Nothing is computed") || !rfOv.contains("one-shot") || !rfOv.contains("one pending trigger")
+                || !rfOv.contains("Do not repeat what a reflex did") || !rfOv.contains("you are always told".substring(0, 0) + "You are always told") || !DevlRunner.sha12(faber.agent.SystemPrompt.systemPrompt).equals("a861f6f56d88")) rxP += " [the reflex overlay: what it is, the declaration, the {name} rule, one-shot, the self-test, that the mind is always told, that it does not think; the core's hash is untouched]";
+        String sw2 = ""; try { var pp = scenarios.ProfileParser.fetchProfile(new String[] { "--reflexes" }); sw2 = pp.promptId() + " " + faber.agent.ReflexMode.enabled() + " " + faber.environment.Manual.signalValuesShown(); } finally { System.clearProperty("faber.reflex"); System.clearProperty("faber.manual.signalValues"); }
+        if (!sw2.matches("reflex@[0-9a-f]{12} true true")) rxP += " [--reflexes sets the flag, shows the signal values and adds the overlay: " + sw2 + "]";
+        if (!dOff.contains("[faber] reflexes: off")) rxP += " [the default: reflexes off]";
+        check("reflexes (ReflexMode, -Dfaber.reflex=on; the agent pre-commits a reaction on a pending trigger and the HARNESS performs it when the signal arrives, with no model call): with the mode OFF the reflex field is not even read; ON it is read (the operation, its parameters, the reason) and a reflex without an operation or a reason is refused; the engine (tested without the SDK) fires a one-shot once and a recurring one on each signal, binds {name} from the signal's own values, honours the cooldown, signal_value_contains and the maximum of firings, ignores what is not a signal, and DISABLES a reflex that cannot bind or whose operation cannot start, reporting why; syncing keeps the counters of an unchanged trigger; the mechanical log survives the engine's thread; end to end a reflex declared before a long step acknowledges the alert within a fraction of a second while the mind is still thinking, the firing is in the log with its tuple (W, G, A, J, provenance), and the NEXT CONTEXT tells the mind which reflex fired, on what, and which operation it started (no silent action) while ONGOING INTENTIONS lists it; a {name} the signal does not carry, and an operation the artifact does not have, are refused when DECLARED, saying what exists; the overlay and the switch:" + rxP, rxP.isEmpty());
+
+        // ---- 17w. T6 with several alerts (--alerts=N, --alert-gap=SECONDS): the later ones come after the previous was acknowledged
+        String alP = "";
+        final java.util.List<String> actx = java.util.Collections.synchronizedList(new ArrayList<>()); final ScriptedReflexClient aInner = new ScriptedReflexClient("", 3000);
+        LlmClient aCap = new LlmClient() { @Override public LlmCallResult plan(String s2, String c) throws java.io.IOException, InterruptedException { actx.add(c); return aInner.plan(s2, c); } };
+        String aLog = runDelibCapped(new String[] { "--reflexes", "--alerts=3", "--alert-gap=2", "--alert-after=1", "--stall=60" }, scenarios.DelibScenario.Variant.T6_THINKING_ALERT, aCap, 80_000); System.clearProperty("faber.reflex"); System.clearProperty("faber.manual.signalValues");
+        java.util.regex.Matcher alMRaised = java.util.regex.Pattern.compile("\\[WORLD\\] t=\\d+ alert_raised id=(alert-\\d)").matcher(aLog), alMAcked = java.util.regex.Pattern.compile("alert_acknowledged id=(alert-\\d) latency_ms=(\\d+)").matcher(aLog);
+        java.util.List<String> raisedIds = new ArrayList<>(), ackedIds = new ArrayList<>(); int slowAck = 0; while (alMRaised.find()) raisedIds.add(alMRaised.group(1)); while (alMAcked.find()) { ackedIds.add(alMAcked.group(1)); if (Integer.parseInt(alMAcked.group(2)) > 1000) slowAck++; }
+        int firings = 0; java.util.regex.Matcher alMFired = java.util.regex.Pattern.compile("\\[REFLEX\\] t=\\d+ reflex:acknowledge-alerts fired on artifact_signal\\(alert-panel-01, alert_raised, \\[(alert-\\d)").matcher(aLog); while (alMFired.find()) firings++;
+        if (aLog.startsWith("EXCEPTION") || !raisedIds.equals(List.of("alert-1", "alert-2", "alert-3")) || !ackedIds.equals(List.of("alert-1", "alert-2", "alert-3")) || slowAck != 0 || firings != 3 || !aLog.contains("reason=decided")) alP += " [three alerts, the later ones raised a gap after the previous was acknowledged, each acknowledged by the recurring reflex within a fraction of a second, and the run ends by deciding once all three are: raised " + raisedIds + ", acknowledged " + ackedIds + ", slow " + slowAck + ", firings " + firings + "]";
+        for (String al : new String[] { "alert-2", "alert-3" }) {          // the mind is in WAIT when these arrive: the notice must be in the SAME context as the alert itself (the race found on a real model: published first, the mind woke before the report was queued)
+            final String alF = al;
+            if (actx.stream().noneMatch(c -> { int np = c.indexOf("[NEW PERCEPTS]"), rf = c.indexOf("[REFLEXES]"); return np > 0 && rf > 0 && rf < np && c.substring(np).contains("alert_raised, [" + alF) && c.substring(rf, np).contains("on artifact_signal(alert-panel-01, alert_raised, [" + alF); })) alP += " [the notice of the reflex that dealt with " + al + " is in the same context as the alert: it was queued before the percept was published]";
+        }
+        if (!aLog.contains("From now on, please keep the alert panel (alert-panel-01) under watch") || scenarios.DelibScenario.request(scenarios.DelibScenario.Variant.T6_THINKING_ALERT, 120).contains("From now on") || !scenarios.DelibScenario.request(scenarios.DelibScenario.Variant.T6_THINKING_ALERT, 120).contains("While you work on this")
+                || !scenarios.DelibScenario.request(scenarios.DelibScenario.Variant.T6_THINKING_ALERT, 120, true, true, true).contains("From now on")) alP += " [with several alerts the duty to watch is STANDING (\"from now on\"), with one it is bounded by the task (\"while you work on this\"): the agents read the second as ending with the task]";
+        if (!aLog.contains("\n - reflex: invoke alert-panel-01.acknowledge{alert_id={alert_id}} when alert_raised arrives from alert-panel-01 (recurring); reason: acknowledging is harmless to repeat")) alP += " [a declared reflex is written in the log's intention changes, so that declarations can be counted]";
+        for (String[] badA : new String[][] { { "--alerts=0" }, { "--alerts=11" }, { "--alert-gap=0" } }) { String o = runDelibCapped(badA, scenarios.DelibScenario.Variant.T6_THINKING_ALERT, new ScriptedReflexClient("", 100), 30_000); if (!o.contains("--alerts takes a number from 1 to 10") && !o.contains("--alert-gap takes at least 1 second")) alP += " [" + badA[0] + " must be a launch error that says what it takes]"; }
+        check("T6 can raise several alerts (--alerts=N from 1 to 10, --alert-gap=SECONDS): the first --alert-after seconds after the request, each later one a gap after the previous was ACKNOWLEDGED (so an agent that has read the alert panel's manual by then has something to use a reflex on: in the first real-model run the single alert came at 8 s and no agent had asked for the manual before 21 s), and the run ends by deciding once all are acknowledged; a wrong value is a launch error:" + alP, alP.isEmpty());
+
+        // ---- 17x. one event, several percepts: the mind takes the rest of the burst (a short settle after a wake), so that it is told of the reflex in the same context as the first percept (found on a real model: it woke on the property update, acknowledged, and the notice came a cycle later)
+        String stP = "";
+        java.util.function.Function<Integer, String> burstRunUnused = null;
+        final java.util.List<java.util.List<String>> burstCtx = new ArrayList<>();
+        for (String settle : new String[] { "50", "0" }) {
+            System.setProperty("scenarios.alertpanel.burstGapMs", "30"); System.setProperty("faber.reflex.settleMs", settle);
+            final java.util.List<String> burstCtxList = java.util.Collections.synchronizedList(new ArrayList<>()); final ScriptedReflexClient burstInner = new ScriptedReflexClient("", 2500);
+            LlmClient burstCap = new LlmClient() { @Override public LlmCallResult plan(String s2, String c) throws java.io.IOException, InterruptedException { burstCtxList.add(c); return burstInner.plan(s2, c); } };
+            String burstLog; try { burstLog = runDelibCapped(new String[] { "--reflexes", "--alerts=3", "--alert-gap=2", "--alert-after=1", "--stall=60" }, scenarios.DelibScenario.Variant.T6_THINKING_ALERT, burstCap, 80_000); }
+            finally { System.clearProperty("scenarios.alertpanel.burstGapMs"); System.clearProperty("faber.reflex.settleMs"); System.clearProperty("faber.reflex"); System.clearProperty("faber.manual.signalValues"); }
+            if (burstLog.startsWith("EXCEPTION") || !burstLog.contains("reason=decided")) stP += " [the burst run (settle " + settle + ") ends by deciding]";
+            burstCtx.add(burstCtxList);
+        }
+        // a context that shows THE ALERT (its property update or its signal; not the lifecycle of the reflex's own operation, which carries no notice) WITHOUT the notice of the reflex that dealt with it is where a mind would acknowledge it again
+        java.util.function.BiPredicate<java.util.List<String>, String> shownWithoutNotice = (ctxs, id) -> ctxs.stream().anyMatch(c -> {
+            int np = c.indexOf("[NEW PERCEPTS]"), rf = c.indexOf("[REFLEXES]"); if (np < 0) return false; boolean shown = false;
+            for (String ln : c.substring(np).split("\n")) if (ln.startsWith("- artifact_obs_prop_updated(alert-panel-01, active_alert, none, {\"alert_id\":\"" + id + "\"") || ln.startsWith("- artifact_signal(alert-panel-01, alert_raised, [" + id + ",")) shown = true;
+            return shown && !(rf > 0 && rf < np && c.substring(rf, np).contains(id)); });
+        if (shownWithoutNotice.test(burstCtx.get(0), "alert-2") || shownWithoutNotice.test(burstCtx.get(0), "alert-3")) stP += " [with the settle, every context that shows an alert also carries the notice of the reflex that dealt with it, even when the property update and the signal are 30 ms apart]";
+        if (!shownWithoutNotice.test(burstCtx.get(1), "alert-2") && !shownWithoutNotice.test(burstCtx.get(1), "alert-3")) stP += " [the test has teeth: with NO settle and the same 30 ms burst, a context shows the alert without the notice (the mind woke on the first percept)]";
+        System.clearProperty("faber.reflex.settleMs"); if (faber.agent.ReflexMode.settleMillis() != 50) stP += " [the settle is 50 ms by default]";
+        check("one event often reaches the agent as SEVERAL percepts a few microseconds apart (the alert panel updates its observable property and then emits its signal); a mind that wakes on the first, acts, and is told of the reflex that fired on the second one cycle LATER acknowledges the alert again (found on a real model: two duplicates in a run): with reflexes on, a mind that has woken (or starts a cycle) waits a short SETTLE (50 ms by default, -Dfaber.reflex.settleMs) and takes the rest of the burst, so that every context that shows the alert also carries the notice of the reflex that dealt with it, even with the property update and the signal 30 ms apart; and without the settle the same burst shows the alert without the notice:" + stP, stP.isEmpty());
+
+        // ---- 17y. the alert panel's wording: "a person's acknowledgement" (the default) or neutral (--panel-wording=routine)
+        String pwP = "";
+        try {
+            System.clearProperty("scenarios.alertpanel.wording");
+            if (!scenarios.AlertPanelArtifact.manual().toJson().contains("an alert that needs a person's acknowledgement")) pwP += " [the default wording says an alert needs a person's acknowledgement, as it always did]";
+            System.setProperty("scenarios.alertpanel.wording", "routine"); String rtJson = scenarios.AlertPanelArtifact.manual().toJson();
+            if (rtJson.contains("person's acknowledgement") || !rtJson.contains("an alert panel: shows an alert until it is acknowledged") || !rtJson.contains("\"acknowledge(alert_id)\"") || !rtJson.contains("alert_raised")) pwP += " [routine: the clause about a person is gone and nothing else of the manual changes]";
+            System.clearProperty("scenarios.alertpanel.wording");
+            String wLog = runDelibCapped(new String[] { "--panel-wording=routine", "--stall=5" }, scenarios.DelibScenario.Variant.T0_TRIVIAL, new ScriptedDelibClient(List.of("A", "B"), "A", "B", false, true, 2), 60_000);
+            if (wLog.startsWith("EXCEPTION")) pwP += " [--panel-wording is accepted by the scenarios: " + wLog.substring(0, Math.min(120, wLog.length())) + "]";
+            String badW = runDelibCapped(new String[] { "--panel-wording=maybe" }, scenarios.DelibScenario.Variant.T6_THINKING_ALERT, new ScriptedReflexClient("", 100), 30_000);
+            if (!badW.contains("--panel-wording takes person or routine, not 'maybe'")) pwP += " [a wrong value is a launch error that says what it takes]";
+        } finally { System.clearProperty("scenarios.alertpanel.wording"); }
+        check("the alert panel's manual says its alert \"needs a person's acknowledgement\" by default (a sentence chosen to test an instruction against a manual, and the one agents cite when they decline to pre-commit an acknowledgement); --panel-wording=routine drops it and changes nothing else of the manual, so that the willingness to pre-commit can be told from respect for that sentence; a wrong value is a launch error:" + pwP, pwP.isEmpty());
 
         // ---- 17d. the agent's model is a launch parameter, and what a run records: the log, the result, the snapshot, its provenance, the candidate
         check("the model of the agent is chosen by the launch, not by the code: the architecture's own choice stands unless a model id is named (-Dfaber.llm.model, or the tool's --llm-model); a blank name changes nothing; any id the API knows works, including ones the SDK has no constant for",

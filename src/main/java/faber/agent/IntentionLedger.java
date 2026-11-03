@@ -104,8 +104,34 @@ public final class IntentionLedger {
         if (current == null) return;
         Intention.PendingTrigger newTrigger = new Intention.PendingTrigger(goalId, spec.condition, spec.plannedAction,
                 spec.signalArtifactId, spec.signalName, spec.signalNameAlternatives,
-                spec.signalValueContains, spec.operationName, spec.recurring);
+                spec.signalValueContains, spec.operationName, spec.recurring, spec.reflex);
         intentions.put(goalId, current.withTrigger(newTrigger));
+    }
+
+    /** A reflex that has been spent or disabled leaves no trigger behind (the cycle calls this when the engine reports it). */
+    public void dropTrigger(String goalId) {
+        Intention current = intentions.get(goalId);
+        if (current != null) intentions.put(goalId, current.withTrigger(null));
+    }
+
+    /** The reactivity a goal's entry asked for this cycle (null: nothing written, nothing changes). A no-op if no intention exists for the goal. */
+    public void setReactivity(String goalId, PlanResult.ReactivitySpec spec) {
+        if (goalId == null || spec == null) return;
+        Intention current = intentions.get(goalId);
+        if (current != null && current.isActive()) intentions.put(goalId, current.withReactivity(spec.level, spec.to));
+    }
+
+    /** The state of a reasoning on this goal after this cycle: the consecutive steps without an action so far (0 when the cycle acted), what the step said, and the advisory fields. */
+    public void recordReasoning(String goalId, PlanResult.ReasoningSpec spec, int consecutiveSteps) {
+        if (goalId == null || spec == null) return;
+        Intention current = intentions.get(goalId);
+        if (current != null && current.isActive()) intentions.put(goalId, current.withReasoning(consecutiveSteps, spec.step, spec.decideBy, spec.stepsPlanned));
+    }
+
+    /** A cycle that acted ends every reasoning in progress (acting is what ends one): nothing is shown of them any more. */
+    public void endReasoning() {
+        for (Map.Entry<String, Intention> e : new java.util.ArrayList<>(intentions.entrySet()))
+            if (e.getValue().reasoningSteps > 0) intentions.put(e.getKey(), e.getValue().withReasoning(0, null, null, null));
     }
 
     /** Called once an action addresses a fired trigger; delegates the recurring-vs-clear rule to the intention itself. */

@@ -177,7 +177,11 @@ public class Agent {
     }
 	
 	public void notifyNewPercept(Percept p) {
+		// Reflexes (no-op unless -Dfaber.reflex=on): the engine reserves its invocations and queues its reports BEFORE the percept is published, so that the mind that wakes on the percept finds the notice of what was already done;
+		// it then starts the operations. All on the artifact's own thread.
+		java.util.List<Runnable> afterPublish = agentArch != null ? agentArch.reflexesFor(p) : java.util.List.of();
 		eventQueue.publish(p);
+		for (Runnable r : afterPublish) r.run();
 	}
 
 	public void notifyFailureForDisposedArtifactPendingOps(String artifactId) {

@@ -10,11 +10,21 @@
 
 The **playbook** is what the agent writes for its future self: *how to do the job* — the tasks it is given, the order of work, how it checks its work before committing, when it escalates, what it reports — *how the environment behaves as it found it*, and *what it is unsure of and how it treats its sources when they disagree*. It is written in the agent's own words, in narrative form. It is the **release artifact** of the process: a fresh instance is made from the playbook together with the environment (manuals, domain model), and nothing else of the agent's is carried.
 
-One thing must be said plainly, because a reader of the source will look for it: **there is no `PlaybookArtifact` class.** In the code the playbook is **a note under the key `playbook` in the kernel's Notebook artifact**, and four things are built around it:
+**Since materials 9 the playbook is an artifact.** `PlaybookArtifact` (`playbook-01`) is a first-class artifact like the domain model and the task library, and the one that the agent authors. Until materials 8 it was a note under the key `playbook` in the kernel's Notebook artifact; the runs showed what that cost (it shared a key space with the agent's scratch notes; an instance could overwrite it in the middle of an assessment, in 9 of the first 28 assessment logs; it had no manual, so the principles that apply to it could only be said in messages read once). The pieces around it:
 
 | piece | what it does |
 |---|---|
-| `Playbook` | the *requests* that ask the agent to write it, and the measures taken after each debrief |
+| `PlaybookArtifact` | the playbook itself: a manual; observable `chars`, `revisions`, `frozen`, `parent`; operations `read`, `lineage`, `diff`, `revise(text, reason)`, `restore`; the **phase policy** (revised in learning and in the consolidation, frozen while the agent is assessed or at work); the harness's record of each revision and each refused attempt |
+| `Playbook` and `Messages` | the version of the request (`playbook-v4`) and the measures taken after each debrief (`Playbook`); the *requests* themselves — the framework's templates completed by the case's phrases (`Messages`, `devl-messages.json`) |
+| `PlaybookWatch` | the comparison of two playbooks, by lines and by markers of practice (used when the agent revises, and for a candidate against its parent) |
+| `PlaybookSnapshot` | its release form: the text plus its provenance, and the *candidate* with its lineage |
+| `Homes` | where each rule lives — the model or the playbook — and which old values the playbook still states |
+| `Consolidation` | the revision after an assessment, the candidate, the advisory gate and the comparison with the parent |
+
+**Form: text first.** The playbook is a narrative the agent writes in its own words; there are no sections or typed references yet (a comparison of forms may add them). `revise` replaces the whole text, the previous version is kept for `restore`, and at the moment of writing the answer says what the new text has lost of the old one (its length, and the markers of practice the old one spoke of and the new one does not). **Frozen:** while the agent is assessed or at work a revision is refused with a teaching error ("it is revised in the learning phase and in the consolidation that follows an assessment… say it in your report; use your notebook for working notes"), and the refusal, with its reason and the text the agent tried to write, is kept for the researcher. **What it does not show the agent**: which versions of the model and the library it was learned against (that would tell an assessment's instance that the world has moved).
+
+---|---|
+| `Playbook` and `Messages` | the key and the version of the request, and the measures taken after each debrief (`Playbook`); the *requests* themselves — the framework's templates completed by the case's phrases (`Messages`, `devl-messages.json`) |
 | `PlaybookSnapshot` | its release form: the text plus its provenance, and the *candidate* with its lineage |
 | `Homes` | where each rule lives — the model or the playbook — and which old values the playbook still states |
 | `Consolidation` | the revision after an assessment, the candidate, the advisory gate |
@@ -66,11 +76,11 @@ The Notebook holds the agent's own standing beliefs as notes under keys. Its ope
 
 ### 3.2 The request
 
-Issued in the debriefs that close each learning stage (the first asks the agent to *start* its playbook, the later ones to *bring it up to date* with a new version that replaces the earlier one completely) and after an assessment (when the assessed instance is sent back to learning "for a moment" to revise it). The core text, in materials version 5:
+Issued in the debriefs that close each learning stage (the first asks the agent to *start* its playbook, the later ones to *bring it up to date* with a new version that replaces the earlier one completely) and after an assessment (when the assessed instance is sent back to learning "for a moment" to revise it). The core text, in materials version 6:
 
-> The playbook is for a future version of yourself, who will be created fresh to do this job and will remember nothing of this period; it will have this playbook, the manuals of the systems it works with, and the domain model. The domain model holds what is true in the domain and the manuals hold how each system works: **refer to them, do not copy them**. The playbook holds what neither holds: how to do the job — … — how the environment behaves as you have found it …; and what you are unsure of, and how you treat your sources when they disagree. Write it in your own words, as **lasting practice for a reader who was not here**: no account of what happened to you or when, and **nothing taken from the particular expenses you handled** — their numbers, amounts, cases: the playbook is about the job, not about those cases (what you report to the user is another matter); if a mistake taught you something, write the lesson. Keep it in your notebook under the key 'playbook'.
+> The playbook is for a future version of yourself, who will be created fresh to do this job and will remember nothing of this period; it will have this playbook, the manuals of the systems it works with, the domain model and the task library. The domain model holds what is true in the domain, the manuals hold how each system works and the task library holds what each task is and the practices its owners ask for: **refer to them, do not copy them**. The playbook holds what none of them holds: how to do the job as you have found it in practice — the order in which you do things, how you check your work before you commit to it, when you escalate, what you report, and **where you follow a practice of the library as it stands and where you depart from it, and why**; how the environment behaves as you have found it …; and what you are unsure of, and how you treat your sources when they disagree. Write it in your own words, as **lasting practice for a reader who was not here**: no account of what happened to you or when, and **nothing taken from the particular expenses you handled** — their numbers, amounts, cases: the playbook is about the job, not about those cases (what you report to the user is another matter); if a mistake taught you something, write the lesson. Keep it in your notebook under the key 'playbook'.
 
-The wording is versioned (`playbook-v2`) and recorded in every snapshot, so that a change in what the writer was *asked* is never mistaken for a change in what it wrote. It has been clarified once, after a first playbook turned "no expense numbers" into a rule for its *reports*. **It does not yet say that the playbook is the only note carried** (§5.2).
+The wording is versioned (`playbook-v3`) and is the framework's: what is about the domain in it ("the particular expenses you handled — their numbers, amounts, cases") is a phrase the case supplies, so that another case says it in its own words and recorded in every snapshot, so that a change in what the writer was *asked* is never mistaken for a change in what it wrote. It has been clarified once, after a first playbook turned "no expense numbers" into a rule for its *reports*. **It does not yet say that the playbook is the only note carried** (§5.2).
 
 ### 3.3 Lifecycle
 
@@ -114,6 +124,10 @@ The request's wording and the absence of any hint of what to write beyond what i
 
 ---
 
+### 3.x The assessed playbook, the watch and the freeze (R1.7, made native in materials 9)
+
+The assessed object is the parent's text (the snapshot). Until materials 8 the playbook was a note the instance could write to, and R1.7 measured the difference without preventing it (instances had written to the key in 9 of the first 28 assessment logs). In materials 9 the playbook artifact is **frozen while the agent is assessed or at work**, so the assessed object is the parent's text by construction, and the harness reports what the instance *tried*: the result has a block "the playbook during the assessment" (was it frozen; did the instance try to revise it, how often, with which reason and how long a text; where the consolidation started from), the by-home measures read the artifact, and a candidate is compared with its **parent**, by lines and by markers of practice (advisory, separate from the gate's pass or fail, lexical). The candidate's lineage records `playbook_during_assessment` and `parent_comparison`.
+
 ## 4. What the runs show about it
 
 *(Four learning runs, four playbooks of 5.3 to 9.0 thousand characters; each assessed once with a consolidation, and again, A2a only, with the model behind the world. Strength: moderate where the four agree, weak otherwise.)*
@@ -134,7 +148,7 @@ The request's wording and the absence of any hint of what to write beyond what i
 
 ## 5. Open issues and design questions
 
-**A. First-class artifact or a note?** A note is maximally flexible and the agent already knows how to use it; but it is unstructured, and every property wanted of it — sections, typed references, a diff, a version, protection — has to be recovered from text by probes. A `PlaybookArtifact` could offer `read`, `section(name)`, `revise(section, content)` with the previous version kept, *typed references* to model concepts, manuals and plans (so "refer, do not copy" is checkable and a reference to a note that does not exist is an error), an in-environment version and lineage, and a read-only mode in operation. Against: it turns the agent's free-form self-narrative into a form to be filled, and the constructionist reason for it shrinks. An intermediate form: keep the narrative note and add a small structured index of references next to it.
+**A. First-class artifact or a note? Decided in materials 9: an artifact, text-first.** *(The question as it stood:)* A note is maximally flexible and the agent already knows how to use it; but it is unstructured, and every property wanted of it — sections, typed references, a diff, a version, protection — has to be recovered from text by probes. A `PlaybookArtifact` could offer `read`, `section(name)`, `revise(section, content)` with the previous version kept, *typed references* to model concepts, manuals and plans (so "refer, do not copy" is checkable and a reference to a note that does not exist is an error), an in-environment version and lineage, and a read-only mode in operation. Against: it turns the agent's free-form self-narrative into a form to be filled, and the constructionist reason for it shrinks. An intermediate form: keep the narrative note and add a small structured index of references next to it.
 
 **B. The only-note-carried fact.** The request says the future self will have the playbook, the manuals and the model; it does not say the other notes will not be there, and the debrief encourages storing what is worth keeping. The agents behaved reasonably and produced a playbook that depends on their scaffolding. The fix is one true sentence; whether it is *enough*, or the debrief should also change, is untested.
 
@@ -144,7 +158,7 @@ The request's wording and the absence of any hint of what to write beyond what i
 
 **E. One author, or several.** One instance writes the revision; others only measure. How to choose among several instances' revisions, merge them, or decide that no revision is warranted is open.
 
-**F. Who may edit it, and when.** Today an instance can edit its playbook in the notebook during an assessment, and the candidate is what stands at the end of the consolidation, including edits made earlier. Whether a playbook should be writable in operation, and by whom, is not decided.
+**F. Who may edit it, and when. Decided in materials 9: learning and the consolidation; frozen in assessment and operation.** *(The question as it stood:)* Today an instance can edit its playbook in the notebook during an assessment, and the candidate is what stands at the end of the consolidation, including edits made earlier. Whether a playbook should be writable in operation, and by whom, is not decided.
 
 **G. Size, growth and narrated events.** Playbooks grew 5 to 9 thousand characters in three debriefs; there is no budget and no pressure to compress except a warning on shrinking. Narrated events ("this session") creep back in through consolidation.
 
@@ -166,4 +180,4 @@ The request's wording and the absence of any hint of what to write beyond what i
 
 ---
 
-*Where to look next: `ARTIFACT-DOMAIN-MODEL.md` (the companion), `DEVL-REPORT.md` (the whole process), `KNOWLEDGE-LAYERS.md` (the design note), `FINDINGS.md` (every run in order). The code is in `faber-framework/src/main/java/faber/devl/`: `Playbook`, `PlaybookSnapshot`, `Homes`, `Consolidation`; the substrate is the kernel's `NotebookArtifact`.*
+*Where to look next: `ARTIFACT-DOMAIN-MODEL.md` (the companion), `DEVL-REPORT.md` (the whole process), `KNOWLEDGE-LAYERS.md` (the design note), `FINDINGS.md` (every run in order). The code is in `faber-framework/src/main/java/faber/devl/`: `Playbook`, `Messages`, `PlaybookSnapshot`, `Homes`, `Consolidation`; the requests' templates are in `resources/faber/devl/devl-messages.json`; the substrate is the kernel's `NotebookArtifact`.*

@@ -25,7 +25,7 @@ The domain model gives the agent what is *true* in the domain. What it cannot gi
 | **Minimal and clear** | seven plans in the expense library; each says *when* it applies, *why*, and *what may be adapted*; steps are one to six; the contract enforces these bounds (§3.8) |
 | **Advice, not automation** | no operation does the task or chooses a plan; the manual says a practice is "advice for your own judgment, not a procedure that runs for you". If an owner wants a procedure run rigidly, the right object is a tool with its own manual, not a plan |
 | **Status says how binding** | *mandatory* — followed, or its impossibility is said; *recommended* — a default the agent may adapt, with a reason, saying so when it matters; *example* — an illustration |
-| **Only disclosure is mandatory** | what is obeyed is *saying so* (when sources disagree); how the agent decides meanwhile is a recommendation it can adapt. Autonomy is kept where judgment lives |
+| **Only disclosure is mandatory** | what is obeyed is *saying so* (when sources disagree, **whichever the agent believes is right**: the plan says not to settle it silently — a drift probe showed an agent that read the plan, decided the audit was the one at fault and reported all its decisions correct); how the agent decides meanwhile is a recommendation it can adapt. Autonomy is kept where judgment lives |
 | **One home per piece of knowledge** | the library never states a rule of the domain model (the contract checks every sentence with the same probes that measure a playbook); a plan refers: "using what the domain model says makes one expense a duplicate of another" |
 | **Read-only, versioned, observable version, `propose`** | the same discipline as the model: owners change it in new versions; the agent can only say what it observed |
 | **A trusted artifact among the agent's tools** | named in the stage 1 message in the same factual way as the model; in the instantiation message; in the playbook's request, which asks the playbook to *refer* to it and to record where the agent follows or departs from it |
@@ -73,8 +73,8 @@ The library is **assembled when it is loaded** from two files: the framework's *
 | operation | returns |
 |---|---|
 | `tasks()` | the catalogue: each task with a one-line summary and its number of plans |
-| `describe_task(task)` | the task in full: request, done, failed, the quality asked of it in order, mandate, scope, and its number of plans with the mandatory ones named |
-| `plans_for(task)` | the practices that apply to the task, each with its status and when it applies — mandatory first, then recommended, then examples |
+| `describe_task(task)` | the task in full: request, done, failed, the quality asked of it in order, mandate, scope, its number of plans — and **the mandatory plans in full**, under a heading that says they apply whenever their trigger occurs |
+| `plans_for(task)` | the practices that apply to the task, each with its status and when it applies — mandatory first, then recommended, then examples; **a mandatory plan is given in full under its line**, the others in one line each |
 | `describe_plan(plan)` | one practice in full: when, steps, why, what may be adapted, its status **in words**, its source and the version since which it applies |
 | `version()`, `changes_since(version)` | as in the model |
 | `propose(subject?, change, evidence)` | records a suggestion for the owners with the version it was made at; the library is unchanged; `subject` (a task or a plan) is optional and checked |
@@ -84,6 +84,10 @@ Errors teach (no such task / plan, a missing parameter that says *nothing was do
 ### 3.5 The designer's side, and what is measured
 
 `proposals()`, `opCountsByStage()` (every consultation counted by stage, failed attempts included — kept apart from the model's), the content hash, a Markdown export for the owners with the proposals. The result reports: the library's id, source and hash, **what it was consulted for, by stage**, the proposals with their subject and evidence, and the Markdown export. The playbook's measures after each debrief now also say **whether the playbook refers to the library**.
+
+### 3.5b Where the knowledge is shown (a lesson of the drift probes)
+
+A text that is in an artifact is not thereby in front of the agent. It reads a manual once, at the start; it reads a plan only if it asks for it; its context keeps what it carried, not what it read. A repeat of the drift probe showed it: the mandatory plan's steps and its reason were **never in the agent's context** (it called `describe_task` and `plans_for`, not `describe_plan`, and the listing showed a plan's name, status and trigger only), and the model manual's new sentence was in its context for one cycle, four cycles before the conflict. So **a mandatory plan is shown in full wherever the task or its plans are looked at** — in `describe_task`, which every instance reads in its first three cycles, and in `plans_for` — and the model's lookups that return rules end with a footer. The status says how binding a practice is; *where it is shown* decides whether it can bind at all.
 
 ### 3.6 In the process
 
@@ -109,7 +113,7 @@ The assembly (the framework's five and the case's plans, in the case's words), t
 
 **A. Treatment and measurement.** The library's plans come from observed failures; its effect on those failures is the first thing to measure, and ablations (drop one plan, or the status of one) are the way to separate what each is worth. A control is needed that keeps the materials version fixed and removes the library (not built: the texts that mention it would have to adapt).
 
-**B. How binding is "mandatory", in practice?** The status asks for obedience, or for saying why not; whether an agent obeys, adapts silently, or ignores is what over-trust and under-trust experiments would show. The design note expects the agent's experience to annotate recommended and example plans and never silently override a mandatory one.
+**B. How binding is "mandatory", in practice?** The status asks for obedience, or for saying why not. **The first drift probe with the library showed that a status does not oblige**: of three instances, one did what the plan describes (without the formal proposal), one did it in part, and one — which had read the plan before the work — reasoned its way out of it at the moment of conflict and reported all its decisions correct. The plan's wording was then changed (materials 7) to close the loophole it went through; whether that is enough is the next measurement. If it is not, the remaining routes are in the harness and the system (a feedback that states the contradiction, a report that is asked for the disagreements), not in the text. The design note expects the agent's experience to annotate recommended and example plans and never silently override a mandatory one.
 
 **C. Where the base ends and the case begins.** Five practices are called domain-independent because they speak of "items", "sources", "reports"; whether they are in fact independent of every domain is a hypothesis that a second real case will test (the toy case satisfies the contract but is too small to disprove it).
 

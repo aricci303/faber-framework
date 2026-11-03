@@ -43,9 +43,19 @@ public final class Intention {
         public final String operationName;
         public final boolean recurring;
 
+        /** The reflex declared on this trigger, or null (ReflexMode): the harness performs it when the signal arrives. */
+        public final PlanResult.ReflexSpec reflex;
+
         PendingTrigger(String goalId, String condition, String plannedAction,
                        String signalArtifactId, String signalName, List<String> signalNameAlternatives,
                        String signalValueContains, String operationName, boolean recurring) {
+            this(goalId, condition, plannedAction, signalArtifactId, signalName, signalNameAlternatives, signalValueContains, operationName, recurring, null);
+        }
+
+        PendingTrigger(String goalId, String condition, String plannedAction,
+                       String signalArtifactId, String signalName, List<String> signalNameAlternatives,
+                       String signalValueContains, String operationName, boolean recurring, PlanResult.ReflexSpec reflex) {
+            this.reflex = reflex;
             this.goalId = goalId;
             this.condition = condition;
             this.plannedAction = plannedAction;
@@ -88,12 +98,40 @@ public final class Intention {
     public final String plan;
     public final GoalStatus status;
     public final PendingTrigger trigger;
+    /** The reactivity the task asks for (NORMAL when the agent wrote nothing) and, optionally, what it must stay reactive to. */
+    public final Reactivity reactivity;
+    public final String reactivityTo;
+    /** The reasoning in progress on this goal, if any: the consecutive steps without an action so far, and what the last one said (see ReasoningMode). */
+    public final int reasoningSteps;
+    public final String lastReasoningStep, decideBy;
+    public final Integer stepsPlanned;
 
     Intention(String goalId, String plan, GoalStatus status, PendingTrigger trigger) {
+        this(goalId, plan, status, trigger, Reactivity.NORMAL, null, 0, null, null, null);
+    }
+
+    private Intention(String goalId, String plan, GoalStatus status, PendingTrigger trigger, Reactivity reactivity, String reactivityTo,
+                      int reasoningSteps, String lastReasoningStep, String decideBy, Integer stepsPlanned) {
         this.goalId = goalId;
         this.plan = plan;
         this.status = status;
         this.trigger = trigger;
+        this.reactivity = reactivity;
+        this.reactivityTo = reactivityTo;
+        this.reasoningSteps = reasoningSteps;
+        this.lastReasoningStep = lastReasoningStep;
+        this.decideBy = decideBy;
+        this.stepsPlanned = stepsPlanned;
+    }
+
+    /** The reactivity given: a level of NORMAL clears the cue (and what it was to), which is how the agent says it no longer applies. */
+    Intention withReactivity(Reactivity level, String to) {
+        if (level == Reactivity.NORMAL) return new Intention(goalId, plan, status, trigger, Reactivity.NORMAL, null, reasoningSteps, lastReasoningStep, decideBy, stepsPlanned);
+        return new Intention(goalId, plan, status, trigger, level, to, reasoningSteps, lastReasoningStep, decideBy, stepsPlanned);
+    }
+
+    Intention withReasoning(int consecutiveSteps, String step, String decideBy, Integer stepsPlanned) {
+        return new Intention(goalId, plan, status, trigger, reactivity, reactivityTo, consecutiveSteps, step, decideBy, stepsPlanned);
     }
 
     /** A freshly-adopted intention: ONGOING, no trigger yet. */
@@ -102,11 +140,11 @@ public final class Intention {
     }
 
     Intention withPlan(String newPlan) {
-        return new Intention(goalId, newPlan, status, trigger);
+        return new Intention(goalId, newPlan, status, trigger, reactivity, reactivityTo, reasoningSteps, lastReasoningStep, decideBy, stepsPlanned);
     }
 
     Intention withTrigger(PendingTrigger newTrigger) {
-        return new Intention(goalId, plan, status, newTrigger);
+        return new Intention(goalId, plan, status, newTrigger, reactivity, reactivityTo, reasoningSteps, lastReasoningStep, decideBy, stepsPlanned);
     }
 
     public boolean isActive() {
@@ -135,6 +173,6 @@ public final class Intention {
      * watching on its behalf, recurring or not.
      */
     Intention resolved(GoalStatus newStatus) {
-        return new Intention(goalId, plan, newStatus, null);
+        return new Intention(goalId, plan, newStatus, null);     // a goal that is closed out is no longer reasoned on, and asks for no reactivity
     }
 }

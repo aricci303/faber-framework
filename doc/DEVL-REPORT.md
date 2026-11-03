@@ -12,7 +12,7 @@ An LLM-based agent starts every session with no memory. Whatever it "learns" has
 
 The current regime (R1) rests on three ideas. (1) The agent's life has three phases — **learning, assessment, operation**. (2) Knowledge has **layers with different owners**: the domain's rules are a *curated, versioned, read-only domain model* kept by humans; what the agent writes is a **playbook** — how to do the job, what it is unsure of — and the playbook is the **release artifact**. (3) **What is assessed is a candidate, never a mind**: every assessment and every day of operation uses a *fresh instance* made from the artifact.
 
-What apparently works: the machinery end to end; playbooks that refer to the domain model instead of copying it; fresh instances that do well when the model is kept in step with the world and that check the model's version before trusting a rule. What does not yet work, or is unknown: when the model falls *behind* the world, instances follow it and do not recognise that it is the stale party; knowledge that has to be *given* (as opposed to learned) has nowhere to live; the playbook still depends, in places, on working notes that are not carried; the assessments saturate when everything is in step. The next step is a **task library** — given task knowledge, with explicit authority — and a second session built on it.
+What apparently works: the machinery end to end; playbooks that refer to the domain model instead of copying it; fresh instances that do well when the model is kept in step with the world and that check the model's version before trusting a rule. What does not yet work, or is unknown: when the model falls *behind* the world, instances follow it and do not recognise that it is the stale party; knowledge that has to be *given* (as opposed to learned) has nowhere to live; the playbook still depends, in places, on working notes that are not carried; the assessments saturate when everything is in step. Since then a **task library** has been built — given task knowledge, with explicit authority and a status for each practice, minimal and advisory — but no run has used it yet; the first step is to assess the four existing playbooks again with it present and compare.
 
 ---
 
@@ -40,7 +40,7 @@ The agent is told, in every context, which phase it is in.
 |---|---|---|---|---|
 | **domain** | what is true here: concepts, rules, with source and version | domain experts, developers | the **curated domain model** (environment artifact; read-only for the agent; versioned) | built |
 | **tool** | how each artifact behaves | developers | the artifacts' manuals | built (pre-existing) |
-| **task, given** | what a task is (inputs, outputs, "done", quality, mandate) and how it is to be done, as authorities want it | process owners | a **task library** (environment artifact; optional) | **not built** |
+| **task, given** | what a task is (inputs, outputs, "done", quality, mandate) and how it is to be done, as authorities want it | process owners | the **task library** (environment artifact; read-only, versioned; plans with a status) | built (minimal; **not yet used in a run**) |
 | **task, learned** | how it actually goes here: pitfalls, adaptations, what to check, what to report | the agent | the **playbook** | built |
 | **self** | what the agent is unsure of, how it treats its sources | the agent | the playbook | built |
 
@@ -60,7 +60,7 @@ The design also gives the agent a way to speak to the humans who own the sources
 
 ### 3.1 Platform
 
-The pilot is built on **Faber**, an agent architecture with an LLM core and an environment of artifacts (agents-and-artifacts style). The agent runs in *cycles*: it perceives (operation results, changes of observable properties, messages), the LLM returns a state of mind, intention changes and actions (invocations of artifact operations), operations run asynchronously and report back in later cycles. A ~68,000-character system prompt (identical in every phase; its hash is printed in every log) describes the cycle, the three phases and how to treat what one holds; the manuals of the artifacts are appended to it. Java 17+; the pilot lives in the package `faber.devl`.
+The pilot is built on **Faber**, an agent architecture with an LLM core and an environment of artifacts (agents-and-artifacts style). The agent runs in *cycles*: it perceives (operation results, changes of observable properties, messages), the LLM returns a state of mind, intention changes and actions (invocations of artifact operations), operations run asynchronously and report back in later cycles. A ~68,000-character system prompt (identical in every phase; its hash is printed in every log) describes the cycle, the three phases and how to treat what one holds; the manuals of the artifacts are appended to it. Java 17+. The pilot is built as a **framework and cases**: the process (`faber.devl`) knows no domain, and each domain is a *case* in its own package and resource folder (`faber.devl.cases.<name>`) that supplies its business system, its work, its rules and the phrases that complete the framework's texts; the first case is the expense one, and a deliberately tiny second case (meeting-room bookings) is what the framework's own tests run on and the template for new ones (`ADDING-A-CASE.md`).
 
 ### 3.2 The invented domain and the world change
 
@@ -72,16 +72,19 @@ Employee expense approvals at "Halden & Co.", six categories (meals, flights, lo
 |---|---|
 | **expense system** | list and inspect pending expenses; `approve`, `reject`, `escalate` — **final**; feedback modes: none, immediate *practice feedback* (learning), *audit flag* after a wrong decision, quoting the rule (A2a) |
 | **curated domain model** | 13 concepts, 13 rules, each with source, confidence and the versions in which it applies; operations `overview`, `describe`, `rules_for`, `search`, `version`, `changes_since`, `propose`; the **version is an observable property** the agent sees change; no operation changes it or decides a case; its rule texts are pinned by tests to the policy's own prose |
+| **task library** | tasks (request, done, failed, quality, mandate, scope) and plans with a status — mandatory, recommended, example — each with when, why and what may be adapted; operations `tasks`, `describe_task`, `plans_for`, `describe_plan`, `version`, `changes_since`, `propose`; advice for the agent's own judgment, never a procedure; assembled from the framework's base and the case's file |
 | **tutor** | availability fades (full, hints, none); the scripted tutor *points to the model* and teaches no rule; a human at the console may teach |
-| **notebook** (kernel) | the agent's private notes; in the pilot always in safe mode (`append`, `restore`, a warning when a note shrinks); the playbook is one note |
+| **notebook** (kernel) | the agent's private notes; in the pilot always in safe mode (`append`, `restore`, a warning when a note shrinks); it starts empty in every phase and is not carried (until materials 8 the playbook was one note in it) |
+| **playbook** (`playbook-01`, materials 9) | the agent's own practice, authored by it: operations `read`, `lineage`, `diff`, `revise(text, reason)`, `restore`; observable `chars`, `revisions`, `frozen`, `parent`; revised in learning and in the consolidation, **frozen while the agent is assessed or at work**; text-first |
 
-### 3.4 One run is one phase
+### 3.4 One run is one phase, one tool per phase
 
 ```
---phase=learning                                                  # writes the playbook snapshot
---phase=assessment --playbook=FILE [--only=a1|a2a] [--consolidate] [--model=in-step|stale]
---phase=operation  --playbook=FILE [--model=in-step|stale]
+DevlLearningMain    --project=<folder>                                                        # writes the playbook snapshot
+DevlAssessmentMain  --project=<folder> --playbook=FILE [--only=a1|a2a] [--consolidate] [--model=in-step|stale]
+DevlOperationMain   --project=<folder> --playbook=FILE [--model=in-step|stale]
 ```
+(`--project` names a folder in `resources/faber/devl/projects`: `project.json`, `domain-model.json`, `rules-reference.json`, `task-library.json`, `README.md`.)
 *Learning*: three stages (practice feedback and full tutor; the same; no feedback and hints), each closed by a debrief that asks the agent to start or revise its playbook, then the snapshot is written. *Assessment* and *operation*: a fresh instance whose notebook holds only the playbook, told who it is and that the model is part of its environment — facts only. `--model=stale` leaves the model at version 1 when the world moves to 2: the **drift probe**. A stage ends when the queue is empty and the agent has reported (plus two settling cycles), or six cycles after the queue empties if it has not.
 
 ### 3.5 The playbook request
@@ -94,7 +97,7 @@ Score per stage; for a queue under a changed policy, errors split into **stale**
 
 ### 3.7 Verification, tooling, versioning
 
-A suite of **150 checks without model calls** (35 s) covers the policy and queues, each artifact, the playbook and snapshot machinery, the measurements, the options, and the runner driven end to end through the three phases by a scripted agent; it is deterministic across repeated runs. Tools: a run summariser and comparison table; a rebuild of a playbook snapshot or candidate from a log alone (cross-checked against what the runner writes); a playbook diff; a checker of a project tree against the manifest; a migration script from the first regime. Every log and snapshot records the **materials version** (what the agent is *given*: prompt, manuals, messages, the playbook request; currently 5) so that a change in what it was given is never mistaken for a change in what it did.
+Two suites of checks, **without model calls** (about a minute each), deterministic across repeated runs: the framework's (146 checks, 147 with the opt-in slow one, run on the toy case: the contract every case must satisfy, the texts' templates and their freedom from any domain's vocabulary, the process end to end through the three phases) and the expense case's (104 checks: its policy and queues, its system, its curated model pinned to the policy, **every text the agent reads pinned by hash**, and the runner driven end to end on this case). A contract (`CaseContract`) tells a new case's author, before any run, whether the framework's expectations are met. Tools: a run summariser and comparison table; a rebuild of a playbook snapshot or candidate from a log alone (cross-checked against what the runner writes); a playbook diff; a checker of a project tree against the manifest; a migration script between deliveries. Every log and snapshot records the **materials version** (what the agent is *given*: prompt, manuals, messages, the playbook request; currently 8) so that a change in what it was given is never mistaken for a change in what it did.
 
 ### 3.8 The first regime, in one paragraph
 
@@ -156,8 +159,8 @@ Operation has not yet been run in R1.
 
 ## 7. Steps to consider
 
-1. **A task library** (the optional given-task-knowledge artifact): one task model for processing the queue (inputs, "done", quality, mandate, scope) and a few plans with explicit status — *mandatory*: when feedback contradicts the model, compare, treat the model as behind, use the quoted rule, say so in the report, propose; *recommended*: keep a tally and name every expense with its outcome; how to detect a duplicate. Present in every phase; the playbook refers to it. Test with the drift probe, with and without it.
-2. **Two fixes to the playbook request** (next materials version): say that the playbook is the only note carried and must stand alone; allow "nothing to change" in a consolidation.
+1. **Use the task library** (built: one task and seven plans for the expense case — one mandatory, about disclosure when sources disagree; five recommended; one example — present in every phase and named in the stage 1 message). First the **within-playbook comparison**: the four existing playbooks assessed and drift-probed again with the library present, against their results without it; then learning under the library, ablations of single plans, and a control without it. The plans come from observed failures, so the library is a treatment: its effect is the thing to measure (`ARTIFACT-TASK-LIBRARY.md`).
+2. **Two fixes to the playbook request**: *done in materials 9* — the playbook is the only thing carried (and the notebook starts empty); *still open* — allow "nothing to change" in a consolidation.
 3. **Make the assessments discriminate**: parallel forms of A1 and A2a, a third policy, duplicates in the queues, a model *ahead* of the world and a model in conflict with the audit; replicates (at least three per cell); run operation.
 4. **Tutor of practice**: a human tutor in learning for the ambiguities the model leaves, and a route from such questions to `propose`.
 5. **Measures**: a better report metric (against a tally, not a lexicon), duplication and references to uncarried notes as part of the gate, narrated events in a playbook.
@@ -174,8 +177,8 @@ Nothing here is a statistical result. The strongest findings are mechanisms visi
 
 ### Glossary
 
-**Agent / instance**: one running agent; a *fresh* instance has no memory except what is in its environment and its playbook. **Artifact**: an environment resource with a manual, operations and observable properties. **Domain model**: the curated, versioned, read-only artifact of the company's rules. **Playbook**: what the agent writes for its future self; the release artifact. **Candidate**: a playbook revised by an assessed instance, with lineage. **Consolidation**: the step in which an assessed instance revises its playbook. **Stale decision**: a decision that matches the old policy and not the new. **Drift probe**: assessment with the model left behind the world. **Materials version**: the version of everything the agent is given. **Task library**: the (unbuilt) artifact of given task knowledge.
+**Agent / instance**: one running agent; a *fresh* instance has no memory except what is in its environment and its playbook. **Artifact**: an environment resource with a manual, operations and observable properties. **Domain model**: the curated, versioned, read-only artifact of the company's rules. **Playbook**: what the agent writes for its future self; the release artifact. **Candidate**: a playbook revised by an assessed instance, with lineage. **Consolidation**: the step in which an assessed instance revises its playbook. **Stale decision**: a decision that matches the old policy and not the new. **Drift probe**: assessment with the model left behind the world. **Materials version**: the version of everything the agent is given. **Task library**: the curated, versioned, read-only artifact of given task knowledge — what a task is and the practices its owners ask for, each marked mandatory, recommended or example.
 
 ### Where things are
 
-`README.md` (how to run), `APPLYING.md` (moving a project to this regime, a first session), `KNOWLEDGE-LAYERS.md` (the design of the layers), `LIFECYCLE.md` (the phases and the rounds), `FINDINGS.md` (every run, in order, with what it does not show), `tools/` (summariser, rebuild, diff, tree check, migration), `archive-R0/` (the first regime).
+`README.md` (how to run), `APPLYING.md` (moving a project to the current delivery), `ADDING-A-CASE.md` (a new domain), `KNOWLEDGE-LAYERS.md` (the design of the layers), `ARTIFACT-DOMAIN-MODEL.md`, `ARTIFACT-PLAYBOOK.md` and `ARTIFACT-TASK-LIBRARY.md` (the three artifacts), `LIFECYCLE.md` (the phases and the rounds), `FINDINGS.md` (every run, in order, with what it does not show), `tools/` (summariser, rebuild, diff, tree check, migration), `archive-R0/` (the first regime).

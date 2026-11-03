@@ -28,11 +28,21 @@ public final class FlightBookingArtifact extends Artifact {
 	public static final String type = "FlightBooking";
 
     private static final String UNAVAILABLE_DATE = "2026-12-24";
-    private static final List<String> ALTERNATIVE_DATES = List.of("2026-12-23", "2026-12-26", "2026-12-27");
+    /** The service takes bookings from AVAILABLE_FROM to AVAILABLE_TO, except UNAVAILABLE_DATE (no seats). ONE rule, used by book_flight and by list_available_dates, so that the list can never contradict the booking:
+     *  it used to return three "alternative" dates while book_flight accepted every date but one, and an agent that checked the list first (as a careful one does) concluded that a bookable date was not. */
+    private static final String AVAILABLE_FROM = "2026-01-01", AVAILABLE_TO = "2027-12-31";
+
+    public static boolean bookable(String date) { return date.compareTo(AVAILABLE_FROM) >= 0 && date.compareTo(AVAILABLE_TO) <= 0 && !UNAVAILABLE_DATE.equals(date); }
+
+    /** The dates that can be booked, as two inclusive ranges around the one date without seats. */
+    public static List<String> availableRanges() {
+        java.time.LocalDate u = java.time.LocalDate.parse(UNAVAILABLE_DATE);
+        return List.of(AVAILABLE_FROM + ".." + u.minusDays(1), u.plusDays(1) + ".." + AVAILABLE_TO);
+    }
 
     private final Map<String, String> bookings = new LinkedHashMap<>(); // booking_id -> "origin-destination-date"
     private int idCounter = 0;
-    private JSONObject lastRequest = null;
+    private volatile JSONObject lastRequest = null;
 
     public FlightBookingArtifact(String id, Workspace workspace) {
         super(id, type, workspace);
@@ -48,7 +58,7 @@ public final class FlightBookingArtifact extends Artifact {
                 String date = params.getString("date");
                 String seatPreference = params.optString("seat_preference", null);
 
-                if (UNAVAILABLE_DATE.equals(date)) {
+                if (!bookable(date)) {
                     recordRequest(origin, destination, date, "failed", null, seatPreference);
                     throw new IllegalStateException(
                             "no seats available on " + date + " for " + origin + "-" + destination
@@ -63,7 +73,7 @@ public final class FlightBookingArtifact extends Artifact {
             case "list_available_dates": {
                 String origin = params.getString("origin");
                 String destination = params.getString("destination");
-                return List.of(origin, destination, new JSONArray(ALTERNATIVE_DATES));
+                return List.of(origin, destination, new JSONArray(availableRanges()));
             }
             default:
                 throw new IllegalArgumentException("unknown operation: " + operationName);
@@ -95,6 +105,9 @@ public final class FlightBookingArtifact extends Artifact {
         lastRequest = newRequest;
     }
 
+    /** The status (confirmed or failed) of the most recent booking request, or null if there has been none: for a scenario's driver, which waits for a failure to have happened. */
+    public String lastRequestStatus() { JSONObject r = lastRequest; return r == null ? null : r.optString("status", null); }
+
     public static Manual manual() {
         return new Manual(
         		FlightBookingArtifact.type,
@@ -115,8 +128,9 @@ public final class FlightBookingArtifact extends Artifact {
                                         new Param("confirmed_date", "the date actually booked"),
                                         new Param("confirmed_seat_preference", "the seat preference actually applied, if any"))),
                         new Operation("list_available_dates(origin,destination)",
-                                "get dates with known availability for from 'origin' to 'destination', useful after a booking failure",
-                                List.of(new Param("dates", "list of available dates")))
+                                "get the date ranges in which seats are available from 'origin' to 'destination'; every date inside a range can be booked, "
+                                + "so this is useful before booking as well as after a failure",
+                                List.of(new Param("dates", "list of available date ranges (from..to, inclusive)")))
                 ),
                 null
         );

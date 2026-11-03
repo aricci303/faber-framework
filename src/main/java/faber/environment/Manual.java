@@ -66,6 +66,12 @@ public final class Manual {
     public boolean isCreatable() { return constructorSignature != null; }
 
     /** Renders the full JSON shape, exactly once per type, per the system prompt's caching rule. */
+    /**
+     * -Dfaber.manual.signalValues=on (default off): a manual shows the VALUES each signal carries, by name and description, and not only the signal's name and description, which is all it showed until now (FINDINGS R1.21).
+     * Off, the text is byte for byte what it was, so the pinned system prompt (whose default manuals are built from this at class initialisation) is unchanged. It is a launch flag for that reason.
+     */
+    public static boolean signalValuesShown() { return "on".equalsIgnoreCase(System.getProperty("faber.manual.signalValues", "off").trim()); }
+
     public String toJson() {
         StringBuilder sb = new StringBuilder();
         sb.append("{\n");
@@ -85,7 +91,13 @@ public final class Manual {
         for (int i = 0; i < signals.size(); i++) {
             Signal sig = signals.get(i);
             sb.append(i > 0 ? ", " : "").append("{ \"name\": \"").append(sig.name)
-              .append("\", \"description\": \"").append(sig.description).append("\" }");
+              .append("\", \"description\": \"").append(sig.description).append("\"");
+            if (signalValuesShown() && sig.values != null && !sig.values.isEmpty()) {          // the fields a signal carries, by name: what an agent needs to bind a parameter from them (a reflex's {alert_id}); off by default
+                sb.append(", \"values\": [");
+                for (int j = 0; j < sig.values.size(); j++) sb.append(j > 0 ? ", " : "").append("{ \"name\": \"").append(sig.values.get(j).name).append("\", \"description\": \"").append(sig.values.get(j).description).append("\" }");
+                sb.append("]");
+            }
+            sb.append(" }");
         }
         sb.append("],\n  \"operations\": [");
         for (int i = 0; i < operations.size(); i++) {

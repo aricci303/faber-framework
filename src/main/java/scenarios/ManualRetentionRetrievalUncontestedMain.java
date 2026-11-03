@@ -51,7 +51,10 @@ public final class ManualRetentionRetrievalUncontestedMain {
         PagerArtifact pager = new PagerArtifact("pager-01", workspace);
         workspace.provision("pager-01", "Pager", pager);
 
-        Agent agent = new Agent("agent-0", new SeedGoal("serve-user",
+        faber.agent.LlmProfile profile = ProfileParser.fetchProfile(args);
+        ProfileParser.announce(profile);
+
+        Agent agent = new Agent("agent-0", profile, new SeedGoal("serve-user",
                 "Serve the user's requests as they arise, remaining available and responsive by default."));
         agent.init(workspace);
 
@@ -79,21 +82,17 @@ public final class ManualRetentionRetrievalUncontestedMain {
         });
         scenarioDriver.setDaemon(true);
         scenarioDriver.start();
+        if (ProfileParser.hasFlag(args, "--respond")) ClarificationResponder.start(userConsole, "Each page arrives with the sender's name first, then the page text.");
 
         agent.doYourJobAndSelfEvaluate(32);
+        ScenarioDriver.reportIfWaiting();
         workspace.shutdown();
     }
 
     /** See ManualRetentionRetrievalMain's identical helper for the full rationale. */
     private static void waitForResolvedCount(Agent agent, int threshold, long deadlineMillis, String label)
             throws InterruptedException {
-        long deadline = System.currentTimeMillis() + deadlineMillis;
-        while (agent.resolvedGoalsCount() < threshold && System.currentTimeMillis() < deadline) {
-            Thread.sleep(200);
-        }
-        boolean conditionMet = agent.resolvedGoalsCount() >= threshold;
-        System.out.println("[SCENARIO DRIVER] wait for resolvedGoalsCount>=" + threshold + " (" + label
-                + ") exited via: " + (conditionMet ? "condition met" : "SAFETY-NET DEADLINE")
-                + " (actual count: " + agent.resolvedGoalsCount() + ")");
+        ScenarioDriver.waitFor("resolvedGoalsCount>=" + threshold + " (" + label + ")", deadlineMillis, () -> agent.resolvedGoalsCount() >= threshold);
+        System.out.println("[SCENARIO DRIVER] resolved goals so far: " + agent.resolvedGoalsCount());
     }
 }

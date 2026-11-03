@@ -28,21 +28,21 @@ public final class MechanicalLog {
 
     private final Map<String, PendingOp> pending = new LinkedHashMap<>();
 
-    public void recordInvocation(String correlationId, String artifactId, String operationName) {
+    public synchronized void recordInvocation(String correlationId, String artifactId, String operationName) {
         pending.put(correlationId, new PendingOp(correlationId, artifactId, operationName));
     }
 
-    public PendingOp resolve(String correlationId) {
+    public synchronized PendingOp resolve(String correlationId) {
         return pending.remove(correlationId);
     }
 
     /** Read-only lookup — unlike resolve(), does not remove the record. For inspecting a still-pending op. */
-    public PendingOp peek(String correlationId) {
+    public synchronized PendingOp peek(String correlationId) {
         return pending.get(correlationId);
     }
 
     /** Correlation ids of every pending op targeting a given artifact — used by DISPOSE_ARTIFACT's cascade. */
-    public java.util.List<String> pendingOpsFor(String artifactId) {
+    public synchronized java.util.List<String> pendingOpsFor(String artifactId) {
         java.util.List<String> ids = new java.util.ArrayList<>();
         for (PendingOp op : pending.values()) {
             if (op.artifactId.equals(artifactId)) ids.add(op.correlationId);
@@ -50,7 +50,7 @@ public final class MechanicalLog {
         return ids;
     }
 
-    public String toContextBlock() {
+    public synchronized String toContextBlock() {
         if (pending.isEmpty()) return "pending_ops: none";
         StringBuilder sb = new StringBuilder("pending_ops:\n");
         for (PendingOp op : pending.values()) {

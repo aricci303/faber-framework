@@ -67,6 +67,7 @@ public interface TupleExtractor {
                 intentionLedger.registerOrUpdate(g.goalId, g.plan);
                 intentionLedger.registerTrigger(g.goalId, g.trigger);
                 intentionLedger.resolveGoal(g.goalId, g.status);
+                intentionLedger.setReactivity(g.goalId, g.reactivity);       // null unless reasoning may span turns and the entry carries one
             }
 
             List<CoreTuple> tuples = new java.util.ArrayList<>();

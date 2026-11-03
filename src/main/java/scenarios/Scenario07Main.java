@@ -55,8 +55,7 @@ public final class Scenario07Main {
         workspace.provision("messaging-01", "MessagingApp", messaging);
 
         faber.agent.LlmProfile profile = ProfileParser.fetchProfile(args);
-        System.out.println("[faber] llm profile: " + profile.name + " (" + profile.provider + ", model " + profile.modelId + "), prompt " + profile.promptId());
-        System.out.println("[faber] llm: " + profile.describeSettings());
+        ProfileParser.announce(profile);
 
         Agent agent = new Agent("agent-0", profile, new SeedGoal("serve-user",
                 "Serve the user's requests as they arise, remaining available and responsive by default."));
@@ -82,18 +81,17 @@ public final class Scenario07Main {
                 // Scenario05Main's own pattern: if it's ever hit, the agent never got around to
                 // focusing messaging-01 at all within a very generous window, which is itself a
                 // separate, worthwhile finding rather than the scenario silently hanging forever.
-                long deadline = System.currentTimeMillis() + 120_000;
-                while (!messaging.isCurrentlyObserved() && System.currentTimeMillis() < deadline) {
-                    Thread.sleep(200);
-                }
+                ScenarioDriver.waitFor("messaging-01 to be focused (the watch for Marco armed)", 120_000, messaging::isCurrentlyObserved);
                 messaging.simulateIncomingMessage("Marco", "Can we talk about the budget tomorrow?");
             } catch (InterruptedException ignored) {
             }
         });
         scenarioDriver.setDaemon(true);
         scenarioDriver.start();
+        if (ProfileParser.hasFlag(args, "--respond")) ClarificationResponder.start(userConsole, "Each message arrives with the sender's name first, then the message text.");
 
         agent.doYourJobAndSelfEvaluate(30);
+        ScenarioDriver.reportIfWaiting();
         workspace.shutdown();
     }
 }

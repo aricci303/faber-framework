@@ -42,7 +42,7 @@ It is the cheapest honest cue available: an agent that looks sees the number mov
 
 ### 3.1 Identity and provisioning
 
-Type `CuratedDomainModel`; the pilot provisions one instance, `domain-model-01`, from the resource `expense-domain-curated.json`. It is registered, with its manual, before the agent starts, in all three phases. The **source file is identified by the SHA-256 of its bytes**; that record — kind, model id, source, hash — is what a playbook snapshot stores as *the environment it was learned against*, so that a mismatch is a warning and not a surprise.
+Type `CuratedDomainModel`; the pilot provisions one instance, `domain-model-01`, from the resource the case names (for the expense case `faber/devl/projects/expense-approval/domain-model.json`; each case ships its own, and the artifact itself is the framework's, the same for every case). It is registered, with its manual, before the agent starts, in all three phases. The **source file is identified by the SHA-256 of its bytes**; that record — kind, model id, source, hash — is what a playbook snapshot stores as *the environment it was learned against*, so that a mismatch is a warning and not a surprise.
 
 ### 3.2 The source file
 
@@ -63,12 +63,12 @@ A rule is *active at version v* iff `since ≤ v < until` (no `until`: still in 
 | `overview()` | the model's map at the version in force: title, version and release date, every concept with a short definition and its number of rules, and where to go next |
 | `describe(concept)` | a concept in full: definition, relations, groundings, and its rules with source, confidence and the version since which each applies (name is case-insensitive) |
 | `rules_for(concept)` | the rules of one concept at the version in force, each with source and `since`; says so if there are none |
-| `search(term)` | the concepts and rules, at the version in force, that mention a term |
+| `search(term)` | the concepts and rules, at the version in force, that mention a term. **`rules_for`, `describe` (of a concept that has rules) and `search` (when it finds something) end with a footer** — "Version N of the model. If what the system tells you differs from it — a flag, an audit, any feedback — say which source said what, and propose a change; do not settle it silently." — because the lookup before a decision is the text nearest to the moment of a conflict, and the manual is read once, at the start |
 | `version()` | the version in force and the versions published so far — **it does not reveal that a later version exists** |
 | `changes_since(version)` | what the experts changed since a version the agent knows (version by version); "no changes" at or beyond the version in force |
 | `propose(concept?, change, evidence)` | records a proposal with its number and the version it was made at; the model is unchanged; `change` and `evidence` are required, `concept` must exist if given |
 
-Observable properties: `version` (a string), `concepts` (the names), `proposals` (a count). The agent's manual describes the model as "the company's source of truth about the domain… you can read it; you cannot change it", states that what it records holds "even where it differs from what you would assume", and ends: "If what you observe contradicts the model, say which, and propose a change". **The manual gives no hint about staleness or about what may have changed**; a test holds it to that.
+Observable properties: `version` (a string), `concepts` (the names), `proposals` (a count). The agent's manual describes the model as "the company's source of truth about the domain… you can read it; you cannot change it" ("company" is the case's noun for the owner of its domain: another case says "office" or "hospital"), states that what it records holds "even where it differs from what you would assume", and, since materials 7, that its authority is about the agent's assumptions and not about the world ("like any source, it can be behind it") and that feedback which contradicts it is not to be settled silently, whichever source the agent believes: which source said what, and a proposal. **The manual gives no hint about staleness or about what may have changed**; a test holds it to that.
 
 ### 3.4 The designer's side (not agent operations)
 
@@ -99,7 +99,7 @@ The source file is **pinned to the policy**: for every topic and both versions t
 
 ## 5. Open issues and design questions
 
-**A. Two homes in the code.** The simulated world's policy (`ExpensePolicy`, which decides what is right) and the model's rule texts are authored separately and *pinned* to each other by a test of text equality. In a real setting the world is not generated from the model; the pilot's pinning is a convenience, and it hides the case that matters most — the two diverging (see D).
+**A. Two homes in the code.** The simulated world's policy (`ExpensePolicy` in the expense case's package, which decides what is right) and the model's rule texts are authored separately and *pinned* to each other by a test of text equality. In a real setting the world is not generated from the model; the pilot's pinning is a convenience, and it hides the case that matters most — the two diverging (see D).
 
 **B. The change history is hand-written.** `changes_since` returns textual descriptions authored per version, not a diff computed from the rules; they can drift from the rules they describe. A derived diff, or a check that the history matches the `since`/`until` ranges, is missing.
 

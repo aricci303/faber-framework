@@ -57,8 +57,7 @@ public final class Scenario05MainNoInitialPlan {
         workspace.provision("hotel-01", "HotelBooking", hotels);
 
         faber.agent.LlmProfile profile = ProfileParser.fetchProfile(args);
-        System.out.println("[faber] llm profile: " + profile.name + " (" + profile.provider + ", model " + profile.modelId + "), prompt " + profile.promptId());
-        System.out.println("[faber] llm: " + profile.describeSettings());
+        ProfileParser.announce(profile);
 
         Agent agent = new Agent("agent-0", profile, new SeedGoal("serve-user", "Serve the user's requests as they arise, remaining available and responsive by default."));
         agent.init(workspace);
@@ -86,10 +85,14 @@ public final class Scenario05MainNoInitialPlan {
                 // under the same nominal scenario. The timeout below is a safety net only, not
                 // the primary mechanism — if it's ever hit, the agent hasn't sent anything yet
                 // for a genuinely long time, which is its own separate finding worth noticing.
-                long deadline = System.currentTimeMillis() + 90_000;
-                while (userConsole.sentMessageCount() == 0 && System.currentTimeMillis() < deadline) {
-                    Thread.sleep(200);
-                }
+                // READINESS IS ON STATE AND CONTENT, not on "the agent has sent any message" (R1.21): an agent that opens with an
+                // acknowledgement ("Understood, I'll check the flight") used to satisfy that at once and got the follow-up while its first
+                // booking was still in flight (a race), while one that opens with its question got it as an answer — two different
+                // situations under one name. The follow-up now goes out once the first booking request has FAILED and the agent has then
+                // sent a message (its report, or its question), the same situation for every model. The deadline is still a safety net,
+                // and now announced: if it is hit, the agent never reported a failed booking, which is its own finding.
+                ScenarioDriver.waitFor("the agent to report the failed booking (a failed flight request, then a message from the agent)", 90_000,
+                        ScenarioDriver.reportedFailure(flights::lastRequestStatus, userConsole::sentMessageCount));
                 userConsole.simulateIncomingMessage("Let's do December 26th instead.");
             } catch (InterruptedException ignored) {
             }
@@ -98,6 +101,7 @@ public final class Scenario05MainNoInitialPlan {
         scenarioDriver.start();
 
         agent.doYourJobAndSelfEvaluate(20);
+        ScenarioDriver.reportIfWaiting();
         workspace.shutdown();
     }
 }

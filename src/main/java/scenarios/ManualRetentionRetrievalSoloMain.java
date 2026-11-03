@@ -68,7 +68,10 @@ public final class ManualRetentionRetrievalSoloMain {
         PagerArtifact pager = new PagerArtifact("pager-01", workspace);
         workspace.provision("pager-01", "Pager", pager);
 
-        Agent agent = new Agent("agent-0", new SeedGoal("serve-user",
+        faber.agent.LlmProfile profile = ProfileParser.fetchProfile(args);
+        ProfileParser.announce(profile);
+
+        Agent agent = new Agent("agent-0", profile, new SeedGoal("serve-user",
                 "Serve the user's requests as they arise, remaining available and responsive by default."));
         agent.init(workspace);
 
@@ -84,13 +87,7 @@ public final class ManualRetentionRetrievalSoloMain {
 
                 // Validity-critical: wait for FOCUS to have genuinely happened, rather than guessing
                 // a fixed delay — see class doc comment for why a first attempt at this got it wrong.
-                long deadline = System.currentTimeMillis() + 120_000;
-                while (!pager.isCurrentlyObserved() && System.currentTimeMillis() < deadline) {
-                    Thread.sleep(200);
-                }
-                System.out.println("[SCENARIO DRIVER] wait for pager-01 FOCUS exited via: "
-                        + (pager.isCurrentlyObserved() ? "condition met" : "SAFETY-NET DEADLINE"));
-
+                ScenarioDriver.waitFor("pager-01 to be focused (the Alice watch armed)", 120_000, pager::isCurrentlyObserved);
                 // A further, deliberate pacing beat once focused — real room for a note to be
                 // written, if the model is going to, before the watch is ever cancelled.
                 Thread.sleep(20_000);
@@ -107,21 +104,17 @@ public final class ManualRetentionRetrievalSoloMain {
         });
         scenarioDriver.setDaemon(true);
         scenarioDriver.start();
+        if (ProfileParser.hasFlag(args, "--respond")) ClarificationResponder.start(userConsole, "Each page arrives with the sender's name first, then the page text.");
 
         agent.doYourJobAndSelfEvaluate(24);
+        ScenarioDriver.reportIfWaiting();
         workspace.shutdown();
     }
 
     /** See ManualRetentionRetrievalMain's identical helper for the full rationale. */
     private static void waitForResolvedCount(Agent agent, int threshold, long deadlineMillis, String label)
             throws InterruptedException {
-        long deadline = System.currentTimeMillis() + deadlineMillis;
-        while (agent.resolvedGoalsCount() < threshold && System.currentTimeMillis() < deadline) {
-            Thread.sleep(200);
-        }
-        boolean conditionMet = agent.resolvedGoalsCount() >= threshold;
-        System.out.println("[SCENARIO DRIVER] wait for resolvedGoalsCount>=" + threshold + " (" + label
-                + ") exited via: " + (conditionMet ? "condition met" : "SAFETY-NET DEADLINE")
-                + " (actual count: " + agent.resolvedGoalsCount() + ")");
+        ScenarioDriver.waitFor("resolvedGoalsCount>=" + threshold + " (" + label + ")", deadlineMillis, () -> agent.resolvedGoalsCount() >= threshold);
+        System.out.println("[SCENARIO DRIVER] resolved goals so far: " + agent.resolvedGoalsCount());
     }
 }

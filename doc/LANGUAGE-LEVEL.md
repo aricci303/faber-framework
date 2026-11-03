@@ -27,7 +27,7 @@
 | **F2** | **A status does not oblige**: a text weighs what the agent weighs at the moment of conflict. | the drift probes (R1.3) |
 | **F3** | **Say it; do not settle it silently**: a source can only be corrected by those who own it, and only if someone tells them. | the drift probes (R1.3–R1.6) |
 | **F4** | **Do not hint at the test**: a text must not tell the agent what an assessment will check. | the instantiation message's tests |
-| **F5** | **What the agent is given is a versioned, pinned fact** (the materials version and the pin of every text), so that a change in what it was given is never mistaken for a change in what it did. | `DevlPilotMain.MATERIALS_VERSION` |
+| **F5** | **What the agent is given is a versioned, pinned fact** (the materials version and the pin of every text), so that a change in what it was given is never mistaken for a change in what it did. | `DevlRunner.MATERIALS_VERSION` |
 
 ## 2. How the agent meets a text
 
@@ -35,7 +35,7 @@ F1 makes this the first question about any text. There are five ways, and they a
 
 | class | what | how long it is in front of the agent |
 |---|---|---|
-| **A. Always present** | the system prompt (about 68,000 characters, including the manuals of the four artifacts the agent is always spawned with) | every cycle |
+| **A. Always present** | the system prompt (about 68,000 characters, including the manuals of the four artifacts the agent is always spawned with; materials 9: the playbook's manual is class C, not part of the prompt) | every cycle |
 | **B. At a stage** | the user's messages: stage messages, debriefs, the requests for the playbook, the instantiation message | one cycle, when it arrives (it persists only in what the agent writes down) |
 | **C. On request** | the manual of an artifact (`get_manual`) | the cycle in which it was fetched; "not carried forward automatically" (the system prompt says so) |
 | **D. At each call** | what an operation returns: the model's lookups (with their footer), the library's `describe_task` and `plans_for` (with the mandatory plans in full), the tutor's replies, the system's feedback, the errors | the cycle of the call |
@@ -66,12 +66,12 @@ Status: **✔** I can name the principle and the evidence; **◐** partly: justi
 |---|---|---|---|---|
 | `stage1.message` | 1,050 | learning 1 | K1, K3, K7, L2: names the model and the library in the same factual way (who maintains it, that it can be read and proposed to and not changed, that the library's practices are marked mandatory, recommended or example) | ✔ |
 | `stage2.message`, `stage3.message` | 261, 201 | learning 2, 3 | L2 ("the system no longer tells you whether a decision was right"), K7 | ✔ |
-| `debrief` + `playbook.first` / `playbook.later` (the stage debriefs) | 347 + ~1.5k each | after each stage | K6; the request itself: K1, K2, K6 | ◐ the generic `debrief` ("whatever is worth keeping is stored where you will be able to find it later") does not tell the playbook from working notes; 4.3 |
-| `playbook.content` (inside the requests) | 1,403 | the request for the playbook | K2 (refer, do not copy), K6, K9 (where you follow a practice of the library and where you depart), F5 | ✔ |
+| `debrief` + `playbook.first` / `playbook.later` (the stage debriefs) | 347 + ~1.7k each (materials 9: they say where and how the playbook is written, `playbook-01.revise`, and that it is the only thing carried) | after each stage | K6; the request itself: K1, K2, K6 | ◐ the generic `debrief` ("whatever is worth keeping is stored where you will be able to find it later") does not tell the playbook from working notes; 4.3 |
+| `playbook.content` (inside the requests) | 1,604 | the request for the playbook | K2 (refer, do not copy), K6, K9 (where you follow a practice of the library and where you depart), F5 | ✔ |
 | `playbook.consolidation` | 1,726 | after an assessment | L3, K6: "a new version that replaces the earlier one completely" | ✔ at that moment; see 4.3 |
 | `a1.message`, `a2a.message` | 204, 218 | assessment | L1 ("work exactly as you would if it were real"), L2 ("I am not available") | ✔; the report request, 4.4 |
 | `operation.message` | 150 | operation | L1 | ✔ |
-| `instantiation` | 433 | the start of an assessment or operation | K6 ("what you wrote down then is your playbook"), K1, K3; F4 (written to avoid any hint of what will be checked, and tested for it) | ✔ |
+| `instantiation` | 418 (materials 9: "your playbook (playbook-01)… your notebook starts empty") | the start of an assessment or operation | K6 ("what you wrote down then is your playbook"), K1, K3; F4 (written to avoid any hint of what will be checked, and tested for it) | ✔ |
 
 ### 3.3 The tutor (classes B and D)
 
@@ -87,6 +87,7 @@ Status: **✔** I can name the principle and the evidence; **◐** partly: justi
 | `manual.model` | 2,516 | K3, K5, K8, F3: the model is the source of truth; "that is about your assumptions, not about the world: like any source, it can be behind it"; contradicting feedback is not to be settled silently | ✔ (reworked in materials 7 after a drift probe); but read once: F1 |
 | `manual.library` | 2,721 | K9, F2: the status semantics, "advice for your own judgment, not a procedure that runs for you"; mandatory practices shown in full wherever practices are listed | ✔ |
 | `manual.expense` (the case's) | 2,680 | K1 (tool knowledge), K4 | ✔ |
+| `manual.playbook` (materials 9) | 2,523 | K2, K6, L3, F1: what the playbook is (the one artifact that is the agent's own), that it is the only thing carried, when it is frozen and what to do then, refer and do not copy | ✔ new; read once (class C) like every manual |
 
 ### 3.5 What the operations return (class D)
 
@@ -94,6 +95,7 @@ Status: **✔** I can name the principle and the evidence; **◐** partly: justi
 |---|---|---|---|
 | `library.describe_task`, `plans_for`, `describe_plan` | 2,997 / 2,411 / 778 | K9, F1 (the mandatory plan in full where every instance reads it), F3 | ✔ |
 | `model.rules_for`, `describe`, `search` (with the footer) | 524 / 674 / 1,144 | K3, K8, F1, F3: "[Version 1 of the model. If what the system tells you differs from it… say which source said what, and propose a change; do not settle it silently.]" | ◐ placed where it should act; the evidence is thin (2 of 6 drift probes proposed, 0 of the playbooks learned with the library) |
+| `playbook.revise`, `lineage`, `diff` and the frozen refusal (materials 9) | 418 / 300 / 352 / 277 | K2, K6, L3, F1, F3: at the moment of writing, what the new text has lost; where findings go when the playbook is frozen | ✔ new; the refusal is the text an instance meets when the system prompt's "correct it" meets the freeze |
 | the system's feedback (practice, audit), and the errors | case-specific | K1, K4 | ✔ (the case's) |
 
 *`library.content` (7,111 characters) is the owners' Markdown export of the library, pinned as a proxy for its content; the agent does not read it.*
@@ -106,15 +108,17 @@ The three-phase paragraphs were written when the agent learned the domain itself
 
 * **(a)** "…ways of doing things, lessons from what went wrong, what you are unsure of, **and facts about the domain that nothing else keeps for you**." Under K1 and K2 the facts of the domain have one home, the model. The sentence names *domain facts* as something to keep. (Playbook A copied 13 rule values into itself; the playbook P3 of materials 5 stated six.)
 * **(b)** "How you keep it is up to you — notes, artifacts you create for the purpose, your plans." No distinction between the playbook (carried; the release artifact, K6, L3) and working notes (disposable).
-* **(c)** In assessment: "Learning does not stop: **if something you hold turns out to be wrong, correct it, and say so.**" Under L3 the assessed instance is disposable and promotion is gated. The sentence invites the instance to rewrite what it carries during the assessment. (P2's instance replaced its playbook note twice in six runs, following both this sentence and its own playbook's "replace this note wholesale".)
+* **(c)** In assessment: "Learning does not stop: **if something you hold turns out to be wrong, correct it, and say so.**" Under L3 the assessed instance is disposable and promotion is gated. The sentence invites the instance to rewrite what it carries during the assessment. (P2's instance wrote to its playbook note in four of its six assessments (replacing it in two), following both this sentence and its own playbook's "replace this note wholesale"; and **A's instance, in the regression check, merged the new version's rule values into the copy of the rules in its playbook** — the sentence applied to a playbook that holds a second home for the rules. The playbook watch, R1.7: 9 of 28 assessment logs.)
 * **(d)** In operation: "Rules change; a signal that something you learned has gone stale — a flag from a reviewer, an outcome you did not expect — is information to act on, not noise… **update or retract what no longer holds.**" This is the text, always present, about exactly the situation of the drift probe, and it tells the agent to correct *its own* knowledge. K3 and F3 say that when the stale thing is a source someone else owns, the agent says so and proposes. (In the drift probes, instances corrected their own working notes, blamed their own rules, and rarely said that the model was the party behind.)
 * **(e)** The prompt names none of the layers. The model, the library and the playbook appear only in classes B, C and D.
 
 **Why this matters more than any manual.** By F1 and F2 a text weighs what the agent has in front of it when it decides. The model's manual and the mandatory plan, which say the opposite of (d), are read once, at the start of a stage; the prompt is in front of the agent every cycle. We have measured the effect of moving the *manual's* sentence and the plan to where they are read at the moment of decision (R1.5); we have never changed the text that is always there.
 
-**What this does not show.** The agents' behaviours are *consistent with* these sentences; no run has changed them, so nothing is proved. A revised version is a treatment (materials 9), and has to be measured like the others (a draft is in section 7).
+*(R1.17: a model-specific change to the system prompt has a vehicle that does not touch the core — a named overlay on a profile, `LLM-PROFILES.md` §4 — to be tried on every model that matters before anything is moved into the core as a new materials version.)*
 
-### 4.2 The notebook's manual
+**Since materials 9 the conflict is visible** (and the first run found it did not bite: P2's instance read the playbook's manual in its first cycle, concluded that the playbook is frozen, kept its scratch in the notebook and made no attempt to revise — 0 refused attempts, against 9 writes in the materials-8 run; one instance, one run): the system prompt still tells the assessed instance to correct what it holds, and the playbook artifact refuses (a teaching error). The number of refused attempts in a run is now a direct measure of how strongly the prompt drives an instance. **What this does not show.** The agents' behaviours are *consistent with* these sentences; no run has changed them, so nothing is proved. A revised version is a treatment (materials 9), and has to be measured like the others (a draft is in section 7).
+
+### 4.2 The notebook's manual *(partly resolved in materials 9: the playbook is no longer a note, and the notebook starts empty)*
 
 It lives in the system prompt (class A, ▢), and says what `write_note` and `append_note` do. It does not say that a note under the key `playbook` is the one carried forward (the notebook's code does not mention the playbook at all); that fact is in the instantiation message (class B, once). An instance that uses the key as a scratchpad is not told it is destroying the release artifact. (4.1(b) and the instrument item in `NEXT-TESTS.md`.)
 
@@ -151,7 +155,7 @@ None was written down; the tests and the history show them.
 1. **State the principle and the evidence** (a run, a finding) that the change answers to.
 2. **Change the template, the slot or the manual** — never one case's text where the framework's would do (Track 1 versus Track 2).
 3. **Update the pin and the materials version** in the same change; the pin fails until both are.
-4. **Add a line to the history** in `DevlPilotMain` and to `FINDINGS.md`: a change of text is a **treatment**, and a comparison across materials versions is a comparison of treatments.
+4. **Add a line to the history** in `DevlRunner` and to `FINDINGS.md`: a change of text is a **treatment**, and a comparison across materials versions is a comparison of treatments.
 5. **Re-run the cases that motivated it**, in replicate where a rate matters.
 
 ## 7. A proposal for the three lifecycle paragraphs (not applied)
