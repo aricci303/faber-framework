@@ -1,0 +1,35 @@
+[LLM] model in use: claude-haiku-5-5 (profile haiku-5-5+prompt=v2s, prompt v2s@ebce456cd36e); call timeout the SDK's default (10 minutes), SDK retries the SDK's default (2), our retries after an I/O failure 2
+[LLM] call took 8.8 s
+[LLM] output 1866 tokens: visible text 2766 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 14.6 s
+[LLM] output 3383 tokens: visible text 4759 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 5.6 s
+[LLM] output 1193 tokens: visible text 1567 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 5.6 s
+[LLM] output 1287 tokens: visible text 2164 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 5.9 s
+[LLM] output 1382 tokens: visible text 2078 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 1.8 s
+[LLM] output 341 tokens: visible text 531 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 4.7 s
+[LLM] output 1252 tokens: visible text 2162 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 2.3 s
+[LLM] output 407 tokens: visible text 607 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 5.4 s
+[LLM] output 1358 tokens: visible text 2237 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 2.6 s
+[LLM] output 418 tokens: visible text 517 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 5.1 s
+[LLM] output 1310 tokens: visible text 2279 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 4.7 s
+[LLM] output 1118 tokens: visible text 1865 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 6.0 s
+[LLM] output 1387 tokens: visible text 2324 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 2.3 s
+[LLM] output 432 tokens: visible text 584 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 10.2 s
+[LLM] output 2490 tokens: visible text 2829 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 2.6 s
+[LLM] output 444 tokens: visible text 701 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 6.6 s
+[LLM] output 1385 tokens: visible text 1839 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)

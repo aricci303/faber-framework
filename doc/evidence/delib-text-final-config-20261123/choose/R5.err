@@ -1,0 +1,15 @@
+[LLM] model in use: claude-haiku-5-5 (profile haiku-5-5+prompt=v2s, prompt v2s@ebce456cd36e); call timeout the SDK's default (10 minutes), SDK retries the SDK's default (2), our retries after an I/O failure 2
+[LLM] call took 8.4 s
+[LLM] output 1696 tokens: visible text 2705 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 18.3 s
+[LLM] output 4159 tokens: visible text 5881 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 6.6 s
+[LLM] output 1527 tokens: visible text 2668 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 5.9 s
+[LLM] output 1235 tokens: visible text 1700 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 10.3 s
+[LLM] output 2708 tokens: visible text 2792 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 2.2 s
+[LLM] output 395 tokens: visible text 602 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 5.3 s
+[LLM] output 1056 tokens: visible text 1177 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)

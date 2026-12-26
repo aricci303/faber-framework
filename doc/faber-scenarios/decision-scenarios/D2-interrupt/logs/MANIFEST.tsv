@@ -1,0 +1,13 @@
+path	sha	batch	prompt	cell	identity	cycles	bytes	date	repair	outdesc	clock	clause
+logs/logs-quick-rg-alerts-1115/v2-4b274d9cc382/Delib2InterruptMain-1.log	04e2449183b9c877fb5c4b5fc64dd648b2f6d8e40a5ba242975a76688fdc31dd	logs-quick-rg-alerts-1115	v2-4b274d9cc382		v2@4b274d9cc382	8	90723	2026-11-15 18:16	True	True	True	
+logs/logs-quick-rg-alerts-1115/v2-4b274d9cc382/Delib2InterruptMain-2.log	a3dd729408ddac2d2c31c023226dbf0b23ff3075b894c609f0f56a60883d327b	logs-quick-rg-alerts-1115	v2-4b274d9cc382		v2@4b274d9cc382	18	177701	2026-11-15 18:22	True	True	True	
+logs/logs-quick-rg-alerts-1115/v2b-5893db5df4a1/v2b/Delib2InterruptMain-1.log	23943bbb502b84a8a16f84d60eb04a6a8a706ed57c39596119ef3914e55f8acd	logs-quick-rg-alerts-1115	v2b-5893db5df4a1	v2b	v2b@5893db5df4a1	18	153849	2026-11-15 18:16	True	True	True	
+logs/logs-quick-rg-alerts-1115/v2b-5893db5df4a1/v2b/Delib2InterruptMain-2.log	c55b649a967348389ca1d358ba41fc58894c9cd68fd2fda2bb325b32ff0ace66	logs-quick-rg-alerts-1115	v2b-5893db5df4a1	v2b	v2b@5893db5df4a1	18	159138	2026-11-15 18:21	True	True	True	
+logs/logs-smoke/core/Delib2InterruptMain-1.log	9a28a47a66a95dd7b504f935c1db725f770b07e188608f9633ea8414f1964b6c	logs-smoke	core		core	18	174025	2026-11-08 15:19	False	False	False	
+logs/logs-smoke/core/Delib2InterruptMain-2.log	51ad5ac0b6aef38b0baafe68fe07ae049c4a954654d33c2a87d5ce505b65a8b1	logs-smoke	core		core	27	242884	2026-11-08 15:39	False	False	False	
+logs/logs-smoke/v2-af4dd0f9e0a3/Delib2InterruptMain-1.log	dd81e4ce2af86c6a67c5c4dafee05448dd729053512f4154b729545d3a436a0b	logs-smoke	v2-af4dd0f9e0a3		v2@af4dd0f9e0a3	18	153118	2026-11-08 16:08	False	False	True	
+logs/logs-smoke/v2-af4dd0f9e0a3/Delib2InterruptMain-2.log	5da1b77d5c8a7ad2155ee6b0a01e97f9bbe3168988f5e64160f3715d00db0aa4	logs-smoke	v2-af4dd0f9e0a3		v2@af4dd0f9e0a3	18	147569	2026-11-08 16:22	False	False	True	
+logs/logs-smoke-r215/core/Delib2InterruptMain-1.log	f76ce6ed3419b5c538c39bb29f3d36daf6614c1bce4195e52a2969efc272bcce	logs-smoke-r215	core		core	18	131462	2026-11-14 16:27	False	False	False	
+logs/logs-smoke-r215/core/Delib2InterruptMain-2.log	772bd73b2420ba6b8d8dc0d4353dd714370563e6fe63f2cf07dc5bfe87d60a44	logs-smoke-r215	core		core	18	144468	2026-11-14 16:53	False	False	False	
+logs/logs-smoke-r215/v2-5893db5df4a1/Delib2InterruptMain-1.log	5fa6ff0151ba75e1d12259a9cf9b7ba798ef0ae7b68e278c3ea12176ae5cce32	logs-smoke-r215	v2-5893db5df4a1		v2@5893db5df4a1	7	85392	2026-11-14 16:25	True	True	True	
+logs/logs-smoke-r215/v2-5893db5df4a1/Delib2InterruptMain-2.log	7a61efb5ca62de614f4da2b364c29aa0327350d5d4e1b161f8936c4e44b725f5	logs-smoke-r215	v2-5893db5df4a1		v2@5893db5df4a1	9	91017	2026-11-14 16:40	True	True	True	

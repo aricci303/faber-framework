@@ -1,0 +1,18 @@
+[LLM] model in use: claude-haiku-5-5 (profile haiku-5-5+prompt=v2s, prompt v2s@ebce456cd36e); call timeout the SDK's default (10 minutes), SDK retries the SDK's default (2), our retries after an I/O failure 2
+[LLM] call took 11.4 s
+[LLM] output 1366 tokens: visible text 2393 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call failed after 99.1 s with an I/O error (AnthropicIoException: Request failed <- StreamResetException: stream was reset: PROTOCOL_ERROR); attempt 1 of 3
+[LLM] call took 175.5 s (a long call: the provider's latency, not the agent's reasoning)
+[LLM] output 2365 tokens: visible text 3608 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 14.3 s
+[LLM] output 2770 tokens: visible text 3679 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 9.9 s
+[LLM] output 2071 tokens: visible text 3724 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 4.2 s
+[LLM] output 574 tokens: visible text 1125 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 3.7 s
+[LLM] output 420 tokens: visible text 771 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 3.1 s
+[LLM] output 440 tokens: visible text 795 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 4.7 s
+[LLM] output 408 tokens: visible text 812 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)

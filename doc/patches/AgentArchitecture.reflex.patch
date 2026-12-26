@@ -1,0 +1,203 @@
+--- /tmp/AgentArchitecture.R137b.java	2026-10-28 12:21:44.656648851 +0000
++++ AgentArchitecture.java	2026-10-29 10:05:01.432127510 +0000
+@@ -81,6 +81,12 @@
+ 	// A deliberation may span turns (DeliberationMode; off unless -Dfaber.deliberation=on): the goal being deliberated on and how many consecutive cycles without an action it has had. A cycle that acts resets it.
+ 	private final boolean deliberationOn = DeliberationMode.enabled();
+ 	private final java.util.Map<String, Integer> deliberationStreak = new java.util.HashMap<>();
++
++	// Reflexes (ReflexMode; off unless -Dfaber.reflex=on): a reaction the agent pre-committed, performed by the harness when the percept arrives, with no model call. The engine keeps its own snapshot of the active reflexes
++	// (the ledgers have one writer, this cycle) and reports every firing here, to be told to the mind in the next context: no silent action.
++	private final boolean reflexOn = ReflexMode.enabled();
++	private ReflexEngine reflexEngine;
++	private String currentReflexBlock = "";
+ 	private java.util.List<String> currentPerceptStamps = java.util.List.of();
+ 	private LlmCallResult currentLLMCallResult;
+ 
+@@ -212,6 +218,10 @@
+ 		} else {
+ 			currentPercepts = eventQueue.drainAll();
+ 		}
++		if (reflexOn && !currentPercepts.isEmpty() && ReflexMode.settleMillis() > 0) {          // the rest of the burst this percept began (a property update, then a signal), and the notice of the reflex that dealt with it
++			Thread.sleep(ReflexMode.settleMillis());
++			java.util.List<Percept> all = new java.util.ArrayList<>(currentPercepts); all.addAll(eventQueue.drainAll()); currentPercepts = all;
++		}
+ 		currentContext = assembleContext(currentPercepts);
+ 	}
+ 
+@@ -240,7 +250,8 @@
+ 	
+ 				try {
+ 					currentPlanResult = PlanResult.parse(lastCallResult.output());
+-					validateDeliberation(currentPlanResult);          // a cycle with no action: on an open goal, and within the bound; otherwise it is malformed, with the reason, like any other
++					validateDeliberation(currentPlanResult);
++					validateReflexes(currentPlanResult);              // a reflex is checked when it is DECLARED, not when it fires: the operation, the parameters and the {names} it binds must exist, or the response is malformed, with what exists          // a cycle with no action: on an open goal, and within the bound; otherwise it is malformed, with the reason, like any other
+ 					break;
+ 				} catch (IllegalStateException parseError) {
+ 					if (attempt == maxAttempts) {
+@@ -382,6 +393,7 @@
+ 		currentCoreTuples = extractor.extract(currentPercepts, currentPlanResult, goalLedger, intentionLedger);
+ 		for (PlanResult.IntentionEntry e : currentPlanResult.getIntentionChanges())
+ 			if (e.deliberation != null) intentionLedger.recordDeliberation(e.goalId, e.deliberation, deliberationStreak.getOrDefault(e.goalId, 0));
++		syncReflexRules();
+ 		checkWellformedness();
+ 		checkCoherence(wasAlreadySatisfiedBeforeThisCycle);
+ 	}
+@@ -518,6 +530,11 @@
+ 			if (parentGoalId != null) sb.append("\n - in service of: ").append(parentGoalId);
+ 			sb.append("\n - kind: ").append(goalLedger.kindOf(i.goalId).toJsonValue());
+ 			if (i.plan != null) sb.append("\n - plan: ").append(i.plan);
++			if (reflexOn && i.trigger != null && i.trigger.reflex != null) {
++				var rf = i.trigger.reflex;
++				sb.append("\n - reflex (the harness does it when the signal arrives, and you are told): when ").append(i.trigger.signalName).append(" arrives from ").append(i.trigger.signalArtifactId).append(", invoke ")
++				  .append(rf.artifactId).append('.').append(rf.operationName).append(rf.parameters).append(i.trigger.recurring ? " (recurring)" : " (one-shot)").append("; reason: ").append(rf.reason).append("; fired ").append(reflexEngine().firesOf(i.goalId)).append(" times");
++			}
+ 			if (deliberationOn) {
+ 				if (i.reactivity != Reactivity.NORMAL) sb.append("\n - reactivity: ").append(i.reactivity.toJsonValue()).append(i.reactivityTo != null ? " (to: " + i.reactivityTo + ")" : "");
+ 				if (i.deliberationSteps > 0) {
+@@ -590,12 +607,14 @@
+ 			for (Percept p : percepts) stamps.add(ClockMode.stamp(p.timestamp, now));
+ 		}
+ 		currentPerceptStamps = stamps;
++		collectReflexNotices();
+ 		StringBuilder sb = new StringBuilder();
+ 		sb.append("[MECHANICAL LOG]\n").append(mechanicalLog.toContextBlock()).append("\n\n");
+ 		sb.append("[WORKSPACE]\n").append(this.getWorkspaceContextBlock()).append("\n");
+ 		sb.append("[ONGOING INTENTIONS]\n").append(ongoingIntentionsBlock()).append("\n\n");
+ 		sb.append("[STATE OF MIND]\n").append(stateOfMind.current()).append("\n\n");
+ 		if (clockOn) sb.append(currentClockBlock).append('\n');
++		if (!currentReflexBlock.isEmpty()) sb.append(currentReflexBlock).append('\n');
+ 		sb.append("[NEW PERCEPTS]\n");
+ 		if (percepts.isEmpty()) {
+ 			sb.append("(none)\n");
+@@ -619,6 +638,7 @@
+ 		sb.append("[MECHANICAL LOG]\n").append(mechanicalLog.toContextBlock()).append("\n");
+ 		sb.append("[WORKSPACE]\n").append(this.dumpLightWorkspaceContextBlock());
+ 		if (clockOn) sb.append(currentClockBlock);
++		if (!currentReflexBlock.isEmpty()) sb.append(currentReflexBlock);
+ 		sb.append("[NEW PERCEPTS]\n");
+ 		if (currentPercepts.isEmpty()) {
+ 			sb.append("(none)\n");
+@@ -654,6 +674,10 @@
+ 				if (g.plan != null) {
+ 					sb.append("\n - plan: " + g.plan);
+ 				}
++				if (g.trigger != null && g.trigger.reflex != null) {
++					var rf = g.trigger.reflex;
++					sb.append("\n - reflex: invoke " + rf.artifactId + "." + rf.operationName + rf.parameters + " when " + g.trigger.signalName + " arrives from " + g.trigger.signalArtifactId + (g.trigger.recurring ? " (recurring)" : " (one-shot)") + "; reason: " + rf.reason);
++				}
+ 				if (g.reactivity != null) {
+ 					sb.append("\n - reactivity: " + g.reactivity.level.toJsonValue() + (g.reactivity.to != null ? " (to: " + g.reactivity.to + ")" : ""));
+ 				}
+@@ -713,6 +737,112 @@
+ 		System.out.println("[DELIBERATION] cycle " + nextCycleToRun + ": goal " + e.goalId + ", step " + n + " of at most " + DeliberationMode.bound() + " without an action: " + e.deliberation.step);
+ 	}
+ 
++	// ---- Reflexes
++
++	synchronized ReflexEngine reflexEngine() {
++		if (reflexEngine == null) reflexEngine = new ReflexEngine(new ReflexEngine.Invoker() {
++			@Override public String reserve(String artifactId, String operationName) { return reserveForReflex(artifactId, operationName); }
++			@Override public void start(String correlationId, String artifactId, String operationName, JSONObject args) { startForReflex(correlationId, artifactId, operationName, args); }
++		}, this::signalValueNames);
++		return reflexEngine;
++	}
++
++	/** Called by the Agent for every percept BEFORE it is published, on the artifact's own thread: the actions to run once it has been. */
++	java.util.List<Runnable> reflexesFor(Percept p) { return reflexOn ? reflexEngine().beforePublish(p) : java.util.List.of(); }
++
++	/** What the engine does to act, in two steps, as an INVOKE of this agent would (its own correlation id, in the mechanical log, started on the artifact), from the engine's thread. */
++	private String reserveForReflex(String artifactId, String operationName) {
++		if (workspace.instanceOf(artifactId) == null) throw new IllegalStateException("no such artifact: " + artifactId);
++		String correlationId = newCorrelationId();
++		mechanicalLog.recordInvocation(correlationId, artifactId, operationName);
++		return correlationId;
++	}
++
++	private void startForReflex(String correlationId, String artifactId, String operationName, JSONObject args) {
++		Artifact target = workspace.instanceOf(artifactId);
++		try {
++			if (target == null) throw new IllegalStateException("no such artifact: " + artifactId);
++			target.invoke(agent, operationName, args, correlationId);
++		} catch (RuntimeException e) { mechanicalLog.resolve(correlationId); throw e; }          // never started: it must not stay pending in the log
++	}
++
++	private Manual manualOfArtifact(String artifactId) {
++		for (var ar : workspace.getIAvailableArtifacts()) if (ar.id().equals(artifactId)) return workspace.manualFor(ar.type());
++		return null;
++	}
++
++	/** The declared value names of a signal, in order, from its artifact's manual; null if the artifact or the signal is unknown. */
++	private java.util.List<String> signalValueNames(String artifactId, String signalName) {
++		Manual m = manualOfArtifact(artifactId);
++		if (m == null) return null;
++		for (Manual.Signal sg : m.signals) if (sg.name.equals(signalName)) { java.util.List<String> names = new java.util.ArrayList<>(); if (sg.values != null) for (Manual.Param pa : sg.values) names.add(pa.name); return names; }
++		return null;
++	}
++
++	/**
++	 * A reflex is validated when it is DECLARED: the signal must be declared by its artifact, the operation must exist on its artifact with exactly the parameters the reflex gives, and every {name} must be a value the signal declares;
++	 * otherwise the response is malformed and retried with what exists. So a binding that could never work is refused now, not discovered when the alert is already there. With the mode off nothing is checked.
++	 */
++	private void validateReflexes(PlanResult plan) {
++		if (!reflexOn) return;
++		java.util.Set<String> declaredNow = new java.util.HashSet<>(); int declaredReflexes = 0;
++		for (PlanResult.IntentionEntry e : plan.getIntentionChanges()) {
++			PlanResult.TriggerSpec t = e.trigger; if (t == null || t.reflex == null) continue;
++			PlanResult.ReflexSpec rf = t.reflex; String where = "the reflex of goal \"" + e.goalId + "\": "; declaredNow.add(e.goalId); declaredReflexes++;
++			if (t.signalArtifactId == null || t.signalName == null) throw new IllegalStateException(where + "a reflex needs a trigger on a signal: give signal_artifact_id and signal_name");
++			if (manualOfArtifact(t.signalArtifactId) == null) throw new IllegalStateException(where + "the artifact \"" + t.signalArtifactId + "\" is not in the workspace");
++			java.util.List<String> declared = signalValueNames(t.signalArtifactId, t.signalName);
++			if (declared == null) { java.util.List<String> sigs = new java.util.ArrayList<>(); for (Manual.Signal sg : manualOfArtifact(t.signalArtifactId).signals) sigs.add(sg.name); throw new IllegalStateException(where + "the artifact \"" + t.signalArtifactId + "\" declares no signal named \"" + t.signalName + "\" (it declares: " + sigs + ")"); }
++			Manual om = manualOfArtifact(rf.artifactId);
++			if (om == null) throw new IllegalStateException(where + "the artifact \"" + rf.artifactId + "\" is not in the workspace");
++			Manual.Operation op = null; java.util.List<String> opNames = new java.util.ArrayList<>();
++			for (Manual.Operation o : om.operations) { String nm = (o.signature.contains("(") ? o.signature.substring(0, o.signature.indexOf('(')) : o.signature).trim(); opNames.add(nm); if (nm.equals(rf.operationName)) op = o; }
++			if (op == null) throw new IllegalStateException(where + "the artifact \"" + rf.artifactId + "\" has no operation named \"" + rf.operationName + "\" (it has: " + opNames + ")");
++			java.util.List<String> takes = new java.util.ArrayList<>();
++			if (op.signature.contains("(")) for (String x : op.signature.substring(op.signature.indexOf('(') + 1, op.signature.lastIndexOf(')')).split(",")) if (!x.isBlank()) takes.add(x.trim());
++			if (!new java.util.HashSet<>(takes).equals(rf.parameters.keySet())) throw new IllegalStateException(where + "the operation " + rf.operationName + " takes the parameters " + takes + ", and the reflex gives " + new java.util.ArrayList<>(rf.parameters.keySet()));
++			for (var pe : rf.parameters.entrySet()) for (String ph : ReflexEngine.placeholdersIn(pe.getValue()))
++				if (!declared.contains(ph)) throw new IllegalStateException(where + "{" + ph + "} is not a value of the signal \"" + t.signalName + "\", which carries " + declared + ": use one of those names");
++		}
++		if (declaredReflexes == 0) return;
++		long others = intentionLedger.pendingTriggers().values().stream().filter(x -> x.reflex != null && !declaredNow.contains(x.goalId)).count();
++		if (others + declaredReflexes > ReflexMode.maxActive()) throw new IllegalStateException("at most " + ReflexMode.maxActive() + " reflexes can be active at once, and this would make " + (others + declaredReflexes) + ": revoke one first");
++	}
++
++	/** After the ledger is updated: the engine gets this cycle's snapshot of the active reflexes (one per goal: a goal has one pending trigger). */
++	private void syncReflexRules() {
++		if (!reflexOn) return;
++		java.util.List<ReflexEngine.RuleDef> defs = new java.util.ArrayList<>();
++		for (Intention.PendingTrigger t : intentionLedger.pendingTriggers().values()) if (t.reflex != null) defs.add(new ReflexEngine.RuleDef("reflex:" + t.goalId, t.goalId, t));
++		reflexEngine().sync(defs);
++	}
++
++	/**
++	 * No silent action: what the engine did since the last cycle is told to the mind, in the context, with the reflex that did it and the operation it started (its result arrives as any operation's does); a spent one-shot
++	 * leaves no trigger behind, a disabled one is removed. Each firing is also written in the log as a TUPLE with its provenance: the percept (W), the goal (G), the operation (A) and the reason the agent gave when it declared it (J).
++	 */
++	private void collectReflexNotices() {
++		currentReflexBlock = "";
++		if (!reflexOn) return;
++		java.util.List<ReflexEngine.Report> reports = reflexEngine().drainReports();
++		if (reports.isEmpty()) return;
++		StringBuilder sb = new StringBuilder("[REFLEXES]\n");
++		for (ReflexEngine.Report r : reports) {
++			String when = ClockMode.time(java.time.Instant.ofEpochMilli(r.atMillis));
++			Intention.PendingTrigger pt = intentionLedger.pendingTriggers().get(r.goalId); String reason = pt != null && pt.reflex != null ? pt.reflex.reason : "";
++			if (r.fired) {
++				sb.append("- the reflex of goal ").append(r.goalId).append(" fired at ").append(when).append(" on ").append(r.perceptLine).append(": the harness invoked ").append(r.artifactId).append('.').append(r.operation).append(r.params)
++				  .append(" as ").append(r.correlationId).append(" for you, as you declared it. Its result arrives as any operation's does. Do not repeat it").append(r.recurring ? "; it stays armed (recurring).\n" : "; it is spent (one-shot).\n");
++				intentionLedger.resolveTrigger(r.goalId);
++				System.out.println("[REFLEX-TUPLE] W={" + r.perceptLine + "} G=" + r.goalId + " A=INVOKE " + r.artifactId + "." + r.operation + r.params + " J=\"" + reason + "\" provenance=declared by the agent, performed by the harness at " + when);
++			} else {
++				sb.append("- the reflex of goal ").append(r.goalId).append(" could NOT act at ").append(when).append(" on ").append(r.perceptLine).append(": ").append(r.message).append(". It is disabled and removed: deal with this yourself.\n");
++				intentionLedger.dropTrigger(r.goalId);
++			}
++		}
++		currentReflexBlock = sb.toString();
++	}
++
+ 	private String newCorrelationId() {
+ 		return "op_" + correlationCounter.incrementAndGet();
+ 	}

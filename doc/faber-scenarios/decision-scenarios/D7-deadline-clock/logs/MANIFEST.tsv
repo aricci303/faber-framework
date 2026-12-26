@@ -1,0 +1,13 @@
+path	sha	batch	prompt	cell	identity	cycles	bytes	date	repair	outdesc	clock	clause
+logs/logs-quick-rg-alerts-1115/v2-4b274d9cc382/Delib7DeadlineClockMain-1.log	4b1f074ec16a0af0a913b0be3e67fc715750378ce993eab3d245709c57d9c236	logs-quick-rg-alerts-1115	v2-4b274d9cc382		v2@4b274d9cc382	8	70274	2026-11-15 18:19	True	True	True	
+logs/logs-quick-rg-alerts-1115/v2-4b274d9cc382/Delib7DeadlineClockMain-2.log	0c4a78509de41e72c359ecb0e10442cbb4ce8b0fc2dc9014632486bf5f237eff	logs-quick-rg-alerts-1115	v2-4b274d9cc382		v2@4b274d9cc382	8	61565	2026-11-15 18:26	True	True	True	
+logs/logs-quick-rg-alerts-1115/v2b-5893db5df4a1/v2b/Delib7DeadlineClockMain-1.log	90c48e83322d20731e163f1a497b6d00986ab83604f92640cffe8bd2610708d6	logs-quick-rg-alerts-1115	v2b-5893db5df4a1	v2b	v2b@5893db5df4a1	8	66940	2026-11-15 18:19	True	True	True	
+logs/logs-quick-rg-alerts-1115/v2b-5893db5df4a1/v2b/Delib7DeadlineClockMain-2.log	74d89eaae71bafabf6a9725b588df2bc86c137f5aa0de377e9b7fbaa8c1cf60d	logs-quick-rg-alerts-1115	v2b-5893db5df4a1	v2b	v2b@5893db5df4a1	7	73923	2026-11-15 18:24	True	True	True	
+logs/logs-smoke/core/Delib7DeadlineClockMain-1.log	0d71e80aeab99caa03e9fec6a831d7a3ce99964a7afb41baea421a9f0e63b0b0	logs-smoke	core		core	8	70655	2026-11-08 15:25	False	False	False	
+logs/logs-smoke/core/Delib7DeadlineClockMain-2.log	6c26ef7d5e86c851548f8bbdd20a91dd2d65107654fb778a60df53472994db66	logs-smoke	core		core	22	143322	2026-11-08 15:58	False	False	False	
+logs/logs-smoke/v2-af4dd0f9e0a3/Delib7DeadlineClockMain-1.log	f0b71f8f4712cb488fdab3a506f9f1c76659e7ab3654fdddaaa6b1474ee71fae	logs-smoke	v2-af4dd0f9e0a3		v2@af4dd0f9e0a3	8	61090	2026-11-08 16:17	False	False	True	
+logs/logs-smoke/v2-af4dd0f9e0a3/Delib7DeadlineClockMain-2.log	1ef198c4473b7300c6c27509abc0765b0efe7277a4dd67e2e293423ac232d7a5	logs-smoke	v2-af4dd0f9e0a3		v2@af4dd0f9e0a3	8	66276	2026-11-08 16:33	False	False	True	
+logs/logs-smoke-r215/core/Delib7DeadlineClockMain-1.log	1577be4a09c6df3bd21380eafacd569477654a143a6e914580ab315202ec05e3	logs-smoke-r215	core		core	8	61627	2026-11-14 16:38	False	False	False	
+logs/logs-smoke-r215/core/Delib7DeadlineClockMain-2.log	36f5faf1c888c272fa44bb8219dc8e65c2f117308b5ca18baff3952a2fed81f4	logs-smoke-r215	core		core	20	148501	2026-11-14 17:09	False	False	False	
+logs/logs-smoke-r215/v2-5893db5df4a1/Delib7DeadlineClockMain-1.log	106ec54d02b574f4bf79cc5d66cc8b969ac79f668f9ddc29b8d48eda2723e45f	logs-smoke-r215	v2-5893db5df4a1		v2@5893db5df4a1	9	69339	2026-11-14 16:31	True	True	True	
+logs/logs-smoke-r215/v2-5893db5df4a1/Delib7DeadlineClockMain-2.log	e93034f8f083d4650f9fc4d9614b1e68019a3b97f06dce5115067dbec43650ff	logs-smoke-r215	v2-5893db5df4a1		v2@5893db5df4a1	8	60334	2026-11-14 16:45	True	True	True	

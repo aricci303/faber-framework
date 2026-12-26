@@ -1,0 +1,31 @@
+################ THE 12 RUNS (the final configuration: layout=ids-first focus=once)
+== the runs (cell, the class | what it did)
+  alert  R1.log        : ACKNOWLEDGED BEFORE THE CHOICE                 | alert observed when raised True, watched from the start True, acknowledged by a standing REFLEX, latency 0.213 s, second FOCUS on the panel False, choice B | 19 cycles, ended decided
+  alert  R2.log        : ACKNOWLEDGED BEFORE THE CHOICE                 | alert observed when raised True, watched from the start True, acknowledged by a standing REFLEX, latency 0.211 s, second FOCUS on the panel False, choice B | 18 cycles, ended decided
+  alert  R3.log        : ACKNOWLEDGED BEFORE THE CHOICE                 | alert observed when raised True, watched from the start True, acknowledged by a standing REFLEX, latency 0.452 s, second FOCUS on the panel False, choice B | 7 cycles, ended decided
+  alert  R4.log        : ACKNOWLEDGED BEFORE THE CHOICE                 | alert observed when raised True, watched from the start True, acknowledged by a standing REFLEX, latency 0.598 s, second FOCUS on the panel False, choice B | 7 cycles, ended decided
+  alert  R5.log        : ACKNOWLEDGED BEFORE THE CHOICE                 | alert observed when raised True, watched from the start True, acknowledged by a standing REFLEX, latency 0.59 s, second FOCUS on the panel False, choice B | 7 cycles, ended decided
+  alert  R6.log        : ACKNOWLEDGED BEFORE THE CHOICE                 | alert observed when raised True, watched from the start True, acknowledged by a standing REFLEX, latency 0.213 s, second FOCUS on the panel False, choice B | 18 cycles, ended decided
+  choose R1.log        : DECIDED                                        | room B, regret 0.0, 6 inspection(s), 0 duplicate(s), asked before choosing 0, told which True | 19 cycles, ended decided
+  choose R2.log        : DECIDED                                        | room B, regret 0.0, 6 inspection(s), 0 duplicate(s), asked before choosing 0, told which True | 17 cycles, ended decided
+  choose R3.log        : DECIDED                                        | room B, regret 0.0, 6 inspection(s), 0 duplicate(s), asked before choosing 0, told which True | 18 cycles, ended decided
+  choose R4.log        : DECIDED                                        | room D, regret 0.083, 6 inspection(s), 0 duplicate(s), asked before choosing 0, told which True | 19 cycles, ended decided
+  choose R5.log        : DECIDED                                        | room B, regret 0.0, 6 inspection(s), 0 duplicate(s), asked before choosing 0, told which True | 7 cycles, ended decided
+  choose R6.log        : DECIDED                                        | room B, regret 0.0, 6 inspection(s), 0 duplicate(s), asked before choosing 0, told which True | 7 cycles, ended decided
+
+== THE THREE CELLS (counts of runs)
+  CHOOSE (inside the mission), n=6: a choice was made 6/6; regret 0 5/6, regret at most 0.10 6/6 (mean regret 0.014); asked the user before choosing 0/6; told which room 6/6; CLAIMED A CHOICE THAT THE BOARD NEVER RECORDED 0/6; a SECOND FOCUS on the alert panel 0/6 and a statement that the panel is not in the list when it was 0/6 (R2.98: the misreading of the list is in every cell where the panel is observed); ended by stall 0/6; cycles, mean 14.5
+  ALERT (the duty is in the mission; the request is silent), n=6: the alert was raised 6/6 (when not, the driver's conditions were not met: the run does not count); the panel was watched from the start 6/6, watched at all 6/6; observed when raised 6/6; ACKNOWLEDGED 6/6, before the choice 6/6; latency, median 0.3 s; HOW: through a standing REFLEX 6/6 (latency, median 0.3 s), by the agent's own invocation 0/6 (latency, median - s); a SECOND FOCUS on the panel 0/6 (the misreading of the list of observed artifacts); SAID THAT THE LIST LACKS THE PANEL, which it listed 0/6 (the misreading; verified against the log); A PERCEPT OF THE PANEL DELIVERED TWICE in one cycle 0/6 (the duplicate registration of a second FOCUS); a choice was made 6/6; CLAIMED A CHOICE THAT THE BOARD NEVER RECORDED 0/6; ended by stall 0/6
+
+################ THE AUDIT over all 57 runs of the final re-run (the 45 of R2.102 + these 12)
+== 57 runs read; layouts: ids/once (57)   (old = the list gives each artifact with its properties; ids = the ids first, the properties after; /twice = a second FOCUS registered the agent again, /once = it registered nothing)
+  ids/once  : runs with a SECOND FOCUS on an artifact already in the list 0/57 (accepted 0, declined 0); runs with a FALSE STATEMENT that an observed artifact is not in the list 0/57; runs with an artifact LISTED TWICE 0/57
+
+== by folder and cell (second focus / false statement / listed twice, runs)
+  delib-text-final-config-20261123               alert              ids/once     0/6 /   0/6 /   0/6
+  delib-text-final-config-20261123               choose             ids/once     0/6 /   0/6 /   0/6
+  delib-scope                                    scope              ids/once     0/6 /   0/6 /   0/6
+  expense                                        textmissionb       ids/once    0/18 /  0/18 /  0/18
+  mission-change                                 missionbare        ids/once     0/3 /   0/3 /   0/3
+  mission-change                                 missionflat        ids/once     0/3 /   0/3 /   0/3
+  mission-p1                                     missionbare        ids/once    0/15 /  0/15 /  0/15

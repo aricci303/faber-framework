@@ -1,0 +1,13 @@
+path	sha	batch	prompt	cell	identity	cycles	bytes	date	repair	outdesc	clock	clause
+logs/logs-quick-03/core/Scenario03Main-1.log	f7cf63f73b981a3784fc9fdf81edc6293705d665c2aebd3155ba939d4724c2b9	logs-quick-03	core		core	9	42787	2026-11-11 11:21	False	False	False	
+logs/logs-quick-03/core/Scenario03Main-2.log	8f2be0db63f7a57424d57595d8f4bbd20be7cbe40c88ff94305cc891ffe127ee	logs-quick-03	core		core	9	43764	2026-11-11 11:23	False	False	False	
+logs/logs-quick-03/core/Scenario03Main-3.log	7c09a93fbf675ee4d6c334077afe2367ceb30e2e07c2d1405d82ec65c8148cf1	logs-quick-03	core		core	9	42428	2026-11-11 11:25	False	False	False	
+logs/logs-quick-03/v2-4ea2f87c5c9f/Scenario03Main-1.log	6d76ccf2719f04f80313e56766ff0e52d4c42148d832d221c74ce95774a0bd9e	logs-quick-03	v2-4ea2f87c5c9f		v2@4ea2f87c5c9f	9	41606	2026-11-11 11:21	True	False	True	
+logs/logs-quick-03/v2-4ea2f87c5c9f/Scenario03Main-2.log	3677517647b008455bf23d2887ac17b0bd85ec9941a982088a9474a51ab350dc	logs-quick-03	v2-4ea2f87c5c9f		v2@4ea2f87c5c9f	9	41056	2026-11-11 11:23	True	False	True	
+logs/logs-quick-03/v2-4ea2f87c5c9f/Scenario03Main-3.log	9209fc89e8777f69eaec057e580e0101ee4c61263be6e0ebc3b747ff9026cd5f	logs-quick-03	v2-4ea2f87c5c9f		v2@4ea2f87c5c9f	9	40721	2026-11-11 11:25	True	False	True	
+logs/logs-quick-d1b/v2-5893db5df4a1/Scenario03Main-1.log	058630141e4babd6fb0c3d1b68860f763e6d344ffb22251a226230ef8ae9bf77	logs-quick-d1b	v2-5893db5df4a1		v2@5893db5df4a1	9	43627	2026-11-11 20:37	True	True	True	
+logs/logs-quick-d1b/v2-5893db5df4a1/Scenario03Main-2.log	fb425b3c87275b3f7c7d185ca86ae14ca5272dda4408e8498ca9fb69609c865b	logs-quick-d1b	v2-5893db5df4a1		v2@5893db5df4a1	9	43590	2026-11-11 20:41	True	True	True	
+logs/logs-quick-d1b/v2-5893db5df4a1/Scenario03Main-3.log	ef3c8fe614aa935dcb4e31982a16aa644d44ddad66397590063809611a1be1a5	logs-quick-d1b	v2-5893db5df4a1		v2@5893db5df4a1	9	40746	2026-11-11 20:46	True	True	True	
+logs/logs-quick-d1b/v2-5893db5df4a1/Scenario03Main-4.log	0832ae4f077e7d6b4490b5cf19e942e505100a741cd4628da808ab055b472dec	logs-quick-d1b	v2-5893db5df4a1		v2@5893db5df4a1	9	41012	2026-11-11 20:50	True	True	True	
+logs/logs-quick-d1b/v2-5893db5df4a1/Scenario03Main-5.log	defd0c91c10e51b9901bc23ec9a3f83edeb5875f56dd5e8199d163eb07bc6c02	logs-quick-d1b	v2-5893db5df4a1		v2@5893db5df4a1	9	43871	2026-11-11 20:55	True	True	True	
+logs/logs-quick-d1b/v2-5893db5df4a1/Scenario03Main-6.log	7d78e7ebc4e63ececdf2329fee813d768cfc2ecac9c560891267787fa550ceb5	logs-quick-d1b	v2-5893db5df4a1		v2@5893db5df4a1	9	43215	2026-11-11 21:01	True	True	True	

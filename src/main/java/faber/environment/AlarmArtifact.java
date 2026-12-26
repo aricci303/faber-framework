@@ -60,6 +60,9 @@ public final class AlarmArtifact extends Artifact {
             new java.util.concurrent.atomic.AtomicLong(-1);
     public long lastSetAlarmSeconds() { return lastSetAlarmSeconds.get(); }
 
+    /** True while an alarm that was set has not yet fired: an agent waiting for its own alarm is not finished, however quiet it is. */
+    public synchronized boolean hasPendingAlarms() { return idCounter.get() > firedAlarmIds.size(); }
+
     public AlarmArtifact(String id, Workspace workspace) {
         super(id, type, workspace);
     }

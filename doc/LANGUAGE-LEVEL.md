@@ -27,7 +27,7 @@
 | **F2** | **A status does not oblige**: a text weighs what the agent weighs at the moment of conflict. | the drift probes (R1.3) |
 | **F3** | **Say it; do not settle it silently**: a source can only be corrected by those who own it, and only if someone tells them. | the drift probes (R1.3–R1.6) |
 | **F4** | **Do not hint at the test**: a text must not tell the agent what an assessment will check. | the instantiation message's tests |
-| **F5** | **What the agent is given is a versioned, pinned fact** (the materials version and the pin of every text), so that a change in what it was given is never mistaken for a change in what it did. | `DevlRunner.MATERIALS_VERSION` |
+| **F5** | **What the agent is given is a versioned, pinned fact** (the materials version and the pin of every text), so that a change in what it was given is never mistaken for a change in what it did. | `DevlSession.MATERIALS_VERSION` |
 
 ## 2. How the agent meets a text
 
@@ -155,7 +155,7 @@ None was written down; the tests and the history show them.
 1. **State the principle and the evidence** (a run, a finding) that the change answers to.
 2. **Change the template, the slot or the manual** — never one case's text where the framework's would do (Track 1 versus Track 2).
 3. **Update the pin and the materials version** in the same change; the pin fails until both are.
-4. **Add a line to the history** in `DevlRunner` and to `FINDINGS.md`: a change of text is a **treatment**, and a comparison across materials versions is a comparison of treatments.
+4. **Add a line to the history** in `DevlSession` and to `FINDINGS.md`: a change of text is a **treatment**, and a comparison across materials versions is a comparison of treatments.
 5. **Re-run the cases that motivated it**, in replicate where a rate matters.
 
 ## 7. A proposal for the three lifecycle paragraphs (not applied)

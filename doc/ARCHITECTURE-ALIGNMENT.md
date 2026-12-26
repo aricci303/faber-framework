@@ -6,6 +6,19 @@
 
 ---
 
+## Status of the increments (updated as they are built)
+
+| increment | state |
+|---|---|
+| **I1** candidates, reasons, the CANDIDATES block, the checks; **I1b** the reflex's loose ends | **built, behind `-Dfaber.candidates` / `--candidates`** (R1.65); scripted tests pass; **not yet run on a real model** |
+| **I2** the mission artifact, its data and contract, provisioning in a DevL project and in the decision scenarios, the overlays | **built** (R1.66): `MissionArtifact`, `mission.json`, the contract, the lineage, `--mission=toy|inline|none`; **not yet run on a real model** |
+| **I3** duties seeded as goals, with a coverage check | **built** (R1.68), behind `-Dfaber.duties`, implied by the core prompt v2; not yet run on a real model |
+| **I5a** the prompt restructured: **the core prompt v2** (an operational core in one vocabulary, the process story only in a learning overlay, a v2 set of DevL messages, materials 10 in a v2 run, **concepts first, then details**, the flat order kept as v2a) | **built** (R1.68 to R1.78, `PROMPT-V2.md`); **not yet run on a real model** (the first smoke run, R1.79, failed on a rejected key) |
+| **I5b** the materials bump: v2 as the default, the first core's messages retired | **decided**, after the tests |
+| **I4** the plan minimum, the envelope, the waiting policy | not started |
+
+> **Decided (30 October, R1.69): the decline question is out of the core prompt v2 until behaviour with normal requests is good** (`PROMPT-V2.md` §9). The I1 machinery stays built behind its flag.
+
 ## 0. The shape of the change
 
 Three kinds of change, with different risks:
@@ -30,7 +43,7 @@ Three kinds of change, with different risks:
 | **P11** DevL and the mission | task library, domain model, playbook as artifacts, provisioned per phase from `projects/<project>/` | the **mission** artifact, its case file, its contract probes, its place in the messages | I2 |
 | **P12** invariants | no silent action (reflex notices); atomic cycles; WF and coherence checks; `record-what-arrives` as an overlay | **no silent drop**; commitments honoured **or released with a reason**; the overlays folded into the core | I1, I3, I5 |
 
-**The facts the plan leans on.** (a) The WORKSPACE block already renders, **every cycle**, the current properties of each *observed* artifact; the playbook's state reaches the agent that way. So **a mission artifact whose `digest` is an observable property and which is observed from the start is "always in view" with no new rendering code.** (b) The task library is built from a framework base file plus the case's own file (`projects/<project>/task-library.json`), loaded by `CaseData`, provisioned in `DevlRunner`, and checked by `CaseContract`: the mission can follow the same path. (c) Ledger and protocol are small: `PlanResult.IntentionEntry` (nine fields), `GoalLedger` and `IntentionLedger`, `TupleExtractor`, `WellFormedness`, `Coherence`.
+**The facts the plan leans on.** (a) The WORKSPACE block already renders, **every cycle**, the current properties of each *observed* artifact; the playbook's state reaches the agent that way. So **a mission artifact whose `digest` is an observable property and which is observed from the start is "always in view" with no new rendering code.** (b) The task library is built from a framework base file plus the case's own file (`projects/<project>/task-library.json`), loaded by `CaseData`, provisioned in `DevlSession`, and checked by `CaseContract`: the mission can follow the same path. (c) Ledger and protocol are small: `PlanResult.IntentionEntry` (nine fields), `GoalLedger` and `IntentionLedger`, `TupleExtractor`, `WellFormedness`, `Coherence`.
 
 ## 2. The structures for the mission
 
@@ -60,7 +73,7 @@ Three kinds of change, with different risks:
 
 **Contract (`CaseContract.missionProblems`).** Every `in_scope.task` exists in the library; no duty or boundary text restates a rule of the domain model (the existing rule probes); the digest is within the limit; each duty has a valid reactivity level; each `out_of_scope` entry has a route; and, where the library and the mission both bound a task, **the narrower wins** (a check, not a guess).
 
-**Provisioning.** `CaseData.missionResource()` is **optional** (absent: no mission artifact, as now); `DevlRunner` provisions `mission-01` next to the library, **observed from the start** (as `forceObserving` does for the user console), in every phase; the materials version counts it (currently **9**; the next is **10**). For the **decision scenarios**, `DelibScenario --mission=toy|none` provisions a toy mission (the illustration of `MISSION-LAYER.md` §7), which is what the placement experiment needs.
+**Provisioning.** `CaseData.missionResource()` is **optional** (absent: no mission artifact, as now); `DevlSession` provisions `mission-01` next to the library, **observed from the start** (as `forceObserving` does for the user console), in every phase; the materials version counts it (currently **9**; the next is **10**). For the **decision scenarios**, `DelibScenario --mission=toy|none` provisions a toy mission (the illustration of `MISSION-LAYER.md` §7), which is what the placement experiment needs.
 
 ### 2.2 The duties
 
@@ -105,10 +118,10 @@ Duplicate actions, contradictions between the record and a later action, reuse o
 | # | what | touches | flag | offline tests | real-model test | risk |
 |---|---|---|---|---|---|---|
 | **I1** | candidates (declined, deferred), reasons, the CANDIDATES block, the WF checks; **I1b** the reflex's loose ends (optional) | `GoalStatus`, `PlanResult`, `Intention`, `IntentionLedger`, `AgentArchitecture`, `TupleExtractor`, `WellFormedness`, `Coherence`, an overlay | `faber.candidates` | the parse of each status and field, the refusals, the ledger, the block, the checks, the tuples | decline and defer batteries (below) | medium: a protocol change, small |
-| **I2** | `MissionArtifact`, its data and contract, provisioning in DevL (optional file) and in the decision scenarios (`--mission=toy`), the overlay `mission` | `faber.environment` (new), `CaseData`, `CaseContract`, `DevlRunner`, `DelibScenario`, an overlay | `faber.mission` (the overlay) | the parse, the digest and its limit, the contract probes, the provisioning, the digest in the context | **the adoption battery**, three placements | low: additive, data-driven |
+| **I2** | `MissionArtifact`, its data and contract, provisioning in DevL (optional file) and in the decision scenarios (`--mission=toy`), the overlay `mission` | `faber.environment` (new), `CaseData`, `CaseContract`, `DevlSession`, `DelibScenario`, an overlay | `faber.mission` (the overlay) | the parse, the digest and its limit, the contract probes, the provisioning, the digest in the context | **the adoption battery**, three placements | low: additive, data-driven |
 | **I3** | duties seeded as goals; the coverage check; the mission version change | `SeedGoal` (a list), `Agent`, `AgentArchitecture` | with the mission | seeding with id and description only, the provenance tag, the coverage notice, the version change | duties from the mission against from the request (the alert) | medium: touches the seed |
 | **I4** | the envelope fields, the waiting policy, the soft bound | `PlanResult`, `Intention`, the display, `AgentArchitecture` | `faber.envelope` | parse, display, the overdue notice | does the stopping-rule rate rise from 0? the infeasible T4 | low to medium: may stay empty |
-| **I5** | **the system prompt, restructured by process**, with the mission paragraph, the new vocabulary and statuses, and the folded overlays (`record-what-arrives`, the reasoning steps and reactivity cue, the clock lines, the reflex), **one materials bump** | `system-prompt.md`, `SystemPrompt`, the overlays, `DevlRunner`'s materials version | – | the pinned hashes, the structure, the regression of the older scenarios | the older scenarios as regression baselines; the matrix and the batteries again | **high**: the prompt is the one pinned thing; hence last |
+| **I5** | **the system prompt, restructured by process** (*the restructure is done as the core prompt v2, R1.70 to R1.78; the bump remains*), with the mission paragraph, the new vocabulary and statuses, and the folded overlays (`record-what-arrives`, the reasoning steps and reactivity cue, the clock lines, the reflex), **one materials bump** | `system-prompt.md`, `SystemPrompt`, the overlays, `DevlSession`'s materials version | – | the pinned hashes, the structure, the regression of the older scenarios | the older scenarios as regression baselines; the matrix and the batteries again | **high**: the prompt is the one pinned thing; hence last |
 
 **What the lifecycle decisions (L1 to L5, `LIFECYCLE-REVISION.md`, settled 30 October) add to the increments.** To **I2**: `mission.json` for **both projects** (`expense-approval`, and `toy-room-booking`, which is also the home of the decision scenarios' toy mission); **`jobSummary` generated from the mission's `purpose`** (the slot stops being required when a mission exists: `CaseData.REQUIRED_SLOTS`); the **candidate's lineage with the mission version** (the playbook snapshot and the consolidation record); **the tutor pointing to the mission**; the playbook-watch probe for *the purpose the agent states against the mission's*. To **I5**: *job* to *mission* in the prompt and in the messages (`devl-messages.json`: the playbook content, the debrief, the instantiation), the **phase section as drafted** in `LIFECYCLE-REVISION.md` §4, and **a test of the word on the battery before the bump**. Later, outside these increments: stages whose learning goals are parts of the mission, **assessment by the coverage matrix** (the boundary and the duties first) with a read-only **coverage tool**, and workloads that can produce an out-of-scope request and a duty's event while the agent is busy.
 

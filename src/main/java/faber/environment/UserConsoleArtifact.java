@@ -33,6 +33,14 @@ public final class UserConsoleArtifact extends Artifact {
 		synchronized (sentMessages) { return new java.util.ArrayList<>(sentMessages); }
 	}
 
+	// WHEN each message was sent (System.nanoTime), so that a scenario can ask "did the agent report AFTER this event" without a baseline that a fast report would miss.
+	private final java.util.List<Long> sentAtNanos = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+
+	/** How many messages were sent at or after the given System.nanoTime(). */
+	public int sentSince(long nanos) {
+		int n = 0; synchronized (sentAtNanos) { for (long x : sentAtNanos) if (x - nanos >= 0) n++; } return n;
+	}
+
     public UserConsoleArtifact(String id, Workspace workspace) {
         super(id, type, workspace);
     }
@@ -44,6 +52,7 @@ public final class UserConsoleArtifact extends Artifact {
                 String text = params.getString("text");
                 System.out.println("[MSG TO USER] " + text); // stand-in for real delivery in this sketch
                 sentMessages.add(text);
+                sentAtNanos.add(System.nanoTime());
                 sentMessageCount.incrementAndGet();
                 return List.of();
             }

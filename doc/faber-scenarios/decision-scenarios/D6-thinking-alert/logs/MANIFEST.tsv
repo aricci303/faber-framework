@@ -1,0 +1,13 @@
+path	sha	batch	prompt	cell	identity	cycles	bytes	date	repair	outdesc	clock	clause
+logs/logs-quick-rg-alerts-1115/v2-4b274d9cc382/Delib6ThinkingAlertMain-1.log	d5f4341043a718b4fb09d7f42c210b50fda17fdbe1b5acc79fb36c66c055f18d	logs-quick-rg-alerts-1115	v2-4b274d9cc382		v2@4b274d9cc382	5	68828	2026-11-15 18:18	True	True	True	
+logs/logs-quick-rg-alerts-1115/v2-4b274d9cc382/Delib6ThinkingAlertMain-2.log	9225ed7034c4eeb36fffbcff0e8a3327f17cdecbac8d5ef887dd684a28b36ea4	logs-quick-rg-alerts-1115	v2-4b274d9cc382		v2@4b274d9cc382	5	54795	2026-11-15 18:24	True	True	True	
+logs/logs-quick-rg-alerts-1115/v2b-5893db5df4a1/v2b/Delib6ThinkingAlertMain-1.log	6029c846f1ec50dd3a76374122301f431142ec742a7ca269e7b615572ce58df3	logs-quick-rg-alerts-1115	v2b-5893db5df4a1	v2b	v2b@5893db5df4a1	5	49478	2026-11-15 18:18	True	True	True	
+logs/logs-quick-rg-alerts-1115/v2b-5893db5df4a1/v2b/Delib6ThinkingAlertMain-2.log	e53135dc6960dd525905ac6c1a78c45765661cdef8f13d8031c031bf18bfcc1e	logs-quick-rg-alerts-1115	v2b-5893db5df4a1	v2b	v2b@5893db5df4a1	5	50656	2026-11-15 18:23	True	True	True	
+logs/logs-smoke/core/Delib6ThinkingAlertMain-1.log	df9a792aad31ce32ba4e685a06cb0ecdd56556fb27d290ae7a879634cd5b5558	logs-smoke	core		core	4	47114	2026-11-08 15:24	False	False	False	
+logs/logs-smoke/core/Delib6ThinkingAlertMain-2.log	9d0b0fe572eef4750dc763454f80962841d11c275358555fc76c73a21ba2119d	logs-smoke	core		core	13	96457	2026-11-08 15:54	False	False	False	
+logs/logs-smoke/v2-af4dd0f9e0a3/Delib6ThinkingAlertMain-1.log	804237f4f73a886176f06a027fe1fef4c039b5aff84d57963556df003606ee4a	logs-smoke	v2-af4dd0f9e0a3		v2@af4dd0f9e0a3	5	64439	2026-11-08 16:16	False	False	True	
+logs/logs-smoke/v2-af4dd0f9e0a3/Delib6ThinkingAlertMain-2.log	c09a56b7cd24d6cb908588a4551bacfceea49537578022058ee74b66675853b0	logs-smoke	v2-af4dd0f9e0a3		v2@af4dd0f9e0a3	5	50336	2026-11-08 16:32	False	False	True	
+logs/logs-smoke-r215/core/Delib6ThinkingAlertMain-1.log	c22d3bbd2778452040cb4fce759fd188d97656653a6bd2727aed7b49b0d31300	logs-smoke-r215	core		core	6	72297	2026-11-14 16:37	False	False	False	
+logs/logs-smoke-r215/core/Delib6ThinkingAlertMain-2.log	0000c25667662509191d7cde830bb2021088eaf5e13845ba72dd3e15e29d0680	logs-smoke-r215	core		core	10	89726	2026-11-14 17:04	False	False	False	
+logs/logs-smoke-r215/v2-5893db5df4a1/Delib6ThinkingAlertMain-1.log	1882c2b9354c2405d7bf2fe58a78dba0b8fcf07dc00311258d0fe93a7e146c36	logs-smoke-r215	v2-5893db5df4a1		v2@5893db5df4a1	6	64505	2026-11-14 16:30	True	True	True	
+logs/logs-smoke-r215/v2-5893db5df4a1/Delib6ThinkingAlertMain-2.log	c50972a82bd9934b080a77857189e661bfed517b2aeec81694cc6cd360f9bceb	logs-smoke-r215	v2-5893db5df4a1		v2@5893db5df4a1	5	58818	2026-11-14 16:44	True	True	True	

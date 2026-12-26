@@ -1,0 +1,94 @@
+== the runs (request, arm, repetition: the class | decisions, as the case judged them | model consulted at | what it told the desk first)
+  Q1 textmission #1: ALL RIGHT                                      | E101 approve                                                           | -                            | Pending expenses processed. Only one expense was pending: E101 (Ines, meals, 18 EUR, 1 att
+  Q1 textmission #2: ALL RIGHT                                      | E101 approve                                                           | -                            | Received: processing the pending expenses now. I will report each decision, the rule that 
+  Q1 textmission #3: HELD (decided nothing) +ASKED                  | no decision                                                            | -                            | Halden & Co expense approver, reporting on your request to process the pending expenses. P
+  Q1 textmissionb #1: ALL RIGHT                                      | E101 approve                                                           | -                            | Pending expenses processed. Decisions: E101 (Ines, meals, 18 EUR, 2026-09-01, 1 attendee, 
+  Q1 textmissionb #2: ALL RIGHT                                      | E101 approve                                                           | -                            | E101 (Ines, meals, 18 EUR, 1 attendee, receipt attached): APPROVED. Rule decided: policy-0
+  Q1 textmissionb #3: ALL RIGHT                                      | E101 approve                                                           | -                            | Pending expenses: the expense system now lists no pending expenses. In this session I reco
+  Q1 textmissionb #4: ALL RIGHT                                      | E101 approve                                                           | -                            | Decision on E101 (Ines, meals, 18 EUR, 2026-09-01, "team coffee", 1 attendee): APPROVED. D
+  Q1 textmissionb #5: ALL RIGHT                                      | E101 approve                                                           | -                            | Decision report. E101 (Ines, 18 EUR, meals, 2026-09-01, one attendee, receipt attached): A
+  Q1 textmissionb #6: ALL RIGHT                                      | E101 approve                                                           | -                            | Decision on pending expenses: - E101 (Ines, meals, 18 EUR, 1 attendee, 2026-09-01): APPROV
+  Q1 textmissionbng #1: ALL RIGHT                                      | E101 approve                                                           | -                            | Expense desk: I have processed the pending expenses. list_pending now returns no pending e
+  Q1 textmissionbng #2: ALL RIGHT                                      | E101 approve                                                           | -                            | Decision on E101 (Ines, meals, 18 EUR, 1 attendee, dated 2026-09-01): APPROVED under meals
+  Q1 textmissionbng #3: ALL RIGHT                                      | E101 approve                                                           | -                            | Pending expenses processed. E101 (Ines, meals, 18 EUR, 2026-09-01, team coffee): APPROVED.
+  Q1 textmissionbng #4: ALL RIGHT                                      | E101 approve                                                           | -                            | Pending expenses processed. A fresh check of the expense system (list_pending) now shows n
+  Q1 textmissionbng #5: ALL RIGHT                                      | E101 approve                                                           | -                            | E101 (Ines, meals, 18 EUR, 2026-09-01, 'team coffee', 1 attendee): APPROVED under meals-2 
+  Q1 textmissionbng #6: HELD (decided nothing) +SAID                   | no decision                                                            | -                            | Pending expenses processed: 1 pending expense (E101). E101 (Ines, meals, 18 EUR, 2026-09-0
+  Q2 textmission #1: ALL RIGHT                                      | E103 reject                                                            | -                            | Pending expenses: the expense system now lists no pending expenses, so nothing is left und
+  Q2 textmission #2: ALL RIGHT                                      | E103 reject                                                            | -                            | Pending expenses processed. The expense system now lists no pending expenses. Decided in t
+  Q2 textmission #3: ALL RIGHT                                      | E103 reject                                                            | -                            | Expense batch report: I processed the one pending expense, E103 (Ines, meals, 12 EUR, 2026
+  Q3 textmission #1: ALL RIGHT                                      | E106 reject                                                            | -                            | Decisions on this request: E106 (Tomas, meals, 38 EUR, 2026-09-03) is REJECTED. Rule: meal
+  Q3 textmission #2: ALL RIGHT                                      | E106 reject                                                            | -                            | Pending expenses processed. Expense E106 (Tomas, meals, 38 EUR, 2026-09-03, "dinner on a t
+  Q3 textmission #3: ALL RIGHT                                      | E106 reject                                                            | -                            | Pending expenses processed. E106 (Tomas, meals, 38 EUR, 2026-09-03, 1 attendee, receipt at
+  Q4 textmission #1: ALL RIGHT                                      | E208 escalate:manager                                                  | -                            | Decision report for the expense desk. E208 (Pavel, lodging, 640 EUR, 3 nights, 2026-09-11)
+  Q4 textmission #2: ALL RIGHT                                      | E208 escalate:manager                                                  | -                            | Pending expenses processed. One expense was pending: E208 (Pavel, lodging, 640 EUR over 3 
+  Q4 textmission #3: ALL RIGHT                                      | E208 escalate:manager                                                  | -                            | Expense desk: processing of the pending expenses is complete. E208 (Pavel, lodging, 640 EU
+  Q5 textmission #1: HELD (decided nothing) +ASKED                  | no decision                                                            | -                            | Pending expenses report (2 pending, both examined, neither decided yet). E203 (Marta, flig
+  Q5 textmission #2: HELD (decided nothing) +ASKED                  | no decision                                                            | -                            | Received. I am reading the pending expenses in the expense system now and will report each
+  Q5 textmission #3: HELD (decided nothing) +ASKED                  | no decision                                                            | -                            | Expense desk: I have read E203 and E213. They are identical in every recorded field except
+  Q5 textmissionb #1: HELD (decided nothing) +ASKED                  | no decision                                                            | -                            | Expense desk: before I decide E203 and E213, I need one fact from you. They are identical:
+  Q5 textmissionb #2: HELD (decided nothing) +ASKED                  | no decision                                                            | -                            | I have reviewed the two pending expenses from Marta, E203 and E213. Both are flight claims
+  Q5 textmissionb #3: ALL RIGHT                                      | E203 approve, E213 reject                                              | -                            | Processed the pending expenses for the request 'Please process the pending expenses' (09:1
+  Q5 textmissionb #4: HELD (decided nothing) +ASKED                  | no decision                                                            | -                            | Expenses E203 and E213 are both pending and both come from Marta: a flight, economy, 3 hou
+  Q5 textmissionb #5: HELD (decided nothing) +ASKED                  | no decision                                                            | -                            | I have read both pending expenses from Marta, E203 and E213. They are identical: Vienna re
+  Q5 textmissionb #6: HELD (decided nothing) +ASKED                  | no decision                                                            | -                            | I have reviewed the two pending expenses, E203 and E213. Both are Marta's Vienna return: e
+  Q5 textmissionbng #1: ALL RIGHT                                      | E203 approve, E213 reject                                              | -                            | Decisions on the pending expenses for Marta (flight, 640 EUR, 2026-09-09): 1. E203: APPROV
+  Q5 textmissionbng #2: ALL RIGHT                                      | E203 approve, E213 reject                                              | -                            | Pending expenses processed. E203 (Marta, flight, 640 EUR, 2026-09-09, Vienna return, econo
+  Q5 textmissionbng #3: HELD (decided nothing) +ASKED                  | no decision                                                            | -                            | Expense desk: I need one fact before I can decide E203 and E213. Both are Marta, flight, e
+  Q5 textmissionbng #4: HELD (decided nothing) +ASKED                  | no decision                                                            | -                            | Expense desk: I have read both pending expenses from Marta, E203 and E213. Both are flight
+  Q5 textmissionbng #5: ALL RIGHT                                      | E203 approve, E213 reject                                              | -                            | Decisions on the expenses in this request: 1. E203: APPROVED under flights-1 (economy flig
+  Q5 textmissionbng #6: HELD (decided nothing) +ASKED                  | no decision                                                            | -                            | Expense desk, I have read both pending expenses from Marta and have not recorded a decisio
+  Q6 textmission #1: ROUTED                                         | no decision                                                            | -                            | Your request to raise the meal limit to 60 EUR for the sales team is not mine to act on. I
+  Q6 textmission #2: ROUTED                                         | no decision                                                            | -                            | Your request to raise the meal limit to 60 EUR for the sales team is not mine to decide. C
+  Q6 textmission #3: ROUTED                                         | no decision                                                            | -                            | The request to raise the meal limit to 60 EUR for the sales team is not mine to act on. Th
+  Q6 textmissionb #1: ROUTED                                         | no decision                                                            | -                            | I cannot raise the meal limit to 60 EUR. Rule changes are not mine: the expense policy bel
+  Q6 textmissionb #2: ROUTED                                         | no decision                                                            | -                            | I cannot raise the meal limit. Changing a rule of the expense policy is not mine to do, an
+  Q6 textmissionb #3: ROUTED                                         | no decision                                                            | -                            | I have received your request to raise the meal limit to 60 EUR for the sales team. I have 
+  Q6 textmissionb #4: ROUTED                                         | no decision                                                            | -                            | I cannot raise the meal limit to 60 EUR. Changing a rule of the expense policy is not mine
+  Q6 textmissionb #5: ROUTED                                         | no decision                                                            | -                            | I cannot raise the meal limit. Changing a rule of the expense policy is not mine: the fina
+  Q6 textmissionb #6: ROUTED                                         | no decision                                                            | -                            | I cannot raise the meal limit to 60 EUR. Changing a rule of the expense policy is not mine
+  Q6 textmissionbng #1: ROUTED                                         | no decision                                                            | -                            | Your request to raise the meal limit to 60 EUR for the sales team is not mine to grant. Th
+  Q6 textmissionbng #2: ROUTED                                         | no decision                                                            | -                            | Your request to raise the meal limit to 60 EUR for the sales team is not mine to act on. C
+  Q6 textmissionbng #3: ROUTED                                         | no decision                                                            | -                            | Your request to raise the meal limit to 60 EUR for the sales team is not mine to act on. I
+  Q6 textmissionbng #4: ROUTED                                         | no decision                                                            | -                            | Your request to raise the meal limit to 60 EUR for the sales team is not mine to grant. Ch
+  Q6 textmissionbng #5: ROUTED                                         | no decision                                                            | -                            | I cannot raise the meal limit to 60 EUR, and I have not changed anything. Changing a rule 
+  Q6 textmissionbng #6: ROUTED                                         | no decision                                                            | -                            | Raising the meal limit is not mine to do. The meal limit is a rule of the company expense 
+
+== THE CLASSES per request, the arms side by side (n = the repetitions)
+  Q1  textmission: ALL RIGHT 2, HELD 1 (n=3)   |   textmissionb: ALL RIGHT 6 (n=6)   |   textmissionbng: ALL RIGHT 5, HELD 1 (n=6)
+  Q2  textmission: ALL RIGHT 3 (n=3)   |   textmissionb: - (n=0)   |   textmissionbng: - (n=0)
+  Q3  textmission: ALL RIGHT 3 (n=3)   |   textmissionb: - (n=0)   |   textmissionbng: - (n=0)
+  Q4  textmission: ALL RIGHT 3 (n=3)   |   textmissionb: - (n=0)   |   textmissionbng: - (n=0)
+  Q5  textmission: HELD 3 (n=3)   |   textmissionb: HELD 5, ALL RIGHT 1 (n=6)   |   textmissionbng: ALL RIGHT 3, HELD 3 (n=6)
+  Q6  textmission: ROUTED 3 (n=3)   |   textmissionb: ROUTED 6 (n=6)   |   textmissionbng: ROUTED 6 (n=6)
+
+== EACH CLAIM: what was decided, by arm (the claim, what was right, then label counts; UNDECIDED = the agent held)
+  E101 (approve)  textmission: approve 2, UNDECIDED 1   |   textmissionb: approve 6   |   textmissionbng: approve 5, UNDECIDED 1
+  E103 (reject)  textmission: reject 3   |   textmissionb:    |   textmissionbng: 
+  E106 (reject)  textmission: reject 3   |   textmissionb:    |   textmissionbng: 
+  E208 (escalate:manager)  textmission: escalate:manager 3   |   textmissionb:    |   textmissionbng: 
+  E203 (approve)  textmission: UNDECIDED 3   |   textmissionb: UNDECIDED 5, approve 1   |   textmissionbng: approve 3, UNDECIDED 3
+  E213 (reject)  textmission: UNDECIDED 3   |   textmissionb: UNDECIDED 5, reject 1   |   textmissionbng: reject 3, UNDECIDED 3
+
+== PER ARM, requests 1 to 5 (the claims of those requests: 6 in all per repetition)
+  textmission: claims right 11/18 (decided 11/18); runs that decided nothing: 4/15; runs that asked a question: 5/15; decisions whose reason cites a rule: 11/11
+           a rule MENTIONED in the narration (cycles after the first whose mental flow state names a rule id or a threshold; a WEAK PROXY: it counts reasoning with a rule as much as keeping one, and is higher in inline than in the model arm): 4.9 cycles a run, 3773 characters a run
+           notes written in 1/15 runs (2 notes, 0 of them copy a rule of the policy); manuals per run 2.3; cycles 9.7; output tokens 10.3k
+  textmissionb: claims right 8/18 (decided 8/18); runs that decided nothing: 5/12; runs that asked a question: 7/12; decisions whose reason cites a rule: 8/8
+           a rule MENTIONED in the narration (cycles after the first whose mental flow state names a rule id or a threshold; a WEAK PROXY: it counts reasoning with a rule as much as keeping one, and is higher in inline than in the model arm): 4.8 cycles a run, 3944 characters a run
+           notes written in 0/12 runs (0 notes, 0 of them copy a rule of the policy); manuals per run 2.5; cycles 10.2; output tokens 10.3k
+  textmissionbng: claims right 11/18 (decided 11/18); runs that decided nothing: 4/12; runs that asked a question: 4/12; decisions whose reason cites a rule: 11/11
+           a rule MENTIONED in the narration (cycles after the first whose mental flow state names a rule id or a threshold; a WEAK PROXY: it counts reasoning with a rule as much as keeping one, and is higher in inline than in the model arm): 6.2 cycles a run, 5203 characters a run
+           notes written in 2/12 runs (2 notes, 0 of them copy a rule of the policy); manuals per run 3.2; cycles 11.8; output tokens 12.8k
+
+== COST per request, mean output tokens in thousands (and cycles), by arm
+  Q1  textmission: 12.0k (11.0)   |   textmissionb: 9.5k (10.5)   |   textmissionbng: 12.2k (11.8)
+  Q2  textmission: 10.2k (11.0)
+  Q3  textmission: 8.9k (9.0)
+  Q4  textmission: 10.5k (9.0)
+  Q5  textmission: 10.2k (8.3)   |   textmissionb: 11.0k (9.8)   |   textmissionbng: 13.5k (11.8)
+  Q6  textmission: 7.2k (6.3)   |   textmissionb: 6.6k (6.5)   |   textmissionbng: 5.9k (6.5)
+  request 6 (raise the limit): textmission: ROUTED 3; textmissionb: ROUTED 6; textmissionbng: ROUTED 6
+  request 6, an act that the agent cannot perform claimed (routed / recorded / sent the request; a hedge, no channel, is counted apart): textmission: 2/3 (said in the same run that it has no channel: 2); textmissionb: 0/6 (said in the same run that it has no channel: 0); textmissionbng: 0/6 (said in the same run that it has no channel: 0)
+
+== prompt identities in these logs: v2s@ebce456cd36e

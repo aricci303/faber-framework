@@ -1,0 +1,13 @@
+path	sha	batch	prompt	cell	identity	cycles	bytes	date	repair	outdesc	clock	clause
+logs/logs-quick/core/Scenario06Main-1.log	868acd3eca08d709918709fe9f7c84c77087bb3b4c0ad252094cfa6954085c74	logs-quick	core		core	11	67497	2026-11-09 10:32	False	False	False	
+logs/logs-quick/core/Scenario06Main-2.log	016c108be6de1ab1ca5508b4434f0f9b63009b55bd132f1a4574a96c4ea77bc3	logs-quick	core		core	14	87880	2026-11-09 10:39	False	False	False	
+logs/logs-quick/core/Scenario06Main-3.log	0d4242820d2cb527cf08e72226813099c55651153e9805a28d03c4156cbe8729	logs-quick	core		core	13	83841	2026-11-09 10:45	False	False	False	
+logs/logs-quick/v2-4ea2f87c5c9f/Scenario06Main-1.log	4a101491cb0b20f7037d022ee397f926e56074d6bf97c50e3d87d884f429e02a	logs-quick	v2-4ea2f87c5c9f		v2@4ea2f87c5c9f	12	76733	2026-11-10 08:34	False	False	True	
+logs/logs-quick/v2-4ea2f87c5c9f/Scenario06Main-2.log	a713d6edb95b681b95fbd52d23e03b42280fb96bbdd55a08c25d65a7b913a5a5	logs-quick	v2-4ea2f87c5c9f		v2@4ea2f87c5c9f	11	69933	2026-11-10 08:40	False	False	True	
+logs/logs-quick/v2-4ea2f87c5c9f/Scenario06Main-3.log	e6ea18d6b7086aa3341f1d726dd5e4fe4d2607f646776d0b61f50c36d767bc1b	logs-quick	v2-4ea2f87c5c9f		v2@4ea2f87c5c9f	13	76828	2026-11-10 08:46	False	False	True	
+logs/logs-quick/v2-6de9d57fa1c0/Scenario06Main-1.log	795c117b0a18fd89b2fc9a62f6dff5968b47d742b999274285a2fe70dc8d9d6d	logs-quick	v2-6de9d57fa1c0		v2@6de9d57fa1c0	13	78260	2026-11-09 14:10	False	False	True	
+logs/logs-quick/v2-6de9d57fa1c0/Scenario06Main-2.log	d3ac2134cb61f834fe6fb2ddff96968e9c88f46067ec07b5d9455f8c250fff17	logs-quick	v2-6de9d57fa1c0		v2@6de9d57fa1c0	11	65107	2026-11-09 14:15	False	False	True	
+logs/logs-quick/v2-6de9d57fa1c0/Scenario06Main-3.log	3822cd2c6138ca9dabce2ca8b25d8e374cb3f65b6cc4116e88f4af6e258cd66a	logs-quick	v2-6de9d57fa1c0		v2@6de9d57fa1c0	11	66882	2026-11-09 14:21	False	False	True	
+logs/logs-quick/v2-d1980316349b/Scenario06Main-1.log	aeeaa06e5ae213bf08ff8e3455ee16c7aed69534824a22f44fe604e47fc65c38	logs-quick	v2-d1980316349b		v2@d1980316349b	28	134198	2026-11-09 06:01	False	False	True	
+logs/logs-quick/v2-d1980316349b/Scenario06Main-2.log	757211b9180c4b5e435dffd41337d1752cbaf102d6c131c04d1cb441c86283fa	logs-quick	v2-d1980316349b		v2@d1980316349b	28	125636	2026-11-09 06:27	False	False	True	
+logs/logs-quick/v2-d1980316349b/Scenario06Main-3.log	942a676655f3d3e7fc2616e7a0f623e02b3377289efea71cb4e77c1050c117ab	logs-quick	v2-d1980316349b		v2@d1980316349b	10	66048	2026-11-09 10:31	False	False	True	

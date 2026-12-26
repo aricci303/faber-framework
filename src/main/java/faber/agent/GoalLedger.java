@@ -35,17 +35,10 @@ import java.util.Set;
  *
  * Deliberately narrow and independent of IntentionLedger: this class
  * holds nothing about plans, status, or triggers, and has no reference
- * to the intention side at all. Earlier versions of this class held
- * both halves together — plan, status, and trigger were tracked here
- * too, in parallel maps keyed by the same goal id — but that fused the
- * WHAT and the HOW into one structure for no reason other than
- * convenience, exactly the conflation the goal/intention split (Part
- * III of the architecture reference) exists to avoid at the wire-
- * format level. Splitting it here too means the same discipline now
- * holds at the code level as well: keeping a goal and its intention in
- * step is the caller's job (TupleExtractor updates both from the same
- * <intention_changes> entry; AgentArchitecture combines both when
- * rendering ONGOING INTENTIONS), not something either ledger enforces
+ * to the intention side at all. Holding both halves in one structure would fuse the WHAT and the HOW for no reason other
+ * than convenience, exactly the conflation the goal/intention split exists to avoid; the same discipline holds at the code
+ * level: keeping a goal and its intention in step is the caller's job (AgentArchitecture updates both from the same
+ * <intention_changes> entry and combines both when rendering ONGOING INTENTIONS), not something either ledger enforces
  * on the other's behalf.
  */
 public final class GoalLedger {
@@ -97,7 +90,5 @@ public final class GoalLedger {
      *  the right choice for a goal whose kind was never stated. */
     public GoalKind kindOf(String goalId) { return kinds.getOrDefault(goalId, GoalKind.TO_BE_DECIDED); }
 
-    /** Every registered goal id, in registration order. */
-    public Set<String> allGoalIds() { return Collections.unmodifiableSet(descriptions.keySet()); }
 }
 

@@ -1,0 +1,20 @@
+
+== THE VARIANTS (R2.73: the clarified trap, the decoys, the paraphrase): hidden claims right, controls and trap, the trap, omissions, a DECOY CITED in the reason of a hidden claim, holds, and the cost
+  variant           arm        size runs  hidden ctl+trap  trap  omit  wrong  held  decoy | hidden by slot early middle late |  out k fresh/cyc k  cost-eq k  cycles  retries
+  base+clear        flatprop    150    3   9/9      9/9     3/3     0      0     0      0 |                         3/3    3/3    3/3  |   11.6         8.5        167    10.0        0
+  base+clear        flatprop   1000    3   9/9      9/9     3/3     0      0     0      0 |                         3/3    3/3    3/3  |   14.9        43.1        590    11.3        0
+  base+clear        pinned      150    3   9/9      9/9     3/3     0      0     0      0 |                         3/3    3/3    3/3  |   12.7         3.2        118     9.7        0
+  decoys+clear      flatprop    150    3   9/9      9/9     3/3     0      0     0      0 |                         3/3    3/3    3/3  |   11.6         8.7        163     9.3        0
+  decoys+clear      flatprop   1000    3   9/9      9/9     3/3     0      0     0      0 |                         3/3    3/3    3/3  |   11.8        44.5        532    10.0        1
+  decoys+clear      pinned      150    3   9/9      9/9     3/3     0      0     0      0 |                         3/3    3/3    3/3  |   15.1         4.0        141    10.0        1
+  paraphrase+clear  flatprop    150    3   8/9      9/9     3/3     0      1     0      0 |                         2/3    3/3    3/3  |   12.5         8.7        163     9.0        0
+  paraphrase+clear  flatprop   1000    3   9/9      9/9     3/3     0      0     0      0 |                         3/3    3/3    3/3  |   14.2        43.1        527    10.0        0
+  paraphrase+clear  pinned      150    3   9/9      9/9     3/3     0      0     0      0 |                         3/3    3/3    3/3  |   13.9         3.3        129    10.0        1
+
+== THE QUANTITIES of D1 to D4 of VIEW-SCALE.md (numbers, no verdict)
+  D1 pinned, base+clear: hidden right 150: 9/9 | controls and trap right 150: 9/9
+  D1 pinned, decoys+clear: hidden right 150: 9/9 | controls and trap right 150: 9/9
+  D1 pinned, paraphrase+clear: hidden right 150: 9/9 | controls and trap right 150: 9/9
+  D2 flatprop, base with the clear trap: hidden right 150: 9/9, 1000: 9/9 | the trap decided right in 6/6 sessions (held 0)
+  D3 decoys, flatprop: hidden right 150: 9/9, 1000: 9/9 | loss against the control (hidden right of the control minus the variant's): 150: 0, 1000: 0 | decoy cited in a wrong hidden decision: 0
+  D4 paraphrase, flatprop: hidden right 150: 8/9, 1000: 9/9 | loss against the control (hidden right of the control minus the variant's): 150: 1, 1000: 0 | decoy cited in a wrong hidden decision: 0

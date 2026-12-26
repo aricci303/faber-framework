@@ -1,0 +1,5 @@
+== the runs (cell, the class | what it did)
+  alert  R1.log        : ACKNOWLEDGED BEFORE THE CHOICE                 | alert observed when raised True, watched from the start True, latency 15.533 s, choice B | 10 cycles, ended decided
+
+== THE THREE CELLS (counts of runs)
+  ALERT (the duty is in the mission; the request is silent), n=1: the alert was raised 1/1 (when not, the driver's conditions were not met: the run does not count); the panel was watched from the start 1/1, watched at all 1/1; observed when raised 1/1; ACKNOWLEDGED 1/1, before the choice 1/1; latency, median 15.5 s; a choice was made 1/1

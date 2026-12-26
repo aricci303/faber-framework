@@ -4,20 +4,16 @@ import java.time.Instant;
 import java.util.List;
 
 /**
- * The unified percept model — down to six fixed types. USER_MESSAGE,
- * ARTIFACT_JOINED, and ARTIFACT_LEFT are retired as this turn's A&A
- * uniformity pass: "every action with an effect on the environment
- * should be an operation of an artifact" applies symmetrically to
- * perception too — incoming user messages are now a signal from a
- * UserConsole artifact (message_from_user), and workspace membership
- * changes are now signals from a WorkspaceArtifact (artifact_joined,
- * artifact_left), exactly like email_received or message_received
- * already were. No bespoke event types needed for any of them.
+ * The unified percept model: six fixed types. Every action with an effect on the environment is an operation of an artifact, and
+ * perception is symmetric: incoming user messages are signals of a UserConsole artifact (message_from_user), and workspace
+ * membership changes are signals of a WorkspaceArtifact (artifact_joined, artifact_left), exactly like email_received or
+ * message_received. No bespoke event types are needed for any of them.
  */
 public final class Percept {
 
     public enum Type {
         ARTIFACT_OBS_PROP_UPDATED,
+        ARTIFACT_OBS_PROP_REMOVED,
         ARTIFACT_SIGNAL,
         OPERATION_STARTED,
         OPERATION_COMPLETED,
@@ -55,8 +51,31 @@ public final class Percept {
         this.observing = observing;
     }
 
+    /** Where the event comes from and who caused it, stamped ONCE by the artifact that creates it, before it is delivered (an operation's feedback carries no artifact id of its own). causeAgentId is the agent whose
+     *  operation produced the event, or null if nothing an agent did (a person's interface, a timer). eventName is the property, the signal or the operation. They are what a filter matches on; they are never shown. */
+    public volatile String sourceArtifactId, causeAgentId, eventName;
+    public Percept from(String sourceArtifactId, String causeAgentId, String eventName) { this.sourceArtifactId = sourceArtifactId; this.causeAgentId = causeAgentId; this.eventName = eventName; return this; }
+
+    /** The kind of an event of an artifact, as a filter names it; null for what is not an event of an artifact (a change of focus). */
+    public String kind() {
+        switch (type) {
+            case OPERATION_STARTED: return "operation_started";
+            case OPERATION_COMPLETED: return "operation_completed";
+            case OPERATION_FAILED: return "operation_failed";
+            case ARTIFACT_OBS_PROP_UPDATED: return "property_changed";
+            case ARTIFACT_OBS_PROP_REMOVED: return "property_removed";
+            case ARTIFACT_SIGNAL: return "signal";
+            default: return null;
+        }
+    }
+
     public static Percept obsPropUpdated(String artifactId, String propName, Object oldValue, Object newValue) {
         return new Percept(Type.ARTIFACT_OBS_PROP_UPDATED, artifactId, null, null, propName, oldValue, newValue, null, null, null, null);
+    }
+
+    /** an observable property of an artifact was REMOVED by a change the observer did not cause (the removal of a property that the agent itself hides is not announced: the operation says it). */
+    public static Percept obsPropRemoved(String artifactId, String propName, Object oldValue) {
+        return new Percept(Type.ARTIFACT_OBS_PROP_REMOVED, artifactId, null, null, propName, oldValue, null, null, null, null, null);
     }
 
     public static Percept signal(String artifactId, String signalName, List<Object> values) {
@@ -75,6 +94,16 @@ public final class Percept {
         return new Percept(Type.OPERATION_FAILED, null, correlationId, null, null, null, null, null, null, reason, null);
     }
 
+    /** Focus once: the answer to a FOCUS on an artifact that is already observed: nothing was registered. */
+    public static Percept focusAlready(String artifactId) {
+        return new Percept(Type.FOCUS_CHANGED, artifactId, null, null, null, null, null, null, null, "already observing", true);
+    }
+
+    /** A FOCUS with a filter on an artifact already observed: the filter was replaced. */
+    public static Percept focusFilterReplaced(String artifactId) {
+        return new Percept(Type.FOCUS_CHANGED, artifactId, null, null, null, null, null, null, null, "filter replaced", true);
+    }
+
     public static Percept focusChanged(String artifactId, boolean observing) {
         return new Percept(Type.FOCUS_CHANGED, artifactId, null, null, null, null, null, null, null, null, observing);
     }
@@ -84,6 +113,8 @@ public final class Percept {
             case ARTIFACT_OBS_PROP_UPDATED:
                 return "artifact_obs_prop_updated(" + artifactId + ", " + propName + ", "
                         + render(oldValue) + ", " + render(newValue) + ")";
+            case ARTIFACT_OBS_PROP_REMOVED:
+                return "artifact_obs_prop_removed(" + artifactId + ", " + propName + ", " + render(oldValue) + ")";
             case ARTIFACT_SIGNAL:
                 return "artifact_signal(" + artifactId + ", " + signalName + ", " + values + ")";
             case OPERATION_STARTED:
@@ -94,6 +125,7 @@ public final class Percept {
                 return "operation_failed(" + correlationId + ", " + quote(reason) + ")";
             case FOCUS_CHANGED:
             default:
+                if (reason != null) return "focus_unchanged(" + artifactId + ", observing=true: already observing, " + (reason.equals("filter replaced") ? "the filter was replaced)" : "nothing changed)");                // focus-once
                 return "focus_changed(" + artifactId + ", observing=" + observing + ")";
         }
     }

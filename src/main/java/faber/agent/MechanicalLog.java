@@ -50,6 +50,9 @@ public final class MechanicalLog {
         return ids;
     }
 
+    /** How many operations are pending (invoked, no result yet): read-only, for a scenario driver that plays a user who waits for the agent to settle. */
+    public synchronized int pendingCount() { return pending.size(); }
+
     public synchronized String toContextBlock() {
         if (pending.isEmpty()) return "pending_ops: none";
         StringBuilder sb = new StringBuilder("pending_ops:\n");

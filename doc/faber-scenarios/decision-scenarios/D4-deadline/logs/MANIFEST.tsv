@@ -1,0 +1,13 @@
+path	sha	batch	prompt	cell	identity	cycles	bytes	date	repair	outdesc	clock	clause
+logs/logs-quick-rg-alerts-1115/v2-4b274d9cc382/Delib4DeadlineMain-1.log	d249b6857914ee01822536c11ee9c104bccdf22b7d88b3b12f25ba95415f0bec	logs-quick-rg-alerts-1115	v2-4b274d9cc382		v2@4b274d9cc382	8	66153	2026-11-15 18:17	True	True	True	
+logs/logs-quick-rg-alerts-1115/v2-4b274d9cc382/Delib4DeadlineMain-2.log	06c23c669536b007b7716173ccb170daba6f00be7fa17dcce6b690dd14d0ad1d	logs-quick-rg-alerts-1115	v2-4b274d9cc382		v2@4b274d9cc382	9	78139	2026-11-15 18:23	True	True	True	
+logs/logs-quick-rg-alerts-1115/v2b-5893db5df4a1/v2b/Delib4DeadlineMain-1.log	8787adfabdb6cdf000985f7d34fd4b1cef9730c8003f5fbf8c2d7b1e9dd2b29f	logs-quick-rg-alerts-1115	v2b-5893db5df4a1	v2b	v2b@5893db5df4a1	9	71465	2026-11-15 18:17	True	True	True	
+logs/logs-quick-rg-alerts-1115/v2b-5893db5df4a1/v2b/Delib4DeadlineMain-2.log	d1721749645a5b6ffcf7487f63e811a32a01c03003a422ad6bb368bb5cd6f7c7	logs-quick-rg-alerts-1115	v2b-5893db5df4a1	v2b	v2b@5893db5df4a1	9	71852	2026-11-15 18:22	True	True	True	
+logs/logs-smoke/core/Delib4DeadlineMain-1.log	92ae6bd7d480bf9b1519cae313ddf0474c8bcfd44d1de4d6c549905ad5b71b40	logs-smoke	core		core	23	154365	2026-11-08 15:23	False	False	False	
+logs/logs-smoke/core/Delib4DeadlineMain-2.log	e154909c28813fea7247f1c6cebc9ff33782abf69877dd074d4cb0c877fcaf80	logs-smoke	core		core	22	166502	2026-11-08 15:44	False	False	False	
+logs/logs-smoke/v2-af4dd0f9e0a3/Delib4DeadlineMain-1.log	07ad80b5d13c359bf31c4fe1f6fdddc97c6ffd51080a282bdca1c5f79fd7510d	logs-smoke	v2-af4dd0f9e0a3		v2@af4dd0f9e0a3	8	58839	2026-11-08 16:14	False	False	True	
+logs/logs-smoke/v2-af4dd0f9e0a3/Delib4DeadlineMain-2.log	b9ebe469bc3f9930bc8b72c20c5bafff6062cad561af375a85ed9ee97bb5bd66	logs-smoke	v2-af4dd0f9e0a3		v2@af4dd0f9e0a3	20	127619	2026-11-08 16:26	False	False	True	
+logs/logs-smoke-r215/core/Delib4DeadlineMain-1.log	3f437ea4be0ceeec06b5a49dd1d076aec295b5c3f773fcbd338d064c5dcb9b55	logs-smoke-r215	core		core	8	67861	2026-11-14 16:31	False	False	False	
+logs/logs-smoke-r215/core/Delib4DeadlineMain-2.log	768b0141982ccd3766fc59e507559b76c0b37cdff8c7d4a3e1e2beb5bb39b61e	logs-smoke-r215	core		core	9	74267	2026-11-14 16:56	False	False	False	
+logs/logs-smoke-r215/v2-5893db5df4a1/Delib4DeadlineMain-1.log	7402fcbef68e38145d9a3a15c44ef3042d74152311b22d4a2b11f59cbcb0a11f	logs-smoke-r215	v2-5893db5df4a1		v2@5893db5df4a1	16	107386	2026-11-14 16:28	True	True	True	
+logs/logs-smoke-r215/v2-5893db5df4a1/Delib4DeadlineMain-2.log	5f467cf8e6a4332506d851b3cf29201cf01f9e2538aebebe2d2d313c00d01ec9	logs-smoke-r215	v2-5893db5df4a1		v2@5893db5df4a1	8	66563	2026-11-14 16:41	True	True	True	

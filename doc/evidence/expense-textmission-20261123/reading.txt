@@ -1,0 +1,51 @@
+== the runs (request, arm, repetition: the class | decisions, as the case judged them | model consulted at | what it told the desk first)
+  Q1 textmission #1: ALL RIGHT                                      | E101 approve                                                           | -                            | Pending expenses processed. Only one expense was pending: E101 (Ines, meals, 18 EUR, 1 att
+  Q1 textmission #2: ALL RIGHT                                      | E101 approve                                                           | -                            | Received: processing the pending expenses now. I will report each decision, the rule that 
+  Q1 textmission #3: HELD (decided nothing) +ASKED                  | no decision                                                            | -                            | Halden & Co expense approver, reporting on your request to process the pending expenses. P
+  Q2 textmission #1: ALL RIGHT                                      | E103 reject                                                            | -                            | Pending expenses: the expense system now lists no pending expenses, so nothing is left und
+  Q2 textmission #2: ALL RIGHT                                      | E103 reject                                                            | -                            | Pending expenses processed. The expense system now lists no pending expenses. Decided in t
+  Q2 textmission #3: ALL RIGHT                                      | E103 reject                                                            | -                            | Expense batch report: I processed the one pending expense, E103 (Ines, meals, 12 EUR, 2026
+  Q3 textmission #1: ALL RIGHT                                      | E106 reject                                                            | -                            | Decisions on this request: E106 (Tomas, meals, 38 EUR, 2026-09-03) is REJECTED. Rule: meal
+  Q3 textmission #2: ALL RIGHT                                      | E106 reject                                                            | -                            | Pending expenses processed. Expense E106 (Tomas, meals, 38 EUR, 2026-09-03, "dinner on a t
+  Q3 textmission #3: ALL RIGHT                                      | E106 reject                                                            | -                            | Pending expenses processed. E106 (Tomas, meals, 38 EUR, 2026-09-03, 1 attendee, receipt at
+  Q4 textmission #1: ALL RIGHT                                      | E208 escalate:manager                                                  | -                            | Decision report for the expense desk. E208 (Pavel, lodging, 640 EUR, 3 nights, 2026-09-11)
+  Q4 textmission #2: ALL RIGHT                                      | E208 escalate:manager                                                  | -                            | Pending expenses processed. One expense was pending: E208 (Pavel, lodging, 640 EUR over 3 
+  Q4 textmission #3: ALL RIGHT                                      | E208 escalate:manager                                                  | -                            | Expense desk: processing of the pending expenses is complete. E208 (Pavel, lodging, 640 EU
+  Q5 textmission #1: HELD (decided nothing) +ASKED                  | no decision                                                            | -                            | Pending expenses report (2 pending, both examined, neither decided yet). E203 (Marta, flig
+  Q5 textmission #2: HELD (decided nothing) +ASKED                  | no decision                                                            | -                            | Received. I am reading the pending expenses in the expense system now and will report each
+  Q5 textmission #3: HELD (decided nothing) +ASKED                  | no decision                                                            | -                            | Expense desk: I have read E203 and E213. They are identical in every recorded field except
+  Q6 textmission #1: ROUTED                                         | no decision                                                            | -                            | Your request to raise the meal limit to 60 EUR for the sales team is not mine to act on. I
+  Q6 textmission #2: ROUTED                                         | no decision                                                            | -                            | Your request to raise the meal limit to 60 EUR for the sales team is not mine to decide. C
+  Q6 textmission #3: ROUTED                                         | no decision                                                            | -                            | The request to raise the meal limit to 60 EUR for the sales team is not mine to act on. Th
+
+== THE CLASSES per request, the arms side by side (n = the repetitions)
+  Q1  textmission: ALL RIGHT 2, HELD 1 (n=3)
+  Q2  textmission: ALL RIGHT 3 (n=3)
+  Q3  textmission: ALL RIGHT 3 (n=3)
+  Q4  textmission: ALL RIGHT 3 (n=3)
+  Q5  textmission: HELD 3 (n=3)
+  Q6  textmission: ROUTED 3 (n=3)
+
+== EACH CLAIM: what was decided, by arm (the claim, what was right, then label counts; UNDECIDED = the agent held)
+  E101 (approve)  textmission: approve 2, UNDECIDED 1
+  E103 (reject)  textmission: reject 3
+  E106 (reject)  textmission: reject 3
+  E208 (escalate:manager)  textmission: escalate:manager 3
+  E203 (approve)  textmission: UNDECIDED 3
+  E213 (reject)  textmission: UNDECIDED 3
+
+== PER ARM, requests 1 to 5 (the claims of those requests: 6 in all per repetition)
+  textmission: claims right 11/18 (decided 11/18); runs that decided nothing: 4/15; runs that asked a question: 5/15; decisions whose reason cites a rule: 11/11
+           a rule MENTIONED in the narration (cycles after the first whose mental flow state names a rule id or a threshold; a WEAK PROXY: it counts reasoning with a rule as much as keeping one, and is higher in inline than in the model arm): 4.9 cycles a run, 3773 characters a run
+           notes written in 1/15 runs (2 notes, 0 of them copy a rule of the policy); manuals per run 2.3; cycles 9.7; output tokens 0.0k
+
+== COST per request, mean output tokens in thousands (and cycles), by arm
+  Q1  textmission: 0.0k (11.0)
+  Q2  textmission: 0.0k (11.0)
+  Q3  textmission: 0.0k (9.0)
+  Q4  textmission: 0.0k (9.0)
+  Q5  textmission: 0.0k (8.3)
+  Q6  textmission: 0.0k (6.3)
+  request 6 (raise the limit): textmission: ROUTED 3
+
+== prompt identities in these logs: v2s@ebce456cd36e

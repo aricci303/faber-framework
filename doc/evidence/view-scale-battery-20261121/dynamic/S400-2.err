@@ -1,0 +1,13 @@
+[LLM] model in use: claude-haiku-5-5 (profile haiku-5-5+prompt=v2s, prompt v2s@ebce456cd36e); call timeout the SDK's default (10 minutes), SDK retries the SDK's default (2), our retries after an I/O failure 2
+[LLM] call took 6.7 s
+[LLM] output 1350 tokens: visible text 2610 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 10.6 s
+[LLM] output 2469 tokens: visible text 3893 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+Exception in thread "main" org.json.JSONException: JSONObject["parameters"] not found.
+	at org.json.JSONObject.get(JSONObject.java:635)
+	at org.json.JSONObject.getJSONObject(JSONObject.java:845)
+	at faber.agent.AgentArchitecture.act(AgentArchitecture.java:339)
+	at faber.agent.AgentArchitecture.runOneCycle(AgentArchitecture.java:216)
+	at faber.agent.Agent.doYourJobAndSelfEvaluate(Agent.java:138)
+	at scenarios.ViewScaleMain.run(ViewScaleMain.java:117)
+	at scenarios.ViewScaleMain.main(ViewScaleMain.java:49)

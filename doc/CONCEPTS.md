@@ -42,7 +42,7 @@ The **anchors** (one per entry, so that links are stable), the **Referred to by*
 **Relations.** part of: environment; used by: agent.
 **Code.** `Artifact`.
 **Status.** built.
-<!--back--> *Referred to by (later entries):* [operation](#operation) (part of); [observable property](#observable-property) (part of); [signal](#signal) (part of); [manual](#manual) (describes); [action](#action) (acts on); [workspace](#workspace) (registers); [user console](#user-console) (kind of); [observed artifact](#observed-artifact) (kind of); [notebook](#notebook) (kind of); [domain model](#domain-model) (kind of); [task library](#task-library) (kind of); [playbook](#playbook) (kind of); [curated artifact](#curated-artifact) (kind of); [tutor](#tutor) (kind of) <!--/back-->
+<!--back--> *Referred to by (later entries):* [operation](#operation) (part of); [observable property](#observable-property) (part of); [signal](#signal) (part of); [manual](#manual) (describes); [action](#action) (acts on); [workspace](#workspace) (registers); [user console](#user-console) (kind of); [observed artifact](#observed-artifact) (kind of); [notebook](#notebook) (kind of); [domain model](#domain-model) (kind of); [task library](#task-library) (kind of); [playbook](#playbook) (kind of); [curated artifact](#curated-artifact) (kind of); [tutor channel](#tutor-channel) (kind of) <!--/back-->
 
 <a id="operation"></a>
 ### operation
@@ -93,27 +93,27 @@ The **anchors** (one per entry, so that links are stable), the **Referred to by*
 <!--back--> *Referred to by (later entries):* [cycle](#cycle) (uses); [waiting policy](#waiting-policy) (uses); [core tuple](#core-tuple) (records) <!--/back-->
 
 <a id="cycle"></a>
-### cycle
-**Definition.** The agent's unit of [attention](#attention): one call of the language model on a **context** (what it is given besides its fixed instructions: its state of mind, the state of the environment as it sees it, its [goals](#goal) and [plans](#plan), the new percepts), the reading of the model's output, and the commitment of what it decided, as a whole or not at all (an **atomic cycle**).
+### cycle (also: turn)
+**Definition.** The agent's unit of [attention](#attention): one call of the language model on a **context** (what it is given besides its fixed instructions: its [mental flow state](#mental-flow-state), the state of the environment as it sees it, its [goals](#goal) and [plans](#plan), the new percepts), the reading of the model's output, and the commitment of what it decided, as a whole or not at all (an **atomic cycle**).
 **Relations.** part of: agent; uses: percept, action.
-**Code.** the log's `=== cycle N ===`, `AgentArchitecture`.
+**Code.** the log's `=== cycle N ===`, `AgentArchitecture`. The prompt and the DevL messages say *turn*.
 **See.** FABER-PRINCIPLES P10, P12.
 **Status.** built.
-<!--back--> *Referred to by (later entries):* [state of mind](#state-of-mind) (produced by); [context](#context) (part of); [harness](#harness) (runs); [mental flow](#mental-flow) (produced by); [deafness](#deafness) (arises from); [attention](#attention) (limited by); [plan](#plan) (written in); [intention changes](#intention-changes) (produced by); [reasoning](#reasoning) (kind of); [interrupt](#interrupt) (ends); [resource](#resource) (spent by); [call limits](#call-limits) (bound); [scorers](#scorers) (read) <!--/back-->
+<!--back--> *Referred to by (later entries):* [mental flow state](#mental-flow-state) (produced by); [context](#context) (part of); [harness](#harness) (runs); [mental flow](#mental-flow) (produced by); [deafness](#deafness) (arises from); [attention](#attention) (limited by); [plan](#plan) (written in); [intention changes](#intention-changes) (produced by); [reasoning](#reasoning) (kind of); [interrupt](#interrupt) (ends); [resource](#resource) (spent by); [call limits](#call-limits) (bound); [scorers](#scorers) (read) <!--/back-->
 
-<a id="state-of-mind"></a>
-### state of mind
-**Definition.** The agent's own narrative of where it stands, written in each cycle and carried to the next.
+<a id="mental-flow-state"></a>
+### mental flow state (also: state of mind)
+**Definition.** The agent's own narrative of where it stands, written in each cycle and carried to the next: the text part of the [mental flow](#mental-flow). The prompts of the first core, v2a and v2b call it STATE OF MIND; the revised v2 (R2.20) calls it MENTAL FLOW STATE, the paper's term.
 **Relations.** produced by: cycle.
-**Not.** the computation of the cycle: it may be a partial, even after-the-fact, account (FABER-PRINCIPLES C1).
-**Code.** `StateOfMind`, `<state_of_mind>`.
+**Not.** the computation of the cycle: it may be a partial, even after-the-fact, account (FABER-PRINCIPLES C1); and not the harness's record of goals and intentions (the [goal ledger](#goal-ledger)), which the paper calls the mechanical state of mind.
+**Code.** `StateOfMind` (the class keeps its name), `<state_of_mind>` (the first core, v2a, v2b), `<mental_flow_state>` (the revised v2; the parser reads both), `MentalFlowTerms`.
 **Status.** built.
 <!--back--> *Referred to by (later entries):* [context](#context) (contains); [mental flow](#mental-flow) (produced by) <!--/back-->
 
 <a id="context"></a>
 ### context
-**Definition.** What the model is given in a cycle besides its fixed instructions: the state of mind, the state of the environment as the agent sees it (the artifacts available and watched, with their current properties), its [goals](#goal) and [plans](#plan), the new percepts, the operations in flight and, when the corresponding mechanisms are on, further blocks (the [clock](#clock), the [reflex notices](#reflex-notice), the [candidates](#candidate)).
-**Relations.** part of: cycle; contains: state of mind, percept.
+**Definition.** What the model is given in a cycle besides its fixed instructions: the [mental flow state](#mental-flow-state), the state of the environment as the agent sees it (the artifacts available and watched, with their current properties), its [goals](#goal) and [plans](#plan), the new percepts, the operations in flight and, when the corresponding mechanisms are on, further blocks (the [clock](#clock), the [reflex notices](#reflex-notice), the [candidates](#candidate)).
+**Relations.** part of: cycle; contains: mental flow state, percept.
 **Code.** `AgentArchitecture.assembleContext`.
 **Status.** built.
 <!--back--> *Referred to by (later entries):* [ONGOING INTENTIONS](#ongoing-intentions) (part of); [reflex notice](#reflex-notice) (part of); [clock](#clock) (part of) <!--/back-->
@@ -132,14 +132,14 @@ The **anchors** (one per entry, so that links are stable), the **Referred to by*
 **Definition.** The job the agent was designed for, as its owners state it: what it is for and whom it serves, where its work stops, what it must keep doing without being asked, what it may decide alone, what matters more when two things conflict, and how fast it must work. It is given to the agent, not learned by it, and it is the same in every phase of the agent's life.
 **Relations.** constrains: agent.
 **Not.** a task; a role (reserved for the organisational layer); MOISE's "mission", a set of goals of a social scheme (the mapping comes with the organisational layer).
-**Code.** to come: `MissionArtifact`, `mission-01`, `mission.json`.
+**Code.** `MissionArtifact` (in `faber.environment`), the artifact `mission-01`, `mission.json` in a project's folder, `--mission=toy|inline|none` in the decision scenarios, the overlays `mission` and `mission-inline`; in a DevL run it is provisioned only under the core prompt v2 (a project needs a `mission.json` to run under v2).
 **See.** MISSION-LAYER.
-**Status.** decided.
-<!--back--> *Referred to by (later entries):* [task](#task) (belongs to); [task type](#task-type) (named by); [purpose](#purpose) (part of); [stakeholders](#stakeholders) (part of); [boundary](#boundary) (part of); [authority](#authority) (part of); [duty](#duty) (part of); [priorities](#priorities) (part of); [service level](#service-level) (part of); [escalation](#escalation) (part of); [digest](#digest) (summarises); [mission release](#mission-release) (changes); [deny by default](#deny-by-default) (protects); [organisational layer](#organisational-layer) (will extend); [deliberation](#deliberation) (uses); [playbook](#playbook) (refers to); [purpose knowledge](#purpose-knowledge) (lives in); [single-home rule](#single-home-rule) (applies to); [DevL](#devl) (serves); [release candidate](#release-candidate) (made of); [learning](#learning) (concerns); [assessment](#assessment) (measures); [operation phase](#operation-phase) (concerns); [learning goal](#learning-goal) (refers to); [coverage matrix](#coverage-matrix) (covers); [project](#project) (supplies) <!--/back-->
+**Status.** built (the artifact, its provisioning and the placements; the duties seeded as goals, increment I3; the mission named in the core prompt v2 and in the v2 DevL messages); not yet run on a real model.
+<!--back--> *Referred to by (later entries):* [task](#task) (belongs to); [task type](#task-type) (named by); [purpose](#purpose) (part of); [stakeholders](#stakeholders) (part of); [boundary](#boundary) (part of); [authority](#authority) (part of); [duty](#duty) (part of); [priorities](#priorities) (part of); [service level](#service-level) (part of); [escalation](#escalation) (part of); [digest](#digest) (summarises); [mission release](#mission-release) (changes); [deny by default](#deny-by-default) (protects); [organisational layer](#organisational-layer) (will extend); [deliberation](#deliberation) (uses); [playbook](#playbook) (refers to); [purpose knowledge](#purpose-knowledge) (lives in); [single-home rule](#single-home-rule) (applies to); [DevL](#devl) (serves); [release candidate](#release-candidate) (made of); [learning](#learning) (concerns); [assessment](#assessment) (measures); [operation phase](#operation-phase) (concerns); [learning goal](#learning-goal) (refers to); [curriculum](#curriculum) (refers to); [coverage matrix](#coverage-matrix) (covers); [project](#project) (supplies) <!--/back-->
 
 <a id="workspace"></a>
 ### workspace
-**Definition.** The registry of the artifacts of an environment, of their types and manuals; the block of the context that shows it begins with the [life phase](#life-phase).
+**Definition.** The registry of the artifacts of an environment, of their types and manuals; the block of the context that shows it begins, in a [learning](#learning) run, with the [life phase](#life-phase) (under the [core prompt](#core-prompt) v2 it is shown only there).
 **Relations.** part of: environment; registers: artifact, manual.
 **Code.** `Workspace`, the artifact `workspace-01` (`get_manual`, `create_artifact`).
 **Status.** built.
@@ -185,7 +185,7 @@ The **anchors** (one per entry, so that links are stable), the **Referred to by*
 
 <a id="notebook"></a>
 ### notebook
-**Definition.** The agent's working notes (an artifact with `write_note` and `read_note`). They are not carried from one [instance](#instance) to the next: the notebook starts empty (since the [materials](#materials) of version 9).
+**Definition.** The agent's working notes (an artifact with `write_note`, `append_note` and `read_note`): its memory beyond the last note of its [mental flow state](#mental-flow-state), for the life of one instance, like the local variables of a procedure that has not yet completed. They are not carried from one [instance](#instance) to the next: the notebook starts empty (since the [materials](#materials) of version 9).
 **Relations.** kind of: artifact.
 **Not.** the playbook.
 **Code.** `NotebookArtifact`.
@@ -194,8 +194,8 @@ The **anchors** (one per entry, so that links are stable), the **Referred to by*
 
 <a id="mental-flow"></a>
 ### mental flow
-**Definition.** The continuity of the agent's recorded state across cycles. Its consistency means that later cycles are conditioned on, and honour, what is recorded.
-**Relations.** produced by: cycle, state of mind.
+**Definition.** The continuity of the agent's recorded state across cycles; its narrative part is the [mental flow state](#mental-flow-state). Its consistency means that later cycles are conditioned on, and honour, what is recorded.
+**Relations.** produced by: cycle, mental flow state.
 **See.** FABER-PRINCIPLES P7; BOUNDED-RATIONALITY-MODEL.
 **Status.** built (the recording); consistency is checked only in part (FABER-PRINCIPLES C6).
 <!--back--> *Referred to by (later entries):* [mechanics](#mechanics) (contrasts with) <!--/back-->
@@ -274,30 +274,32 @@ The **anchors** (one per entry, so that links are stable), the **Referred to by*
 **Definition.** A task received and **not adopted**: either **declined** (refused, with a reason and where it should go) or **deferred** (kept for later, with a reason and what would bring it back). In BDI terms a desire.
 **Relations.** arises from: request, task; contrasts with: goal.
 **Not.** an intention: an intention is a commitment, a candidate is not.
-**Code.** to come: `candidates()`, a CANDIDATES block.
+**Code.** `IntentionLedger.candidates()`, the CANDIDATES block of the context, `CandidatesMode`, `-Dfaber.candidates`, `--candidates`, the overlay `candidates`.
 **See.** FABER-PRINCIPLES P2.
-**Status.** decided.
-<!--back--> *Referred to by (later entries):* [decline](#decline) (produces); [defer](#defer) (produces); [goal status](#goal-status) (uses); [deliberation](#deliberation) (produces); [no silent drop](#no-silent-drop) (uses) <!--/back-->
+**Status.** built (behind `--candidates`; not yet run on a real model).
+<!--back--> *Referred to by (later entries):* [decline](#decline) (produces); [defer](#defer) (produces); [goal status](#goal-status) (uses); [deliberation](#deliberation) (produces); [flag](#flag) (turns on); [no silent drop](#no-silent-drop) (uses) <!--/back-->
 
 <a id="decline"></a>
 ### decline
 **Definition.** Refusing to adopt a task, **saying why and where it should go**: a message to the requester, recorded as a declined candidate.
 **Relations.** produces: candidate.
+**Code.** the goal status `declined`, with a `reason` and a `route`; a warning in the log when no message to the user accompanies it.
 **See.** MISSION-LAYER §8.
-**Status.** decided.
+**Status.** built (behind `--candidates`).
 
 <a id="defer"></a>
 ### defer (also: deferred)
 **Definition.** Keeping a task as a candidate for later, with a reason and what would bring it back.
 **Relations.** produces: candidate.
-**Status.** decided.
+**Code.** the goal status `deferred`, with a `reason` and a `revisit`; promoted by `ongoing` and a plan.
+**Status.** built (behind `--candidates`).
 
 <a id="goal-status"></a>
 ### goal status
-**Definition.** Where a goal stands: ongoing (adopted), achieved, or dropped (no longer pursued), today; [declined](#decline) and [deferred](#defer) to come. The model can write `achieved` and `dropped`; `ongoing` only to promote a deferred goal (to come).
+**Definition.** Where a goal stands: ongoing (adopted), achieved, dropped (no longer pursued) and, with candidates on, [declined](#decline) and [deferred](#defer). The model can write `achieved` and `dropped`; with candidates on also `declined` and `deferred`, and `ongoing` only to promote a deferred goal.
 **Relations.** classifies: goal; uses: candidate.
 **Code.** `GoalStatus`.
-**Status.** built (three values); decided (the rest, increment I1).
+**Status.** built (five values; the last two, and `ongoing`, behind `--candidates`).
 <!--back--> *Referred to by (later entries):* [abort](#abort) (recorded as) <!--/back-->
 
 <a id="intention"></a>
@@ -320,10 +322,10 @@ The **anchors** (one per entry, so that links are stable), the **Referred to by*
 
 <a id="seed-goal"></a>
 ### seed goal
-**Definition.** The goal an agent is spawned with: an id and a description only, never a kind or a plan. This is a deliberate commitment: if the kind is ambiguous, the fault lies with the description.
+**Definition.** The goal an agent is spawned with: the first goal it is given, handed to it when it is launched (a parameter of the launch), not asked of it in a message. Exactly one; an id and a description only, never a kind or a plan. It may be a standing goal or a first piece of work. This is a deliberate commitment: if the kind is ambiguous, the fault lies with the description. The prompt defines it under Your mission (R2.25); whether the mission may state a default seed goal is an open question.
 **Relations.** kind of: goal; given to: agent.
 **Code.** `SeedGoal`.
-**Status.** built (one); decided (generalised to the request and the duties).
+**Status.** built (the seed goal, and the duties seeded with it, increment I3); the request side is the candidate mechanism (built behind a flag).
 <!--back--> *Referred to by (later entries):* [duty](#duty) (seeded as) <!--/back-->
 
 <a id="sub-goal"></a>
@@ -345,6 +347,7 @@ The **anchors** (one per entry, so that links are stable), the **Referred to by*
 **Definition.** The harness's records of the goals (identity, parent, kind, status) and of the intentions (plan, what it waits on, how reactive it is, how far it has thought).
 **Relations.** records: goal, intention; part of: harness.
 **Code.** `GoalLedger`, `IntentionLedger`.
+**See.** the paper's mechanical state of mind: the harness's record of goals and intentions, against the model's mental flow state (R2.20).
 **Status.** built.
 
 <a id="ongoing-intentions"></a>
@@ -361,15 +364,16 @@ The **anchors** (one per entry, so that links are stable), the **Referred to by*
 ### purpose
 **Definition.** One or two sentences: what the agent is for, and for whom. The mission's first field.
 **Relations.** part of: mission.
-**Code.** to come: `purpose` in `mission.json`; the project slot `jobSummary` is to be generated from it.
-**Status.** decided.
+**Code.** `purpose` in `mission.json`; the instantiation message says from it what the agent was prepared for (R2.35: the project slot `jobSummary`, a second statement of the purpose, was deleted).
+**Status.** built.
 
 <a id="stakeholders"></a>
 ### stakeholders
 **Definition.** Whom the agent serves, who owns the job, who is told.
 **Relations.** part of: mission.
 **Not.** who may ask or who may suspend a duty: those belong to the organisational layer.
-**Status.** decided.
+**Code.** `serves`, `owner` and `told` in `mission.json`.
+**Status.** built.
 
 <a id="scope"></a>
 ### scope
@@ -391,48 +395,55 @@ The **anchors** (one per entry, so that links are stable), the **Referred to by*
 ### boundary
 **Definition.** The mission's statement of what the agent is for (by reference to the kinds of task) and not for, and of what to do at the edge: decline, say why and where the request should go, or ask.
 **Relations.** part of: mission; refers to: task type; contrasts with: scope.
-**Status.** decided.
+**Code.** `in_scope` and `out_of_scope` in `mission.json`; the operation `boundary()`.
+**Status.** built.
 
 <a id="authority"></a>
 ### authority
 **Definition.** What the agent may decide alone **across all its work**, what it must confirm, and what it must never do.
 **Relations.** part of: mission; contrasts with: mandate.
 **Not.** the mandate, which belongs to one task type. Where both bound a task, the narrower wins.
-**Status.** decided.
+**Code.** `authority` in `mission.json`; the operation `authority()`.
+**Status.** built.
 
 <a id="duty"></a>
 ### duty (also: standing duty)
 **Definition.** An obligation that the mission gives the agent to sustain a condition or keep a watch over time, **whether or not anyone asks**. It holds without a request; it has no terminal state (it is held, revised, or released only by a new version of the mission); and it carries a [reactivity](#reactivity) level saying how fast the agent must respond to the events it concerns. In the agent's goals it is a maintenance goal, to be seeded from the mission when the agent is spawned (`duty-<id>`, with an id and a description only; the agent writes the kind, the plan and the reactivity).
 **Relations.** part of: mission; kind of: goal; contrasts with: task; given to: agent; seeded as: seed goal.
 **Not.** a task (requested, with a terminal state); a trigger (a mechanism a plan may use to serve a duty); a norm of the organisational layer. *Example:* acknowledge every alert on the building panel as soon as it is raised. *Fixed here:* it was used in four documents without a definition.
-**See.** MISSION-LAYER §2.
-**Status.** decided (the seeding is increment I3).
-<!--back--> *Referred to by (later entries):* [reactivity](#reactivity) (asked of); [trigger](#trigger) (may serve); [reflex](#reflex) (may serve) <!--/back-->
+**Code.** `duties` in `mission.json` (`id`, `text`, `when`, `reactivity`, `handling`); the operation `duties()`; `Agent.seedDuties`, `DutiesMode`, `-Dfaber.duties`; the log lines `[DUTY-COVERAGE]`.
+**See.** MISSION-LAYER §2; PROMPT-V2 §5.
+**Status.** built (the field and the operation; the seeding as goals with an id and a description, and the coverage check, behind `-Dfaber.duties`, which the core prompt v2 implies; not yet run on a real model). Without it, the agent adopts its duties itself, as the overlay `mission` says.
+<!--back--> *Referred to by (later entries):* [reactivity](#reactivity) (asked of); [trigger](#trigger) (may serve); [reflex](#reflex) (may serve); [flag](#flag) (turns on) <!--/back-->
 
 <a id="priorities"></a>
 ### priorities
 **Definition.** What wins when two things conflict (safety over speed).
 **Relations.** part of: mission; constrains: plan.
-**Status.** decided.
+**Code.** `priorities` in `mission.json`; the operation `priorities()`.
+**Status.** built.
 
 <a id="service-level"></a>
 ### service level
 **Definition.** How fast or how complete the mission asks work to be; the default for the terms of a goal when it states none.
 **Relations.** part of: mission; constrains: goal.
-**Status.** decided.
+**Code.** `service_levels` in `mission.json`; the operation `service_levels()`.
+**Status.** built (the field); decided (as defaults of a goal's envelope, increment I4).
 <!--back--> *Referred to by (later entries):* [resource envelope](#resource-envelope) (defaulted by) <!--/back-->
 
 <a id="escalation"></a>
 ### escalation
 **Definition.** The route to a person (whom, by which operation) for what the agent may not decide or may not do.
 **Relations.** part of: mission; uses: operation.
-**Status.** decided.
+**Code.** `escalation` in `mission.json`; the operation `escalation()`.
+**Status.** built.
 
 <a id="digest"></a>
 ### digest
 **Definition.** A short summary of an artifact kept as one of its observable properties, so that it appears in every context; for the mission, generated from its structured data, within a contract limit of about 800 characters.
 **Relations.** kind of: observable property; summarises: mission.
-**Status.** decided.
+**Code.** `MissionArtifact.Spec.digest()`, `MissionArtifact.DIGEST_LIMIT`.
+**Status.** built.
 
 <a id="mission-release"></a>
 ### mission release
@@ -447,7 +458,7 @@ The **anchors** (one per entry, so that links are stable), the **Referred to by*
 **Relations.** protects: mission; constrains: agent.
 **Not.** the grants of the organisational layer, which will later add the exceptions a role is entitled to.
 **See.** MISSION-LAYER §8.
-**Status.** decided.
+**Status.** built (as an instruction in the overlays `mission` and `mission-inline`; the harness does not enforce it); left out of the core prompt v2 for now, by decision (30 October), until behaviour with normal requests is good.
 
 <a id="organisational-layer"></a>
 ### organisational layer
@@ -510,9 +521,9 @@ The **anchors** (one per entry, so that links are stable), the **Referred to by*
 ### abort
 **Definition.** Giving up an intention because pursuing it is no longer possible; to be reported, with its reason, to whoever assigned the task.
 **Relations.** ends: intention; part of: execution; recorded as: goal status.
-**Code.** `DROPPED` (no reason today).
+**Code.** `DROPPED`, with a `reason` required when candidates are on.
 **See.** FABER-PRINCIPLES P6.
-**Status.** decided (the reason, increment I1).
+**Status.** built (the reason, behind `--candidates`).
 
 ---
 
@@ -546,7 +557,7 @@ The **anchors** (one per entry, so that links are stable), the **Referred to by*
 
 <a id="reflex-notice"></a>
 ### reflex notice
-**Definition.** The `[REFLEXES]` block of the context, telling the agent which reflex fired, on what, and which operation it started.
+**Definition.** The `[REFLEXES]` block of the context, telling the agent which reflex fired, on what, and which operation it started, and when a reflex is no longer armed because its goal's one trigger was replaced.
 **Relations.** part of: context; reports: reflex.
 **Status.** built.
 <!--back--> *Referred to by (later entries):* [settle](#settle) (serves); [no silent action](#no-silent-action) (uses) <!--/back-->
@@ -570,7 +581,7 @@ The **anchors** (one per entry, so that links are stable), the **Referred to by*
 **Definition.** The agent's own judgment, for a goal, of how reactive it must stay while it works on it: `low`, `normal` (the default), `high` or `critical`, with an optional statement of what to stay reactive to.
 **Relations.** part of: goal; expresses: reactivity.
 **Code.** `Reactivity`, `reactivity` in the entry.
-**Status.** built (behind `--bounded-flow`).
+**Status.** built (behind `--bounded-flow` in the first core; part of v2).
 <!--back--> *Referred to by (later entries):* [resource envelope](#resource-envelope) (uses); [bounded flow](#bounded-flow) (uses) <!--/back-->
 
 <a id="reactivity-levels"></a>
@@ -623,7 +634,7 @@ The **anchors** (one per entry, so that links are stable), the **Referred to by*
 **Definition.** The name of the prompt [overlay](#overlay) and of the flag that give the agent steps of reasoning and the reactivity cue.
 **Relations.** uses: reasoning, reactivity cue.
 **Code.** the overlay `bounded-flow`, `--bounded-flow`.
-**Status.** built (behind the flag).
+**Status.** built (behind the flag in the first core; in the core prompt v2 it is two sections, *reasoning in steps* and *reactivity*, implied by the reasoning flag); not yet run on a real model.
 
 ---
 
@@ -658,8 +669,8 @@ The **anchors** (one per entry, so that links are stable), the **Referred to by*
 ### curated artifact
 **Definition.** An artifact kept by humans (owners, experts), not by the agent: **versioned**, **read-only** for the agent, with a **`propose`** channel (the agent suggests a change, with evidence; it does not write one) and **`changes_since(version)`** (what changed since a version the agent knows).
 **Relations.** kind of: artifact; contrasts with: playbook.
-**Code.** the domain model, the task library; to come: the mission.
-**Status.** built (model, library); decided (mission).
+**Code.** the domain model, the task library, the mission.
+**Status.** built.
 <!--back--> *Referred to by (later entries):* [consult, do not delegate](#consult-do-not-delegate) (applies to) <!--/back-->
 
 <a id="domain-knowledge"></a>
@@ -692,7 +703,7 @@ The **anchors** (one per entry, so that links are stable), the **Referred to by*
 **Definition.** What the agent is for as a whole. Its home is the mission.
 **Relations.** lives in: mission; contrasts with: given task knowledge.
 **See.** MISSION-LAYER.
-**Status.** decided.
+**Status.** built.
 
 <a id="single-home-rule"></a>
 ### single-home rule
@@ -730,7 +741,7 @@ The **anchors** (one per entry, so that links are stable), the **Referred to by*
 **Relations.** made of: playbook, domain model, task library, mission, manual.
 **Not.** a mind.
 **Code.** `PlaybookSnapshot`.
-**Status.** built; decided (the mission in it).
+**Status.** built (the mission is in it when a project has one).
 <!--back--> *Referred to by (later entries):* [instance](#instance) (made from); [lineage](#lineage) (records); [consolidation](#consolidation) (produces); [promotion](#promotion) (concerns) <!--/back-->
 
 <a id="instance"></a>
@@ -744,15 +755,16 @@ The **anchors** (one per entry, so that links are stable), the **Referred to by*
 ### learning (also: learning phase)
 **Definition.** The phase in which one agent, in a safe copy of the world and with support that fades, becomes competent at its mission and writes its playbook. Nothing is assessed.
 **Relations.** part of: DevL; produces: playbook; concerns: mission.
+**Code.** the overlay `learning-phase` (the story of the process, told only to a learning run, under the core prompt v2), `LifePhase.LEARNING`.
 **Status.** built.
-<!--back--> *Referred to by (later entries):* [life phase](#life-phase) (names); [stage](#stage) (part of); [tutor](#tutor) (part of) <!--/back-->
+<!--back--> *Referred to by (later entries):* [life phase](#life-phase) (names); [stage](#stage) (part of); [tutor](#tutor) (part of); [tutor channel](#tutor-channel) (part of); [learning process](#learning-process) (part of); [learning completion](#learning-completion) (ends) <!--/back-->
 
 <a id="assessment"></a>
 ### assessment (also: assessment phase)
 **Definition.** The phase in which a fresh instance is measured across the mission, on cases it has not seen, without help, in a simulated world and told so. Today: A1 and A2a.
 **Relations.** part of: DevL; measures: instance, playbook, mission.
 **Status.** built (the task and staleness rows); decided (the rest).
-<!--back--> *Referred to by (later entries):* [life phase](#life-phase) (names); [formative assessment](#formative-assessment) (part of); [staleness recovery](#staleness-recovery) (part of); [coverage matrix](#coverage-matrix) (structures); [case](#case) (part of) <!--/back-->
+<!--back--> *Referred to by (later entries):* [life phase](#life-phase) (names); [acceptance](#acceptance) (follows); [formative assessment](#formative-assessment) (part of); [staleness recovery](#staleness-recovery) (part of); [coverage matrix](#coverage-matrix) (structures); [case](#case) (part of) <!--/back-->
 
 <a id="operation-phase"></a>
 ### operation phase
@@ -764,7 +776,7 @@ The **anchors** (one per entry, so that links are stable), the **Referred to by*
 
 <a id="life-phase"></a>
 ### life phase
-**Definition.** The first line of the workspace block (`life phase: learning`, `assessment` or `operation`), set by the designers and truthful.
+**Definition.** The first line of the workspace block (`life phase: learning`, `assessment` or `operation`), set by the designers and truthful. Under the [core prompt](#core-prompt) v2 it is shown only in a learning run, where the [overlay](#overlay) `learning-phase` explains it; in an assessment or operation run the stage message says what is going on.
 **Relations.** part of: workspace; names: learning, assessment, operation phase.
 **Code.** `LifePhase`.
 **Status.** built.
@@ -773,6 +785,7 @@ The **anchors** (one per entry, so that links are stable), the **Referred to by*
 ### stage
 **Definition.** A unit of the learning phase with a **learning goal** (what the stage is for; a part of the mission to learn); support fades from stage to stage.
 **Relations.** part of: learning.
+**Code.** the messages `stage1`, `stage2`, `stage3`.
 **Status.** built.
 <!--back--> *Referred to by (later entries):* [learning goal](#learning-goal) (part of) <!--/back-->
 
@@ -780,20 +793,77 @@ The **anchors** (one per entry, so that links are stable), the **Referred to by*
 ### learning goal
 **Definition.** What a stage is for. *Fixed here:* a part of the mission to learn (a kind of task, a duty, the boundary, an authority limit, a priority, a service level).
 **Relations.** part of: stage; refers to: mission.
-**Status.** decided.
+**Code.** the stage messages of the v2 set say *Its learning goal: …* (`stage1` to `stage3`).
+**Status.** built (named in the v2 stage messages; written by hand for now, not yet derived from the mission's parts); decided (the derivation).
+<!--back--> *Referred to by (later entries):* [curriculum](#curriculum) (refers to) <!--/back-->
 
 <a id="tutor"></a>
 ### tutor
-**Definition.** A transient authority, reachable through an artifact in the learning phase: it explains, advises, gives hints, and fades. It points to the domain model and the mission and does not tell what is out of scope.
-**Relations.** part of: learning; kind of: artifact.
-**Code.** `TutorArtifact`.
-**Status.** built; decided (the mission).
+**Definition.** The persona that shepherds the agent in the learning phase: a script, a human at the console, later perhaps another agent. A transient authority: it explains, advises, gives hints, and fades. It points to the domain model and the mission and does not tell what is out of scope. It is reached through the [tutor channel](#tutor-channel).
+**Relations.** part of: learning.
+**Not.** the artifact through which it is reached (the tutor channel), and not an assessor: nothing is assessed in a learning run.
+**Code.** a scripted responder, or a human at the console (`--tutor`); another agent is not built.
+**Status.** built (scripted; a human at the console); decided (the mission).
+<!--back--> *Referred to by (later entries):* [tutor channel](#tutor-channel) (reaches); [tutor channel](#tutor-channel) (contrasts with) <!--/back-->
+
+<a id="tutor-channel"></a>
+### tutor channel
+**Definition.** The artifact through which the [tutor](#tutor) is reached in the learning phase: an `ask(question)` operation whose availability is a scaffold that fades by stage (full answers, hints only, none), as it is none in assessment and operation; every exchange is logged with the stage it happened in.
+**Relations.** kind of: artifact; part of: learning; reaches: tutor; contrasts with: tutor.
+**Code.** `TutorChannelArtifact`, instantiated as `tutor-channel-01` (type `TutorChannel`); named so in R2.31.
+**Status.** built.
+<!--back--> *Referred to by (later entries):* [learning style](#learning-style) (constrains) <!--/back-->
+
+<a id="learning-process"></a>
+### learning process
+**Definition.** What a learning run is made of: the invariants of the framework, a [learning style](#learning-style) and a [curriculum](#curriculum), run over an environment; it ends by handing a [playbook](#playbook) over ([learning completion](#learning-completion)).
+**Relations.** part of: learning.
+**See.** `LEARNING-PROCESS.md`.
+**Status.** built as one hard-wired process (the pilot's); decided (a first-class description, R2.28).
+<!--back--> *Referred to by (later entries):* [learning style](#learning-style) (part of); [curriculum](#curriculum) (part of) <!--/back-->
+
+<a id="learning-style"></a>
+### learning style
+**Definition.** The way a learning run is conducted: how the [seed goal](#seed-goal) is formulated, how the interaction through the [tutor channel](#tutor-channel) is carried out, and how and when the run is completed and the playbook handed over. A few predefined styles share one interface; each lives in its own package (`faber.devl.learnstyle.<style>`), the parts they share in `faber.devl.learnstyle`.
+**Relations.** part of: learning process; constrains: tutor channel.
+**Not.** the content of practice (the curriculum), and not what is assessed: assessment is defined on the mission and does not depend on the style.
+**Code.** the pilot's style (scripted stages) is `faber.devl.learnstyle.scriptedstages.ScriptedStages` (R2.32); what styles share is in `faber.devl.learnstyle` (`Stage`, `Feedback`, `StageCompletion`, `DebriefCompletion`, `TutorChannelArtifact`); `LearningRun` still calls the pilot's style explicitly (a selection comes with a second style).
+**Status.** decided (one interface, an initial set of four styles, the package layout: R2.28); not built.
+<!--back--> *Referred to by (later entries):* [learning design](#learning-design) (refers to) <!--/back-->
+
+<a id="curriculum"></a>
+### curriculum
+**Definition.** What is practised in a learning run: the learning goals of its stages, which are parts of the mission to learn, and the occasions that practise them. Owned by the [project](#project), and independent of the [learning style](#learning-style): the same curriculum can be presented in a scripted plan, in a dialogue or as free practice.
+**Relations.** part of: learning process; refers to: learning goal, mission.
+**Status.** built as the stages and workloads of a case; decided (stages whose goals are the parts of the mission: not built).
+<!--back--> *Referred to by (later entries):* [learning design](#learning-design) (refers to) <!--/back-->
+
+<a id="learning-design"></a>
+### learning design
+**Definition.** The developers' specification of how a learning run is conducted for one [project](#project): the [learning style](#learning-style), by id, and its parameters: the [curriculum](#curriculum), the support schedule of the tutor channel, the completion rule, the hand-over of the playbook, and the tutor persona. Data written by the project's developers and experts and versioned with the [project](#project); read by the style's code, never by the learning agent.
+**Relations.** refers to: learning style, curriculum.
+**Status.** decided (the name and the notion, R2.30); not built: today its parts are scattered (the stage structure and the support schedule in the pilot's style, `ScriptedStages`; the workloads and phrases in the case; the stage messages in the materials).
+
+<a id="learning-completion"></a>
+### learning completion
+**Definition.** The moment a learning run ends and hands a candidate over, by the rule of its [learning style](#learning-style) (a plan exhausted, a declaration, a claim, a plateau). It says nothing about whether the candidate is good enough: that is [acceptance](#acceptance).
+**Relations.** ends: learning.
+**Code.** in the pilot a stage ends when its queue is empty and the agent has reported (`StageCompletion`), and the run ends after the last stage by writing the playbook snapshot.
+**Status.** built (by the exhaustion of a plan); decided (a run whose seed goal is an achievement closes when it is achieved: not built).
+<!--back--> *Referred to by (later entries):* [acceptance](#acceptance) (contrasts with) <!--/back-->
+
+<a id="acceptance"></a>
+### acceptance
+**Definition.** The decision that a candidate is good enough to be put to work. It is taken only by assessment (formative rounds, then a summative one), never by the learning run or its style.
+**Relations.** follows: assessment; contrasts with: learning completion.
+**Status.** decided (`LIFECYCLE.md`); the rounds are built in part.
 
 <a id="lineage"></a>
 ### lineage
 **Definition.** A candidate's record: its parent, the round, what was assessed and how it went, whether it was revised, whether the gate passed, and the versions of the model and the library it was learned against (and, to come, the mission's).
 **Relations.** records: release candidate.
-**Status.** built; decided (the mission's version).
+**Code.** the `environment` of a snapshot, with a `mission` record (id, version, hash).
+**Status.** built (with the mission's version when a project has a mission).
 
 <a id="consolidation"></a>
 ### consolidation
@@ -834,7 +904,7 @@ The **anchors** (one per entry, so that links are stable), the **Referred to by*
 
 <a id="project"></a>
 ### project
-**Definition.** The application of DevL to a domain: its folder (`projects/<project>/`), its business system and workloads, its `project.json`, domain model, task library and, to come, `mission.json`.
+**Definition.** The application of DevL to a domain: its folder (`projects/<project>/`), its business system and workloads, its `project.json`, domain model, task library and, optionally, `mission.json`.
 **Relations.** applies: DevL; supplies: domain model, task library, mission.
 **Code.** `CaseData`, `DevlCase` (the class keeps its name).
 **Status.** decided (the word).
@@ -861,9 +931,9 @@ The **anchors** (one per entry, so that links are stable), the **Referred to by*
 
 <a id="materials-version"></a>
 ### materials version
-**Definition.** The counter of the materials, recorded in logs and snapshots so that a change in what the agent was given is not mistaken for a change in what it did. Currently 9; the mission and the prompt bump take it to 10 (or 10 and 11).
+**Definition.** The counter of the materials, recorded in logs and snapshots so that a change in what the agent was given is not mistaken for a change in what it did. 10a is the only set (R2.35: the first core's set, 9a, was retired with the first core's DevL path); a run says it in its header. A change to the set bumps its version; a letter marks a revision of names that changed no behaviour (R2.31: the tutor channel).
 **Relations.** counts: materials.
-**Code.** `DevlRunner.MATERIALS_VERSION`.
+**Code.** `DevlSession.MATERIALS_VERSION` (10a).
 **Status.** built.
 <!--back--> *Referred to by (later entries):* [materials bump](#materials-bump) (changes) <!--/back-->
 
@@ -873,14 +943,15 @@ The **anchors** (one per entry, so that links are stable), the **Referred to by*
 
 <a id="core-prompt"></a>
 ### core prompt (also: system prompt)
-**Definition.** `system-prompt.md`: the framework's static, domain-free, hash-pinned prompt (64,007 characters).
+**Definition.** The framework's static, domain-free system prompt. There are two cores: the **first core** (`system-prompt.md`, 64,007 characters, hash-pinned and kept for comparison) and **v2** (`system-prompt-v2.md`), an *operational core* that tells the agent nothing of the process and goes from the concepts to the details (an overview of the concepts, what the agent is given each turn, the rules and details, the output); the same text in a flat order is kept, unchanged, as **v2a**, to test whether the order matters. A learning run adds an [overlay](#overlay).
 **Relations.** part of: materials; serves: agent.
-**Status.** built.
+**See.** PROMPT-V2.
+**Status.** built (the first core; v2; v2a); v2 not yet run on a real model.
 <!--back--> *Referred to by (later entries):* [overlay](#overlay) (extends); [materials bump](#materials-bump) (changes) <!--/back-->
 
 <a id="overlay"></a>
 ### overlay
-**Definition.** A short text appended to the core prompt for a condition or a flag, chosen by name and combinable with `+` (`act-and-observe`, `deliberate-stepwise`, `record-what-arrives`, `clock-lines`, `bounded-flow`, `reflex`).
+**Definition.** A short text appended to the core prompt for a condition or a flag, chosen by name and combinable with `+` (`act-and-observe`, `deliberate-stepwise`, `record-what-arrives`, `clock-lines`, `bounded-flow`, `reflex`, `candidates`, `mission`, `mission-inline`, `learning-phase`).
 **Relations.** extends: core prompt.
 **Status.** built.
 <!--back--> *Referred to by (later entries):* [materials bump](#materials-bump) (folds in); [condition](#condition) (uses) <!--/back-->
@@ -894,15 +965,15 @@ The **anchors** (one per entry, so that links are stable), the **Referred to by*
 <a id="flag"></a>
 ### flag
 **Definition.** A switch that turns a mechanism on, a `-D` property or a `--` option on a main; off by default, so that the older scenarios stay comparable.
-**Relations.** turns on: reflex, reasoning, clock.
+**Relations.** turns on: reflex, reasoning, clock, candidate, duty.
 **Status.** built.
 <!--back--> *Referred to by (later entries):* [condition](#condition) (uses) <!--/back-->
 
 <a id="decision-scenarios"></a>
 ### decision scenarios (also: Delib)
-**Definition.** The room-choice scenarios T0 (trivial), T1 and T2 (comparison and interrupt), T3 (withdrawal), T4 (deadline in seconds), T5 (pure thinking), T6 (T5 with an alert), T7 (T4 with a clock-time deadline).
+**Definition.** The room-choice scenarios T0 (trivial), T1 and T2 (comparison and interrupt), T3 (withdrawal), T4 (deadline in seconds), T5 (pure thinking), T6 (T5 with an alert), T7 (T4 with a clock-time deadline), T8 (the revision probe: T5, in which the requester corrects the headcount after the first choice is refused).
 **Relations.** exercises: agent, deliberation, reactivity.
-**Code.** `DelibScenario`, the `Delib*Main` classes.
+**Code.** `DelibScenario`, the `Delib*Main` classes; `tools/smoke_check.py` reads them as a basic regression check (APPLYING §0a).
 **Status.** built.
 
 <a id="condition"></a>
@@ -923,7 +994,7 @@ The **anchors** (one per entry, so that links are stable), the **Referred to by*
 
 <a id="core-tuple"></a>
 ### core tuple
-**Definition.** ⟨W, G, A, J⟩: for each action, W the beliefs it rests on, G the goal it serves, A the action, J its justification, made of a [justification relation](#justification-relation) and a belief. The reflex's firing is in the log and not yet in the trace.
+**Definition.** ⟨W, G, A, J⟩: for each action, W the beliefs it rests on, G the goal it serves, A the action, J its justification, made of a [justification relation](#justification-relation) and a belief. The reflex's firing is a tuple in the trace, with its provenance in the log.
 **Relations.** records: action, goal.
 **Code.** `CoreTuple`, `TupleExtractor`.
 **Status.** built.
@@ -944,7 +1015,7 @@ The **anchors** (one per entry, so that links are stable), the **Referred to by*
 
 <a id="trigger-fidelity"></a>
 ### trigger fidelity
-**Definition.** The check that a trigger whose condition was met was addressed by the agent. It does not yet know about reflexes.
+**Definition.** The check that a trigger whose condition was met was addressed: by the agent, or by a reflex that acted on it.
 **Relations.** checks: trigger; part of: harness.
 **Status.** built.
 
@@ -962,7 +1033,7 @@ The **anchors** (one per entry, so that links are stable), the **Referred to by*
 ### no silent drop
 **Definition.** A request is adopted, declined with a reason, or deferred; none vanishes.
 **Relations.** applies to: request; uses: candidate.
-**Status.** decided (increment I1).
+**Status.** built (behind `--candidates`).
 
 <a id="record-what-arrives"></a>
 ### record what arrives
@@ -987,7 +1058,7 @@ The **anchors** (one per entry, so that links are stable), the **Referred to by*
 |---|---|
 | deliberation | only for adoption; the multi-cycle working-out is reasoning (retired as the name of the object, the flag and the log line) |
 | operation | only for what an artifact does; the third phase of an agent's life is the *operation phase* |
-| job | ordinary language; where it means what the agent was built for, say mission; `jobSummary` is to be generated from the purpose |
+| job | ordinary language; where it means what the agent was built for, say mission |
 | case | only for an assessment or practice instance; the application of DevL is a project |
 | role | reserved for the organisational layer |
 | mission | in our sense (the job); not MOISE's |
@@ -1008,6 +1079,6 @@ The **anchors** (one per entry, so that links are stable), the **Referred to by*
 
 ## Index (term — section)
 
-[**abort**](#abort) — D · [**action**](#action) — A · [**adoption**](#adoption) — D · [**agent**](#agent) — A · [**artifact**](#artifact) — A · [**assessment**](#assessment) — G · assessment phase → [*assessment*](#assessment) — G · [**attention**](#attention) — A · [**authority**](#authority) — C · battery → [*condition*](#condition) — H · [**boundary**](#boundary) — C · [**bounded flow**](#bounded-flow) — E · [**call limits**](#call-limits) — E · [**candidate**](#candidate) — B · [**case**](#case) — G · cell → [*condition*](#condition) — H · [**clock**](#clock) — E · coherence → [*well-formedness*](#well-formedness) — I · [**commitments honoured or released**](#commitments-honoured-or-released) — J · [**condition**](#condition) — H · [**consolidation**](#consolidation) — G · [**consult, do not delegate**](#consult-do-not-delegate) — F · [**context**](#context) — A · [**core prompt**](#core-prompt) — H · [**core tuple**](#core-tuple) — I · [**coverage matrix**](#coverage-matrix) — G · [**curated artifact**](#curated-artifact) — F · [**cycle**](#cycle) — A · [**deafness**](#deafness) — A · [**decision scenarios**](#decision-scenarios) — H · [**decline**](#decline) — B · [**defer**](#defer) — B · deferred → [*defer*](#defer) — B · Delib → [*decision scenarios*](#decision-scenarios) — H · [**deliberation**](#deliberation) — D · [**deny by default**](#deny-by-default) — C · desire → [*candidate*](#candidate) — B · developmental learning → [*DevL*](#devl) — G · [**DevL**](#devl) — G · [**digest**](#digest) — C · [**domain knowledge**](#domain-knowledge) — F · [**domain model**](#domain-model) — F · [**duty**](#duty) — C · [**environment**](#environment) — A · [**escalation**](#escalation) — C · [**evolution**](#evolution) — G · [**execution**](#execution) — D · Faber agent → [*agent*](#agent) — A · [**flag**](#flag) — H · focus → [*observed artifact*](#observed-artifact) — A · [**forced observation**](#forced-observation) — A · [**formative assessment**](#formative-assessment) — G · fresh instance → [*instance*](#instance) — G · [**given task knowledge**](#given-task-knowledge) — F · [**goal**](#goal) — B · [**goal kind**](#goal-kind) — B · [**goal ledger**](#goal-ledger) — B · [**goal status**](#goal-status) — B · [**harness**](#harness) — A · [**instance**](#instance) — G · [**intention**](#intention) — B · [**intention changes**](#intention-changes) — B · intention ledger → [*goal ledger*](#goal-ledger) — B · [**interrupt**](#interrupt) — E · [**item**](#item) — G · [**justification relation**](#justification-relation) — I · kind of task → [*task type*](#task-type) — B · [**learned task knowledge**](#learned-task-knowledge) — F · [**learning**](#learning) — G · [**learning goal**](#learning-goal) — G · learning phase → [*learning*](#learning) — G · [**life phase**](#life-phase) — G · [**lineage**](#lineage) — G · [**mandate**](#mandate) — C · [**manual**](#manual) — A · [**materials**](#materials) — G · [**materials bump**](#materials-bump) — H · [**materials version**](#materials-version) — G · [**means-end reasoning**](#means-end-reasoning) — D · [**mechanical log**](#mechanical-log) — A · [**mechanics**](#mechanics) — A · [**mental flow**](#mental-flow) — A · [**mission**](#mission) — A · [**mission release**](#mission-release) — C · [**no silent action**](#no-silent-action) — J · [**no silent drop**](#no-silent-drop) — J · [**notebook**](#notebook) — A · [**observable property**](#observable-property) — A · [**observed artifact**](#observed-artifact) — A · [**ONGOING INTENTIONS**](#ongoing-intentions) — B · [**operation**](#operation) — A · [**operation phase**](#operation-phase) — G · [**organisational layer**](#organisational-layer) — C · [**overlay**](#overlay) — H · pending trigger → [*trigger*](#trigger) — E · [**percept**](#percept) — A · [**plan**](#plan) — B · [**playbook**](#playbook) — F · predictive sufficiency → [*well-formedness*](#well-formedness) — I · [**priorities**](#priorities) — C · [**project**](#project) — G · [**promotion**](#promotion) — G · [**purpose**](#purpose) — C · [**purpose cue**](#purpose-cue) — A · [**purpose knowledge**](#purpose-knowledge) — F · [**reactivity**](#reactivity) — E · [**reactivity cue**](#reactivity-cue) — E · [**reactivity levels**](#reactivity-levels) — E · [**reasoning**](#reasoning) — D · [**reconsideration**](#reconsideration) — D · [**record what arrives**](#record-what-arrives) — J · [**reflex**](#reflex) — E · [**reflex notice**](#reflex-notice) — E · regression → [*staleness recovery*](#staleness-recovery) — G · [**release candidate**](#release-candidate) — G · [**request**](#request) — B · [**resource**](#resource) — E · [**resource envelope**](#resource-envelope) — E · [**scope**](#scope) — C · [**scorers**](#scorers) — H · [**seed goal**](#seed-goal) — B · self knowledge → [*learned task knowledge*](#learned-task-knowledge) — F · [**service level**](#service-level) — C · [**settle**](#settle) — E · [**signal**](#signal) — A · [**single-home rule**](#single-home-rule) — F · [**stage**](#stage) — G · [**stakeholders**](#stakeholders) — C · [**staleness recovery**](#staleness-recovery) — G · standing duty → [*duty*](#duty) — C · [**state of mind**](#state-of-mind) — A · step of reasoning → [*reasoning*](#reasoning) — D · [**sub-goal**](#sub-goal) — B · sub-task → [*sub-goal*](#sub-goal) — B · summative assessment → [*formative assessment*](#formative-assessment) — G · system prompt → [*core prompt*](#core-prompt) — H · [**task**](#task) — B · [**task library**](#task-library) — F · [**task type**](#task-type) — B · time awareness → [*clock*](#clock) — E · [**tool knowledge**](#tool-knowledge) — F · [**trigger**](#trigger) — E · [**trigger fidelity**](#trigger-fidelity) — I · [**tutor**](#tutor) — G · [**ubiquitous language**](#ubiquitous-language) — F · [**user console**](#user-console) — A · [**waiting policy**](#waiting-policy) — E · [**well-formedness**](#well-formedness) — I · work item → [*item*](#item) — G · [**workspace**](#workspace) — A
+[**abort**](#abort) — D · [**acceptance**](#acceptance) — G · [**action**](#action) — A · [**adoption**](#adoption) — D · [**agent**](#agent) — A · [**artifact**](#artifact) — A · [**assessment**](#assessment) — G · assessment phase → [*assessment*](#assessment) — G · [**attention**](#attention) — A · [**authority**](#authority) — C · battery → [*condition*](#condition) — H · [**boundary**](#boundary) — C · [**bounded flow**](#bounded-flow) — E · [**call limits**](#call-limits) — E · [**candidate**](#candidate) — B · [**case**](#case) — G · cell → [*condition*](#condition) — H · [**clock**](#clock) — E · coherence → [*well-formedness*](#well-formedness) — I · [**commitments honoured or released**](#commitments-honoured-or-released) — J · [**condition**](#condition) — H · [**consolidation**](#consolidation) — G · [**consult, do not delegate**](#consult-do-not-delegate) — F · [**context**](#context) — A · [**core prompt**](#core-prompt) — H · [**core tuple**](#core-tuple) — I · [**coverage matrix**](#coverage-matrix) — G · [**curated artifact**](#curated-artifact) — F · [**curriculum**](#curriculum) — G · [**cycle**](#cycle) — A · [**deafness**](#deafness) — A · [**decision scenarios**](#decision-scenarios) — H · [**decline**](#decline) — B · [**defer**](#defer) — B · deferred → [*defer*](#defer) — B · Delib → [*decision scenarios*](#decision-scenarios) — H · [**deliberation**](#deliberation) — D · [**deny by default**](#deny-by-default) — C · desire → [*candidate*](#candidate) — B · developmental learning → [*DevL*](#devl) — G · [**DevL**](#devl) — G · [**digest**](#digest) — C · [**domain knowledge**](#domain-knowledge) — F · [**domain model**](#domain-model) — F · [**duty**](#duty) — C · [**environment**](#environment) — A · [**escalation**](#escalation) — C · [**evolution**](#evolution) — G · [**execution**](#execution) — D · Faber agent → [*agent*](#agent) — A · [**flag**](#flag) — H · focus → [*observed artifact*](#observed-artifact) — A · [**forced observation**](#forced-observation) — A · [**formative assessment**](#formative-assessment) — G · fresh instance → [*instance*](#instance) — G · [**given task knowledge**](#given-task-knowledge) — F · [**goal**](#goal) — B · [**goal kind**](#goal-kind) — B · [**goal ledger**](#goal-ledger) — B · [**goal status**](#goal-status) — B · [**harness**](#harness) — A · [**instance**](#instance) — G · [**intention**](#intention) — B · [**intention changes**](#intention-changes) — B · intention ledger → [*goal ledger*](#goal-ledger) — B · [**interrupt**](#interrupt) — E · [**item**](#item) — G · [**justification relation**](#justification-relation) — I · kind of task → [*task type*](#task-type) — B · [**learned task knowledge**](#learned-task-knowledge) — F · [**learning**](#learning) — G · [**learning completion**](#learning-completion) — G · [**learning design**](#learning-design) — G · [**learning goal**](#learning-goal) — G · learning phase → [*learning*](#learning) — G · [**learning process**](#learning-process) — G · [**learning style**](#learning-style) — G · [**life phase**](#life-phase) — G · [**lineage**](#lineage) — G · [**mandate**](#mandate) — C · [**manual**](#manual) — A · [**materials**](#materials) — G · [**materials bump**](#materials-bump) — H · [**materials version**](#materials-version) — G · [**means-end reasoning**](#means-end-reasoning) — D · [**mechanical log**](#mechanical-log) — A · [**mechanics**](#mechanics) — A · [**mental flow**](#mental-flow) — A · [**mental flow state**](#mental-flow-state) — A · [**mission**](#mission) — A · [**mission release**](#mission-release) — C · [**no silent action**](#no-silent-action) — J · [**no silent drop**](#no-silent-drop) — J · [**notebook**](#notebook) — A · [**observable property**](#observable-property) — A · [**observed artifact**](#observed-artifact) — A · [**ONGOING INTENTIONS**](#ongoing-intentions) — B · [**operation**](#operation) — A · [**operation phase**](#operation-phase) — G · [**organisational layer**](#organisational-layer) — C · [**overlay**](#overlay) — H · pending trigger → [*trigger*](#trigger) — E · [**percept**](#percept) — A · [**plan**](#plan) — B · [**playbook**](#playbook) — F · predictive sufficiency → [*well-formedness*](#well-formedness) — I · [**priorities**](#priorities) — C · [**project**](#project) — G · [**promotion**](#promotion) — G · [**purpose**](#purpose) — C · [**purpose cue**](#purpose-cue) — A · [**purpose knowledge**](#purpose-knowledge) — F · [**reactivity**](#reactivity) — E · [**reactivity cue**](#reactivity-cue) — E · [**reactivity levels**](#reactivity-levels) — E · [**reasoning**](#reasoning) — D · [**reconsideration**](#reconsideration) — D · [**record what arrives**](#record-what-arrives) — J · [**reflex**](#reflex) — E · [**reflex notice**](#reflex-notice) — E · regression → [*staleness recovery*](#staleness-recovery) — G · [**release candidate**](#release-candidate) — G · [**request**](#request) — B · [**resource**](#resource) — E · [**resource envelope**](#resource-envelope) — E · [**scope**](#scope) — C · [**scorers**](#scorers) — H · [**seed goal**](#seed-goal) — B · self knowledge → [*learned task knowledge*](#learned-task-knowledge) — F · [**service level**](#service-level) — C · [**settle**](#settle) — E · [**signal**](#signal) — A · [**single-home rule**](#single-home-rule) — F · [**stage**](#stage) — G · [**stakeholders**](#stakeholders) — C · [**staleness recovery**](#staleness-recovery) — G · standing duty → [*duty*](#duty) — C · state of mind → [*mental flow state*](#mental-flow-state) — A · step of reasoning → [*reasoning*](#reasoning) — D · [**sub-goal**](#sub-goal) — B · sub-task → [*sub-goal*](#sub-goal) — B · summative assessment → [*formative assessment*](#formative-assessment) — G · system prompt → [*core prompt*](#core-prompt) — H · [**task**](#task) — B · [**task library**](#task-library) — F · [**task type**](#task-type) — B · time awareness → [*clock*](#clock) — E · [**tool knowledge**](#tool-knowledge) — F · [**trigger**](#trigger) — E · [**trigger fidelity**](#trigger-fidelity) — I · turn → [*cycle*](#cycle) — A · [**tutor**](#tutor) — G · [**tutor channel**](#tutor-channel) — G · [**ubiquitous language**](#ubiquitous-language) — F · [**user console**](#user-console) — A · [**waiting policy**](#waiting-policy) — E · [**well-formedness**](#well-formedness) — I · work item → [*item*](#item) — G · [**workspace**](#workspace) — A
 
 Sections: **A** the agent and its world · **B** work: requests, tasks, goals, intentions · **C** the mission in detail · **D** the processes of practical reasoning · **E** reactivity and resources · **F** the kinds of knowledge and their homes · **G** devl: learning, assessment, operation · **H** the system prompt and the experiments · **I** the formal checks · **J** the invariants · **K** terms to avoid, and usage rules

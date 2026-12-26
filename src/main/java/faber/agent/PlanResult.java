@@ -21,7 +21,7 @@ import org.json.JSONObject;
  * leave it absent at the parsing level, but "no intention, no action"
  * now holds without exception: an absent goal_id is always a missed
  * citation the moment it happens, not a legitimate reactive action
- * with nothing behind it; see WellFormedness's WF8.
+ * with nothing behind it.
  *
  * Two invariants are enforced here, at parse time, the same way
  * malformed JSON already is — feeding back into the existing
@@ -63,7 +63,7 @@ public final class PlanResult {
      * GoalLedger's own doc for the history of why this replaced an
      * earlier, less reliable approach.
      */
-    /** A reflex (ReflexMode): the operation the harness performs when the trigger's signal arrives (parameters may take {name} from the signal's declared values), and the reason the agent gives for its being safe to do without thinking again. */
+    /** A reflex: the operation the harness performs when the trigger's signal arrives (parameters may take {name} from the signal's declared values), and the reason the agent gives for its being safe to do without thinking again. */
     public static final class ReflexSpec {
         public final String artifactId, operationName, reason; public final java.util.Map<String, String> parameters;
         ReflexSpec(String artifactId, String operationName, java.util.Map<String, String> parameters, String reason) { this.artifactId = artifactId; this.operationName = operationName; this.parameters = parameters; this.reason = reason; }
@@ -89,8 +89,12 @@ public final class PlanResult {
         public final String signalValueContains;
         public final String operationName;
         public final boolean recurring;
-        /** Null unless ReflexMode is on and the trigger carries one. */
+        /** Null unless the trigger carries one. */
         public final ReflexSpec reflex;
+        /** The list of triggers (-Dfaber.triggers=list): the id within the goal ("main" for the singular pending_trigger), the exclusive group (or null), and whether this entry only withdraws the trigger. */
+        public final String id, group; public final boolean withdraw;
+
+        TriggerSpec withMeta(String id, String group, boolean withdraw) { return new TriggerSpec(condition, plannedAction, signalArtifactId, signalName, signalNameAlternatives, signalValueContains, operationName, recurring, reflex, id, group, withdraw); }
 
         TriggerSpec(String condition, String plannedAction, String signalArtifactId,
                     String signalName, java.util.List<String> signalNameAlternatives,
@@ -101,6 +105,13 @@ public final class PlanResult {
         TriggerSpec(String condition, String plannedAction, String signalArtifactId,
                     String signalName, java.util.List<String> signalNameAlternatives,
                     String signalValueContains, String operationName, boolean recurring, ReflexSpec reflex) {
+            this(condition, plannedAction, signalArtifactId, signalName, signalNameAlternatives, signalValueContains, operationName, recurring, reflex, Triggers.MAIN, null, false);
+        }
+
+        TriggerSpec(String condition, String plannedAction, String signalArtifactId,
+                    String signalName, java.util.List<String> signalNameAlternatives,
+                    String signalValueContains, String operationName, boolean recurring, ReflexSpec reflex, String id, String group, boolean withdraw) {
+            this.id = id; this.group = group; this.withdraw = withdraw;
             this.reflex = reflex;
             this.condition = condition;
             this.plannedAction = plannedAction;
@@ -128,10 +139,21 @@ public final class PlanResult {
             String signalValueContains = optStr(t, "signal_value_contains");
             String operationName = optStr(t, "operation_name");
             boolean recurring = t.optBoolean("recurring", false);
-            ReflexSpec reflex = ReflexMode.enabled() && t.has("reflex") && !t.isNull("reflex") ? ReflexSpec.parse(t.get("reflex")) : null;     // not even read with the mode off
+            ReflexSpec reflex = t.has("reflex") && !t.isNull("reflex") ? ReflexSpec.parse(t.get("reflex")) : null;     // not even read with the mode off
             return new TriggerSpec(condition, plannedAction, signalArtifactId, signalName,
                     signalNameAlternatives, signalValueContains, operationName, recurring, reflex);
         }
+    }
+
+    /** One entry of "pending_triggers" (-Dfaber.triggers=list): "trigger_id" is required; {"trigger_id": "x", "withdraw": true} retires that trigger; otherwise the fields are those of pending_trigger, plus an optional "group". */
+    static TriggerSpec parseListEntry(Object obj) {
+        if (!(obj instanceof JSONObject)) throw new IllegalStateException("each entry of \"pending_triggers\" must be an object, but it is " + typeName(obj) + ": " + obj);
+        JSONObject t = (JSONObject) obj;
+        String id = Triggers.clean(reqStr(t, "trigger_id"), "trigger_id");
+        if (t.optBoolean("withdraw", false)) return new TriggerSpec(null, null, null, null, new java.util.ArrayList<>(), null, null, false, null, id, null, true);
+        TriggerSpec spec = TriggerSpec.parse(t);
+        if (spec.condition == null || spec.plannedAction == null) throw new IllegalStateException("the trigger \"" + id + "\" needs a \"condition\" and a \"planned_action\" (or {\"trigger_id\": \"" + id + "\", \"withdraw\": true} to retire it)");
+        return spec.withMeta(id, Triggers.cleanGroup(optStr(t, "group")), false);
     }
 
     /**
@@ -149,7 +171,7 @@ public final class PlanResult {
      * ACHIEVEMENT (has a terminal state) or MAINTENANCE (a standing
      * condition with none) — see GoalKind's own doc.
      */
-    /** A step of reasoning on a goal (ReasoningMode): what this step did; optionally when or on what the agent will stop and decide (advisory: read by the scorers, not tracked), and how many steps it expects. */
+    /** A step of reasoning on a goal: what this step did; optionally when or on what the agent will stop and decide (advisory: read by the scorers, not tracked), and how many steps it expects. */
     public static final class ReasoningSpec {
         public final String step, decideBy;
         public final Integer stepsPlanned;
@@ -187,11 +209,15 @@ public final class PlanResult {
         public final String plan;
         public final GoalStatus status;
         public final TriggerSpec trigger;
+        /** The entries of "pending_triggers" (-Dfaber.triggers=list); empty otherwise. */
+        public final java.util.List<TriggerSpec> triggers;
         public final String parentGoalId;
         public final GoalKind goalKind;
-        /** Both null unless ReasoningMode is on and the entry carries them. */
+        /** Both null unless the entry carries them. */
         public final ReasoningSpec reasoning;
         public final ReactivitySpec reactivity;
+        /** The reason of a closing, in the model's words (-Dfaber.closereason=on); null otherwise. */
+        public final String reason;
 
         IntentionEntry(String goalId, String goalDescription, String plan, GoalStatus status,
                        TriggerSpec trigger, String parentGoalId, GoalKind goalKind) {
@@ -200,6 +226,18 @@ public final class PlanResult {
 
         IntentionEntry(String goalId, String goalDescription, String plan, GoalStatus status,
                        TriggerSpec trigger, String parentGoalId, GoalKind goalKind, ReasoningSpec reasoning, ReactivitySpec reactivity) {
+            this(goalId, goalDescription, plan, status, trigger, parentGoalId, goalKind, reasoning, reactivity, null);
+        }
+
+        IntentionEntry(String goalId, String goalDescription, String plan, GoalStatus status,
+                       TriggerSpec trigger, String parentGoalId, GoalKind goalKind, ReasoningSpec reasoning, ReactivitySpec reactivity, String reason) {
+            this(goalId, goalDescription, plan, status, trigger, parentGoalId, goalKind, reasoning, reactivity, reason, java.util.List.of());
+        }
+
+        IntentionEntry(String goalId, String goalDescription, String plan, GoalStatus status,
+                       TriggerSpec trigger, String parentGoalId, GoalKind goalKind, ReasoningSpec reasoning, ReactivitySpec reactivity, String reason, java.util.List<TriggerSpec> triggers) {
+            this.triggers = triggers;
+            this.reason = reason;
             this.goalId = goalId;
             this.goalDescription = goalDescription;
             this.plan = plan;
@@ -209,6 +247,11 @@ public final class PlanResult {
             this.goalKind = goalKind;
             this.reasoning = reasoning;
             this.reactivity = reactivity;
+        }
+
+        /** The plain pending_trigger (the id "main") and the entries of pending_triggers, in the order written. */
+        public java.util.List<TriggerSpec> allTriggers() {
+            java.util.List<TriggerSpec> out = new java.util.ArrayList<>(); if (trigger != null) out.add(trigger); out.addAll(triggers); return out;
         }
 
         static IntentionEntry parse(JSONObject g) {
@@ -227,13 +270,23 @@ public final class PlanResult {
             		throw new IllegalStateException("the field \"pending_trigger\" must be an object, but it is " + typeName(obj) + ": " + obj);
             	}
             }
+            java.util.List<TriggerSpec> list = new java.util.ArrayList<>();
+            if (Triggers.on() && g.has("pending_triggers") && !g.isNull("pending_triggers")) {          // only read with the switch on: otherwise the field is ignored, as any unknown field always was
+                Object arr = g.get("pending_triggers");
+                if (!(arr instanceof JSONArray)) throw new IllegalStateException("the field \"pending_triggers\" must be an array of objects, but it is " + typeName(arr) + ": " + arr);
+                java.util.Set<String> seen = new java.util.HashSet<>(); if (trigger != null) seen.add(Triggers.MAIN);
+                for (int i = 0; i < ((JSONArray) arr).length(); i++) {
+                    TriggerSpec ts = parseListEntry(((JSONArray) arr).get(i));
+                    if (!seen.add(ts.id)) throw new IllegalStateException("the trigger id \"" + ts.id + "\" appears twice in the entry of goal \"" + goalId + "\" (a plain pending_trigger is the id \"main\")");
+                    list.add(ts);
+                }
+            }
             // Only read when a reasoning may span turns: with the mode off the two fields are ignored, as any unknown field always was, so that nothing a model writes can make a response fail that failed not before.
             ReasoningSpec reasoning = null; ReactivitySpec reactivity = null;
-            if (ReasoningMode.enabled()) {
                 if (g.has("reasoning") && !g.isNull("reasoning")) reasoning = ReasoningSpec.parse(g.get("reasoning"));
                 if (g.has("reactivity") && !g.isNull("reactivity")) reactivity = ReactivitySpec.parse(g.get("reactivity"));
-            }
-            return new IntentionEntry(goalId, goalDescription, plan, status, trigger, parentGoalId, goalKind, reasoning, reactivity);
+            String reason = ClosingReason.on() && status != null ? ClosingReason.clean(optStr(g, "reason")) : null;          // only read with the switch on: otherwise the field is ignored, as any unknown field always was
+            return new IntentionEntry(goalId, goalDescription, plan, status, trigger, parentGoalId, goalKind, reasoning, reactivity, reason, list);
         }
     }
     
@@ -262,12 +315,14 @@ public final class PlanResult {
     }
 
     private final String stateOfMind;
+    private final String narrationTag;        // the tag the model used for the narration (state_of_mind or mental_flow_state): the harness logs it when it is not the one the prompt in force asks for
     private final java.util.List<IntentionEntry> intentionChanges;
     private final java.util.List<ActionInfo> actions;
 
-    private PlanResult(String stateOfMind, java.util.List<IntentionEntry> intentionChanges,
+    private PlanResult(String stateOfMind, String narrationTag, java.util.List<IntentionEntry> intentionChanges,
                         java.util.List<ActionInfo> actions) {
         this.stateOfMind = stateOfMind;
+        this.narrationTag = narrationTag;
         this.intentionChanges = intentionChanges;
         this.actions = actions;
     }
@@ -284,7 +339,7 @@ public final class PlanResult {
     // context) is also fixed at its source, but this holds regardless of what caused a stray
     // mention.
     private static final Pattern SOM = Pattern.compile(
-            "^\\s*<state_of_mind>(.*?)</state_of_mind>", Pattern.DOTALL | Pattern.MULTILINE);
+            "^\\s*<(state_of_mind|mental_flow_state)>(.*?)</\\1>", Pattern.DOTALL | Pattern.MULTILINE);          // either name of the narration is read, whichever prompt is in force
     private static final Pattern INTENTION_CHANGES = Pattern.compile(
             "^\\s*<intention_changes>(.*?)</intention_changes>", Pattern.DOTALL | Pattern.MULTILINE);
     private static final Pattern ACTIONS = Pattern.compile(
@@ -292,14 +347,15 @@ public final class PlanResult {
 
     /**
      * Reads a model reply. Whatever is wrong with it is an IllegalStateException with a message the model can act on: that is what the architecture retries, with feedback. A failure of any other kind
-     * (a cast, a JSON accessor, an enum) used to end the whole run — "Model cannot be accessed" — and a less careful model, which writes an explicit null or a lower-case kind, met them at the first cycle.
+     * (a cast, a JSON accessor, an enum) would end the whole run as "Model cannot be accessed", so each one is turned into one.
      */
     public static PlanResult parse(String rawModelOutput) {
         try {
             var som = parseStateOfMindBlock(rawModelOutput);
             var intentionChanges = parseIntentionChangesBlock(rawModelOutput);
             var actions = parseActionsBlock(rawModelOutput, intentionChanges);
-            return new PlanResult(som, intentionChanges, actions);
+            Matcher tagM = SOM.matcher(rawModelOutput); String usedTag = tagM.find() ? tagM.group(1) : null;
+            return new PlanResult(som, usedTag, intentionChanges, actions);
         } catch (IllegalStateException e) {
             throw e;
         } catch (RuntimeException e) {
@@ -311,9 +367,9 @@ public final class PlanResult {
     private static String parseStateOfMindBlock(String rawModelOutput){
         Matcher somMatcher = SOM.matcher(rawModelOutput);
         if (!somMatcher.find()) {
-            throw new IllegalStateException("Model output missing the state-of-mind section — refusing to act without it.");
+            throw new IllegalStateException("Model output missing the " + "mental-flow-state" + " section — refusing to act without it.");
         }
-        return somMatcher.group(1).trim();
+        return somMatcher.group(2).trim();
     }
     
     private static java.util.List<ActionInfo> parseActionsBlock(String rawModelOutput, java.util.List<IntentionEntry> intentionChanges){
@@ -329,12 +385,12 @@ public final class PlanResult {
             throw new IllegalStateException("Model output's actions section is malformed (not a valid JSON array): " + actionsText);
         }
         if (actionsArr.length() == 0) {
-            // A cycle with no action is allowed in exactly one case: a reasoning may span turns (ReasoningMode) and this cycle advances one, said on the goal it advances.
-            if (ReasoningMode.enabled()) {
+            // A cycle with no action is allowed in exactly one case: a reasoning may span turns and this cycle advances one, said on the goal it advances.
                 if (intentionChanges.stream().anyMatch(e -> e.reasoning != null)) return new java.util.ArrayList<>();
+                if (IdleTurn.on()) {          // 0.24.0 (opt-in): no action and no reasoning step: the turn with no action, i.e. nothing to do now (the same as a lone WAIT, which says it with an action that is not one)
+                    java.util.List<ActionInfo> idle = new java.util.ArrayList<>(); idle.add(new ActionInfo(ActionKind.WAIT, null, new JSONObject().put("kind", "WAIT").put("idle", true))); return idle;
+                }
                 throw new IllegalStateException("Model output's actions array is empty — every cycle commits to at least one action, or advances a step of reasoning: put a \"reasoning\" object (with a \"step\") on the entry of the goal you are deliberating on, in the intention changes.");
-            }
-            throw new IllegalStateException("Model output's actions array is empty — every cycle commits to at least one action.");
         }
 
         java.util.List<ActionInfo> actions = new java.util.ArrayList<>();
@@ -354,18 +410,23 @@ public final class PlanResult {
             catch (IllegalArgumentException ex) {
                 throw new IllegalStateException("Unknown action kind \"" + kindText + "\" — the kinds are " + java.util.Arrays.toString(ActionKind.values()) + ", written exactly so: " + parsed);
             }
+            if (kind == ActionKind.FOCUS && parsed.has("filter") && !parsed.isNull("filter")) {          // a filter that cannot be read is refused with the reason, through the ordinary retry
+                try { EventFilter.parse(String.valueOf(parsed.get("filter"))); }
+                catch (RuntimeException ex) { throw new IllegalStateException("The filter of a FOCUS must be {\"include\": [...], \"exclude\": [...]}, each a list of patterns with the keys kind, name, cause and value: " + ex.getMessage() + " — in " + parsed); }
+            }
+            if (kind == ActionKind.WAIT && TimedWait.on()) TimedWait.seconds(parsed);          // 0.25.0 (opt-in): the seconds of a timed WAIT, refused with the reason when they are not a whole number from 1 to 300
             String actionGoalId = optStr(parsed, "goal_id");
             actions.add(new ActionInfo(kind, actionGoalId, parsed));
         }
 
-        // Invariant 1: WAIT is a decision to do nothing this cycle — it cannot coexist with also
-        // doing something else, so a batch containing it must contain nothing else.
+        // Invariant 1: WAIT is a decision to do nothing more this cycle. Alone, it is the idle turn; as the LAST action of a batch of INVOKEs, FOCUSes and STOP_OBSERVINGs it says that nothing is to be done until something new arrives (the successful
+        // completions of those operations do not wake the agent: they are delivered with the next event). Anything else contradicts itself.
         boolean anyWait = actions.stream().anyMatch(a -> a.kind() == ActionKind.WAIT);
         if (anyWait && actions.size() > 1) {
-            throw new IllegalStateException("WAIT cannot be batched alongside other actions in the same "
-                    + "actions array — it is a decision to do nothing this cycle, which cannot coexist with "
-                    + "also committing to something else. Either commit to WAIT alone, or drop it and commit "
-                    + "only to the other action(s).");
+            boolean last = actions.get(actions.size() - 1).kind() == ActionKind.WAIT;
+            boolean onlyInvokesBefore = actions.subList(0, actions.size() - 1).stream().noneMatch(a -> a.kind() == ActionKind.WAIT);          // before the closing WAIT: INVOKEs, FOCUSes and STOP_OBSERVINGs (the confirmation of a FOCUS is held like the completion of an INVOKE)
+            if (!last || !onlyInvokesBefore) throw new IllegalStateException("WAIT can be batched only as the LAST action of a batch: [INVOKE or FOCUS or STOP_OBSERVING, ..., WAIT] says that, after these actions, you have nothing to do until something new arrives. "
+                    + "It cannot come before another action: if another action is ready, take it and drop the WAIT; if none is, " + (IdleTurn.on() ? "end the turn with no action (an empty actions array)." : "WAIT alone."));
         }
 
         // Invariant 2: FOCUS/STOP_OBSERVING targeting the same artifact twice within one batch can
@@ -405,6 +466,9 @@ public final class PlanResult {
         return intentionChanges;
     }
 
+    /** The tag the model wrote the narration under: state_of_mind or mental_flow_state. */
+    public String getNarrationTag() { return narrationTag; }
+
     public String getStateOfMind() {
     	return stateOfMind;
     }
@@ -413,6 +477,23 @@ public final class PlanResult {
     	return intentionChanges;
     }
     
+    /**
+     * The slip repair: an INVOKE with no goal_id of its own whose "parameters" carry a goal_id that IS a known goal gets that goal as its own, and the parameters lose it. A copy is returned (this class is immutable); this
+     * object when nothing was repaired. Each repair is appended to {@code repairs} as "artifact.operation|goal" for the caller to disclose. Nothing is repaired when the value is not text, or names no known goal, or when the action has a goal_id of its own.
+     */
+    public PlanResult withSlipsRepaired(java.util.function.Predicate<String> knownGoal, java.util.List<String> repairs) {
+        java.util.List<ActionInfo> out = new java.util.ArrayList<>(); boolean any = false;
+        for (ActionInfo a : actions) {
+            JSONObject params = a.kind() == ActionKind.INVOKE ? a.content().optJSONObject("parameters") : null;
+            if (params != null && (a.goalId() == null || a.goalId().isBlank()) && params.has("goal_id") && params.get("goal_id") instanceof String s && !s.isBlank() && knownGoal.test(s.trim())) {
+                JSONObject copy = new JSONObject(a.content().toString()); copy.getJSONObject("parameters").remove("goal_id"); copy.put("goal_id", s.trim());
+                out.add(new ActionInfo(a.kind(), s.trim(), copy)); any = true;
+                repairs.add(String.valueOf(a.content().opt("artifact_id")) + "." + a.content().opt("operation_name") + "|" + s.trim());
+            } else out.add(a);
+        }
+        return any ? new PlanResult(stateOfMind, narrationTag, intentionChanges, out) : this;
+    }
+
     public java.util.List<ActionInfo> getActions() {
     	return this.actions;
     }

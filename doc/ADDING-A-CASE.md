@@ -13,7 +13,8 @@ src/main/resources/faber/devl/projects/<project>/         the project folder: it
     project.json            identity (id = the folder's name), title, the class of the project's code, previous ids, item-id pattern, tutor topics, the text slots
     domain-model.json       the curated domain model: concepts, rules with source and the versions they apply in, the history of versions
     rules-reference.json    the rule probes (what a text must say to state a rule) and what the change did to the rules
-    task-library.json       the project's task library: its title, versions, tasks and domain-specific plans (the framework adds its base)
+        task-library.json       the project's task library: its title, versions, tasks and domain-specific plans (the framework adds its base)
+    mission.json            (optional; **required to run under the core prompt v2**) the project's mission: purpose, boundary, duties, authority, escalation, priorities, service levels (MISSION-LAYER.md)
     README.md               what the project is, what its files are, how to run its phases (optional; recommended)
     report-fixtures.json    (optional) real reports labelled by hand, for the project's own checks (see §6)
 src/main/java/faber/devl/cases/<name>/                    the project's code (any package: project.json names the class)
@@ -51,14 +52,13 @@ To run a phase for the project: `faber.devl.DevlLearningMain --project=<folder>`
   "title": "meeting-room bookings at Northwind Studio",
   "itemIdPattern": "\\bB\\d{3}\\b",
   "tutorTopics": [ { "topic": "focus rooms", "keywords": ["focus"] }, … ],
-  "texts": { …12 slots… } }
+  "texts": { …10 slots… } }
 ```
-`id` is the folder's name (a mismatch is refused: a snapshot says which project it was learned for). `devlCase` is the class of the project's code, built by the framework with the project's data. `previousIds` lists other ids a playbook may say it was learned for — a project that was renamed keeps its old playbooks. `itemIdPattern` is how an item's id looks in a report (the report metric finds ids with it). `tutorTopics` is an **ordered array** (the tutor lists the topics it recognises in the order you give; a JSON object has no order). The **12 text slots** complete the framework's templates; each is a short phrase and the framework owns the grammar around it:
+`id` is the folder's name (a mismatch is refused: a snapshot says which project it was learned for). `devlCase` is the class of the project's code, built by the framework with the project's data. `previousIds` lists other ids a playbook may say it was learned for — a project that was renamed keeps its old playbooks. `itemIdPattern` is how an item's id looks in a report (the report metric finds ids with it). `tutorTopics` is an **ordered array** (the tutor lists the topics it recognises in the order you give; a JSON object has no order). The **10 text slots** complete the framework's templates; each is a short phrase and the framework owns the grammar around it:
 
 | slot | where the agent reads it | the toy's value |
 |---|---|---|
 | `welcome` | first sentence of stage 1: who the agent works for and what its job is | "Welcome to Northwind Studio. Starting today you handle our meeting-room booking requests, working in the booking system." |
-| `organization`, `jobSummary` | the instantiation message: "You learned your job at *organization* — *jobSummary* —" | "Northwind Studio"; "meeting-room booking requests in the booking system" |
 | `company` | "The *company*'s rules…", "the *company*'s source of truth": the noun for whoever owns the domain | "office" |
 | `experts` | who maintains the model: "which *experts* maintain…" | "the office manager and the domain experts" |
 | `item`, `items`, `anItem` | "every kind of *item*", "a queue of *items*", "what to do with *anItem*" | "request", "requests", "a request" |
@@ -85,6 +85,8 @@ What is the same in every case is in `faber/devl/devl-messages.json` and is not 
 **`CaseWorld`** — what the framework holds of your system: `loadStage(items, world, feedback)`, `setOnQueueEmpty(Runnable)` (call it once, the moment the last pending item is decided), the three counters, `outcomes()` (an `Outcome`: item id, label, correct, expected). The system is an ordinary artifact (operations, manual, observable properties); the framework never calls its operations — the agent does.
 
 **`DevlCase`** — `data()` (the `CaseData` the framework gives its constructor), `workload(StageKey)`, `provision(Workspace)` (register the artifact type and its manual, create the system, `provision` it, return it as a `CaseWorld`).
+
+**`mission.json`** (optional) — the project's mission, given to the agent and never learned by it. Without it a project runs under the first core as before; **under the core prompt v2 it needs one** (the mission artifact is provisioned only then). Its format is in the class comment of `MissionArtifact`; `MISSION-LAYER.md` explains its parts (the purpose, the boundary, the duties with their reactivity and whether a standing reflex may serve them, the authority, the escalation, the priorities, the service levels); the contract checks it (`CaseContract.missionProblems`). The toy project's and the expense project's are examples (the expense project's is a research draft for its owners' review).
 
 ## 4. Running it
 

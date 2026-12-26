@@ -1,0 +1,13 @@
+path	sha	batch	prompt	cell	identity	cycles	bytes	date	repair	outdesc	clock	clause
+logs/logs-quick/core/Scenario09Main-1.log	e0eeb8e4b62e4530dd6558f4a3377a3bbfdd57a6e6b9b9076e07f7ee598a93e9	logs-quick	core		core	16	105599	2026-11-10 11:28	False	False	False	
+logs/logs-quick/core/Scenario09Main-2.log	39437d9538fc7b34bfb552d7adc911c5ca761aaa9613ae4c8e54b1dba5cd95ec	logs-quick	core		core	15	99014	2026-11-10 11:34	False	False	False	
+logs/logs-quick/core/Scenario09Main-3.log	807454e53479f6ed8f6b24d2149d73de51eb14bdbf535c8d4dadcb2986daa6b3	logs-quick	core		core	15	102177	2026-11-10 11:40	False	False	False	
+logs/logs-quick/v2-4ea2f87c5c9f/Scenario09Main-1.log	c54b5182d4364380ac679e49db62020f3fb182fb0d39dd43b7ce742d8bddf6ce	logs-quick	v2-4ea2f87c5c9f		v2@4ea2f87c5c9f	15	110581	2026-11-10 11:27	True	False	True	
+logs/logs-quick/v2-4ea2f87c5c9f/Scenario09Main-2.log	1e82972edb88f4ede2d09d9a9398754d6ea5f7d7591e2a73d9974125d85a9a62	logs-quick	v2-4ea2f87c5c9f		v2@4ea2f87c5c9f	15	90775	2026-11-10 11:32	True	False	True	
+logs/logs-quick/v2-4ea2f87c5c9f/Scenario09Main-3.log	e5aedaeafa1257e53aea3d30a4029156eb669fb84cbf8855efefd3be6c562604	logs-quick	v2-4ea2f87c5c9f		v2@4ea2f87c5c9f	15	90956	2026-11-10 11:37	True	False	True	
+logs/logs-quick-rg-old-1115/v2-4b274d9cc382/Scenario09Main-1.log	bcd9df4466d71e9ba53972b6406c14a9b56ed5f6623b372db277635d688777fa	logs-quick-rg-old-1115	v2-4b274d9cc382		v2@4b274d9cc382	15	91198	2026-11-15 18:35	True	True	True	
+logs/logs-quick-rg-old-1115/v2-4b274d9cc382/Scenario09Main-2.log	1fa4afe4d9a4f9a1acde19b4a63fc426b5b795013122fcb735e31c3b03cb7843	logs-quick-rg-old-1115	v2-4b274d9cc382		v2@4b274d9cc382	15	98413	2026-11-15 18:49	True	True	True	
+logs/logs-quick-rg-old-1115/v2-4b274d9cc382/Scenario09Main-3.log	8a1befa4201911a40a3901413005d389eba57c214b19208d3b63071b9bed675a	logs-quick-rg-old-1115	v2-4b274d9cc382		v2@4b274d9cc382	16	101027	2026-11-15 19:03	True	True	True	
+logs/logs-quick-rg-old-1115/v2b-5893db5df4a1/v2b/Scenario09Main-1.log	3e7eb5097048e64ef904933a06f41594d6414d5c19c03eafd9a466ca3a8fc88b	logs-quick-rg-old-1115	v2b-5893db5df4a1	v2b	v2b@5893db5df4a1	15	88526	2026-11-15 18:36	True	True	True	
+logs/logs-quick-rg-old-1115/v2b-5893db5df4a1/v2b/Scenario09Main-2.log	addd42750b2ab56f8d2e21dc224cb09d26acc6403579d7a911888a63000e59fc	logs-quick-rg-old-1115	v2b-5893db5df4a1	v2b	v2b@5893db5df4a1	15	90970	2026-11-15 18:48	True	True	True	
+logs/logs-quick-rg-old-1115/v2b-5893db5df4a1/v2b/Scenario09Main-3.log	02b7cb6a4cc34ad811206b2366b49d48995b8e2e403796294a0281cb08080e66	logs-quick-rg-old-1115	v2b-5893db5df4a1	v2b	v2b@5893db5df4a1	15	89429	2026-11-15 19:02	True	True	True	

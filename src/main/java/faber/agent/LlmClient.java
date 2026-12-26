@@ -13,16 +13,9 @@ public interface LlmClient {
 	
 	/**
 	 * numInputTokens is only the non-cached portion of a call. Prompt
-	 * caching (see systemOfTextBlockParams below) is meant to serve the
-	 * bulk of a large, mostly-static system prompt from cache after the
-	 * first call — but an earlier version attached cacheControl to the
-	 * top-level MessageCreateParams.Builder rather than to the system
-	 * prompt's own TextBlockParam, which does not actually mark that
-	 * block as the cached prefix. Real symptom this produced: every
-	 * single cycle showed a fresh cache creation and zero cache reads,
-	 * confirmed across an 11-cycle run — the cache was being rewritten
-	 * every time rather than ever actually being reused. Fixed by
-	 * attaching cache_control precisely to the system prompt's block.
+	 * caching (see systemOfTextBlockParams below) serves the bulk of a large, mostly-static system prompt from cache after the first call:
+	 * cache_control is attached precisely to the system prompt's own TextBlockParam (attached to the top-level MessageCreateParams.Builder
+	 * it does not mark that block as the cached prefix, and every cycle would show a fresh cache creation and zero cache reads).
 	 * cacheCreationInputTokens and cacheReadInputTokens are still
 	 * included here regardless, since accurate reporting matters
 	 * independent of whether caching itself is working correctly.
@@ -64,7 +57,7 @@ public interface LlmClient {
     /** Minimal real implementation against the Anthropic Messages API. Swap naive JSON handling for a real library beyond a sketch. */
     
     final class AnthropicLlmClient implements LlmClient {
-        private final LlmProfile profile;
+        private final ModelSettings settings;
         private final Model model;
         private final AnthropicClient client;
         private boolean announced = false;
@@ -73,14 +66,11 @@ public interface LlmClient {
         private static volatile String modelInUse = "";
         public static String modelInUse() { return modelInUse; }
 
-        /** The model a launch uses: the one asked for, unless -Dfaber.llm.model=ID names another (LlmProfiles applies it to a profile now; this is the rule in one line). */
-        public static String resolveModelId(String askedFor, String override) { return override == null || override.isBlank() ? askedFor : override.trim(); }
-
-        /** A client for a profile: its model, its output budget and ceiling, its thinking mode. Several clients with different profiles can live in one JVM. */
-        public AnthropicLlmClient(LlmProfile profile) {
-            this.profile = profile;
-            this.model = profile.modelId.equals(Model.CLAUDE_SONNET_5.asString()) ? Model.CLAUDE_SONNET_5 : Model.Companion.of(profile.modelId);
-            modelInUse = profile.modelId;
+        /** A client for a settings: its model, its output budget and ceiling, its thinking mode. Several clients with different profiles can live in one JVM. */
+        public AnthropicLlmClient(ModelSettings settings) {
+            this.settings = settings;
+            this.model = settings.modelId.equals(Model.CLAUDE_SONNET_5.asString()) ? Model.CLAUDE_SONNET_5 : Model.Companion.of(settings.modelId);
+            modelInUse = settings.modelId;
             client = buildClient();
         }
 
@@ -162,12 +152,12 @@ public interface LlmClient {
                     + ", our retries after an I/O failure " + ioRetries();
         }
 
-        @Override public String modelId() { return profile.modelId; }
+        @Override public String modelId() { return settings.modelId; }
 
         @Override
         public LlmCallResult plan(String systemPrompt, String context) throws IOException, InterruptedException {
 
-            if (!announced) { announced = true; System.err.println("[LLM] model in use: " + profile.modelId + " (profile " + profile.name + ", prompt " + profile.promptId() + "); " + describeCallLimits()); }
+            if (!announced) { announced = true; System.err.println("[LLM] model in use: " + settings.modelId + "; " + describeCallLimits()); }
             // System.out.println("--------------------- CONTEXT: \n"+ context+"\n---------------------\n");
             
             // Transient server overload is retried indefinitely (as before). A response that comes back with NO text
@@ -184,7 +174,7 @@ public interface LlmClient {
                                     .cacheControl(CacheControlEphemeral.builder().build())
                                     .build()))
                     .addUserMessage(context);
-                if (profile.thinkingDisabled) paramsBuilder.thinking(com.anthropic.models.messages.ThinkingConfigDisabled.builder().build());
+                if (settings.thinkingDisabled) paramsBuilder.thinking(com.anthropic.models.messages.ThinkingConfigDisabled.builder().build());
                 com.anthropic.models.messages.MessageCreateParams params = paramsBuilder.build();
                 Message message = null;
                 while (true) {
@@ -199,7 +189,7 @@ public interface LlmClient {
                     }
                 }
                 return adapt(message);
-            }, profile.maxTokens, profile.maxTokensCap, MAX_EMPTY_RESPONSE_ATTEMPTS, ms -> { try { Thread.sleep(ms); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); } });
+            }, settings.maxTokens, settings.maxTokensCap, MAX_EMPTY_RESPONSE_ATTEMPTS, ms -> { try { Thread.sleep(ms); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); } });
         }        
 
         static final int MAX_EMPTY_RESPONSE_ATTEMPTS = 3;
@@ -219,7 +209,7 @@ public interface LlmClient {
                     u.cacheCreationInputTokens().orElse(0L), u.cacheReadInputTokens().orElse(0L), thinkingBlocks, thinkingChars);
         }
 
-        /** The process-wide defaults, from the properties (what a profile starts from when nothing else says): max output tokens per call, -Dfaber.llm.maxTokens=N (default 8192). */
+        /** The process-wide defaults, from the properties (what a settings starts from when nothing else says): max output tokens per call, -Dfaber.llm.maxTokens=N (default 8192). */
         public static long maxTokens() { return Long.getLong("faber.llm.maxTokens", 8192L); }
 
         /** -Dfaber.llm.thinking=disabled turns model "thinking" off explicitly; anything else leaves the model's own default. */
@@ -227,10 +217,6 @@ public interface LlmClient {
 
         /** The most an attempt may be given after one returned no text because it used its whole budget: -Dfaber.llm.maxTokensCap=N (default 32000). No larger than maxTokens() means no escalation. */
         public static long maxTokensCap() { return Long.getLong("faber.llm.maxTokensCap", 32000L); }
-
-        public static String settingsSummary() {
-            return "maxTokens=" + maxTokens() + (maxTokensCap() > maxTokens() ? " (raised, up to " + maxTokensCap() + ", for a call that returns no text)" : "") + ", thinking=" + (thinkingDisabled() ? "disabled (explicit)" : "model default");
-        }
 
         /**
          * Calls until a response carries a text block, up to maxAttempts times (waiting 2s, 4s, ... between attempts);

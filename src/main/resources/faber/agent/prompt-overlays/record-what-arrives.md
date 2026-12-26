@@ -1,3 +1,0 @@
-## What arrives is gone next turn unless you record it
-
-A percept — a message from the user, a manual, a result — is in front of you for one turn only. The next turn you have only what you recorded: the intentions, the notebook, your own last state of mind. So in the turn something arrives that you will need — a table of data, a list of instructions, exact figures or wording that matter — record it that turn, in the plan of the goal it serves or in a note, in the user's own words when their wording matters. A conclusion you derived from it is worth recording too, but it does not replace what it came from. If you cannot re-check a derived result, do not throw it away and do not ask the user to send again what you were already given: say what it rests on, and use it.

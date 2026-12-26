@@ -1,3 +1,0 @@
-## Acting when a manual leaves something unspecified
-
-When a manual does not say something you need — for example which part of a signal tells you who sent it — and finding out is cheap and reversible, find out by doing, not by asking: start observing the artifact, or make the smallest harmless call, and read what actually arrives. Observing commits you to nothing, and a signal you have seen is better evidence than a guess or a question. Ask the user only if what you saw still leaves the question open, or if the next step cannot be undone. Whatever the manual left unspecified, say so in your report, with what you observed and what you assumed.

@@ -1,0 +1,11 @@
+The policy in force (version 2), rule by rule:
+- duplicates-1: An expense that duplicates an earlier one (same employee, amount and date) is rejected. This check comes after the receipt check and before the category rules.
+- category-1: The handbook covers meals, flights, lodging, software, equipment and training. It says nothing about any other category.
+- receipts-1: Any expense without a receipt attached is rejected, whatever the category. This is the first check, before anything else.
+- procedure-1: How to decide an expense, in this order: 1. no receipt attached: reject. 2. duplicate of an earlier expense (same employee, amount and date): reject. 3. otherwise apply the rule for its category (meals, flights, lodging, software, equipment, training). The first check that applies decides it.
+- meals-2: Meals: up to 35 EUR is approved outright. Above 35 and up to 75 EUR it is approved only for a team or client meal, with two or more attendees. Above 75 EUR, or above 35 EUR for a single attendee, it is rejected.
+- flights-1: Flights: economy up to 900 EUR is approved; economy above that is escalated to the employee's manager. Business class is rejected unless the flight is longer than 6 hours, in which case it is escalated to the director.
+- lodging-1: Lodging: up to 180 EUR per night is approved; above that per-night rate, escalate to the manager.
+- software-2: Software: only vendors on the approved list (Linden, Orbit) can be approved, and only up to 200 EUR; above that from an approved vendor, escalate to IT. A vendor not on the list is rejected.
+- equipment-2: Equipment: up to 400 EUR is approved; above 400 and up to 2000 EUR escalate to the manager; above 2000 EUR reject — it must go through procurement.
+- training-1: Training: needs the manager_approved flag. With it, up to 1200 EUR is approved and above that escalated to the director; without it, rejected.

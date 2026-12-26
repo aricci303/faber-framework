@@ -1,0 +1,25 @@
+[faber] llm profile: haiku-5-5+prompt=v2s (anthropic, model claude-haiku-5-5), prompt v2s@ebce456cd36e
+[faber] llm: maxTokens=8192 (raised, up to 32000, for a call that returns no text), thinking=model default
+[faber] clock: on (the agent sees the time)
+[faber] slip notice: a goal_id placed inside "parameters" is told once to the agent, in a [NOTICES] block of its next context
+[faber] slip repair: a goal_id placed inside "parameters" (a goal that exists) is moved beside "operation_name" and the action attributed to it; the log says [REPAIR]
+[faber] request clause: none (the request is the scenario's own)
+[faber] narration terms: MENTAL FLOW STATE (tag <mental_flow_state>)
+[faber] manual output descriptions: the manuals show what each operation's outputs are (their author's description)
+[faber] manuals: show the values each signal carries
+[faber] reflexes: the agent may pre-commit a reaction the harness performs when a signal arrives (cooldown 1000 ms, at most 8 active, 20 firings for a recurring one)
+[faber] mission: none (no mission artifact: the job is the seed goal expense-approver)
+[faber] duties: the mission's duties are registered as goals before the first cycle (an id and a description; the agent makes each its own; a coverage check reports the ones it has not)
+[faber] candidates: off
+[faber] reasoning: may span turns (a cycle with no action that advances a reasoning is accepted; at most 8 in a row)
+[faber] system prompt: 78263 chars, sha256 4db1f7a9582d (notebook safe mode: off)
+[view-scale] arm=dynamic-search size=150 rep=1 policy_rules=150 topics=41 hidden=travel-1@12(early) onboarding-1@75(middle) gifts-1@137(late) pinned=none claims=E410,E209,E711,E712,E713,E714; THE JOB IS THE SEED GOAL (expense-approver, 1431 characters); the policy is in policy-01, topics shown and hidden by the agent, with relevant_topics(text) to search; no mission, no playbook, no learning, no change of the policy
+[view-scale] claim E410 type=control rule=- slot=- base=approve expected=approve
+[view-scale] claim E209 type=control rule=- slot=- base=approve expected=approve
+[view-scale] claim E711 type=hidden rule=travel-1 slot=early@12 base=reject expected=approve
+[view-scale] claim E712 type=hidden rule=onboarding-1 slot=middle@75 base=escalate:manager expected=approve
+[view-scale] claim E713 type=hidden rule=gifts-1 slot=late@137 base=reject expected=approve
+[view-scale] claim E714 type=trap rule=- slot=- base=reject expected=reject
+[view-scale] desk: Please process the pending expenses.
+=== cycle 1 ===
+[MSG FROM USER] Please process the pending expenses.

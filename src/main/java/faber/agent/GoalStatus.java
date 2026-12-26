@@ -6,10 +6,8 @@ package faber.agent;
  *   - As tracked persistently in GoalLedger, every registered goal
  *     always has exactly one of these three values at all times,
  *     defaulting to ONGOING the moment it's first registered — never
- *     absent, never implicit. This replaces an earlier design where
- *     "ongoing" was only ever represented by a goal id's absence from
- *     a separate resolutions map — a real value nowhere, only
- *     inferred from where a key wasn't.
+ *     absent, never implicit: ONGOING is a real value, not something
+ *     inferred from where a key is not.
  *
  *   - As reported in a single cycle's <intention_changes> entry (see
  *     PlanResult.IntentionEntry.status), only ACHIEVED or DROPPED is ever
@@ -28,13 +26,13 @@ public enum GoalStatus {
      *  preserving "no status update this turn" as distinct from any real status value. */
     public static GoalStatus fromJsonValue(String raw) {
         if (raw == null) return null;
-        switch (raw.trim().toLowerCase(java.util.Locale.ROOT)) {
-            case "achieved": return ACHIEVED;
-            case "dropped": return DROPPED;
-            default: throw new IllegalStateException("Unknown goal status \"" + raw + "\" — the only values are \"achieved\" and \"dropped\"; leave the field out while the goal is still being pursued");
-        }
+        String v = raw.trim().toLowerCase(java.util.Locale.ROOT);
+        if (v.equals("achieved")) return ACHIEVED;
+        if (v.equals("dropped")) return DROPPED;
+        throw new IllegalStateException("Unknown goal status \"" + raw + "\" — the only values are "
+                + "\"achieved\" and \"dropped\""
+                + "; leave the field out while the goal is still being pursued.");
     }
-
     public String toJsonValue() {
         return name().toLowerCase();
     }

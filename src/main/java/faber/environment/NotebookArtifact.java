@@ -44,26 +44,6 @@ public final class NotebookArtifact extends Artifact {
     // be added, since the guarantee already comes from the base class, uniformly, for every artifact.
     private final Map<String, String> notes = new LinkedHashMap<>();
 
-    /**
-     * Safe mode, off by default (so every earlier result stays comparable): -Dfaber.notebook.safe=true.
-     *
-     * The manual says write_note overwrites. In a long run an agent that meant to ADD to a note ("persisting the lodging policy into the
-     * note so it isn't lost") replaced an 8,858-character consolidated note with 579 characters, losing the policies the tutor had
-     * taught; later consolidation stored the resulting gap as fact. Safe mode keeps the semantics and makes the loss visible and
-     * recoverable: write_note says what it replaced (and warns if the new content is much shorter); append_note adds instead of
-     * replacing; restore_note brings back the previous version of a note, including one that was retracted.
-     */
-    /**
-     * Harness-side, not an operation: puts the Notebook into a given state, replacing everything and clearing the restore history. Used to instantiate an
-     * agent from a knowledge snapshot (what a developed agent had written down), before the agent starts. The agent cannot call it.
-     */
-    public synchronized void restoreNotes(Map<String, String> state) {
-        JSONArray oldKeys = currentKeys();
-        notes.clear(); previous.clear();
-        notes.putAll(state);
-        notifyObsPropertyChanged("notes", oldKeys, currentKeys());
-    }
-
     public static boolean safeMode() { return Boolean.getBoolean("faber.notebook.safe"); }
 
     private final Map<String, String> previous = new LinkedHashMap<>();   // one level of history per key, for restore_note (safe mode)
@@ -71,10 +51,116 @@ public final class NotebookArtifact extends Artifact {
 
     public NotebookArtifact(String id, Workspace workspace) {
         super(id, type, workspace);
+        if (flat()) putObsPropertyQuietly("notes", renderNotes());
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+    // The FLAT notebook (-Dfaber.notebook=flat). The notes are the agent's own mind, not the environment: ONE flat text property, `notes`, is in view in every turn (the agent always observes its notebook, with no
+    // percept: only the agent changes its notes, so announcing the change would only wake it), the way flat text in an observable property was found to be read at any size where retrieval on demand was not.
+    // Three tiers: ACTIVE (in full, in view, within a budget of characters), ARCHIVED (out of view, but a one-line GIST stays in view as the cue to recall it), and retracted (gone).
+    // ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+    /** The flat notebook is the DEFAULT (0.18.0); -Dfaber.notebook=off gives the current notebook back: the control, the one the references of the research build are checked with. */
+    public static boolean flat() { return !"off".equals(System.getProperty("faber.notebook")); }
+    public static int budget() { return Integer.getInteger("faber.notebook.budget", 4000); }
+    public static final int GIST_MAX = 140;
+
+    private static final class Note { String content, gist = "", writtenAt, origin = "", archivedAt; boolean archived; }
+    private final Map<String, Note> flatNotes = new LinkedHashMap<>();
+
+    private static String hms() { return java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss").withZone(java.time.ZoneId.systemDefault()).format(java.time.Instant.now()); }
+
+    private int activeChars() { int n = 0; for (Note x : flatNotes.values()) if (!x.archived) n += x.content.length(); return n; }
+
+    /** The flat text of the `notes` property: the active notes in full, a gist of each archived one. */
+    public synchronized String renderNotes() {
+        if (flatNotes.isEmpty()) return "no notes yet (0 of " + budget() + " characters used)";
+        int active = 0, archived = 0; for (Note x : flatNotes.values()) if (x.archived) archived++; else active++;
+        StringBuilder sb = new StringBuilder("ACTIVE: " + active + (active == 1 ? " note, " : " notes, ") + activeChars() + " of " + budget() + " characters used");
+        for (var e : flatNotes.entrySet()) {
+            Note x = e.getValue(); if (x.archived) continue;
+            sb.append("\n[").append(e.getKey()).append("] (written ").append(x.writtenAt).append(x.origin.isEmpty() ? "" : ", in the turn " + x.origin).append(") ").append(x.content);
+        }
+        if (archived > 0) {
+            sb.append("\nARCHIVED (out of view; recall_note(key) brings one back, read_note(key) reads it):");
+            for (var e : flatNotes.entrySet()) { Note x = e.getValue(); if (x.archived) sb.append("\n[").append(e.getKey()).append("] ").append(x.gist).append(" (archived ").append(x.archivedAt).append(")"); }
+        }
+        return sb.toString();
+    }
+
+    private List<Object> flatOperation(String op, JSONObject params) {
+        List<Object> result = List.of();
+        switch (op) {
+            case "write_note": {
+                String key = params.getString("key").trim(), content = params.getString("content"), gist = params.optString("gist", "").trim();
+                if (key.isEmpty()) throw new IllegalArgumentException("a note needs a key");
+                if (gist.length() > GIST_MAX) throw new IllegalArgumentException("the gist is one line of at most " + GIST_MAX + " characters (yours has " + gist.length() + ")");
+                Note old = flatNotes.get(key);
+                int used = activeChars() - (old != null && !old.archived ? old.content.length() : 0) + content.length();
+                if (used > budget()) throw new IllegalArgumentException("the active notes would use " + used + " of " + budget() + " characters (this note is " + content.length() + "): archive_note(key, gist) or retract_note(key) something first");
+                Note n = new Note(); n.content = content; n.gist = gist.isEmpty() ? (old != null ? old.gist : "") : gist; n.writtenAt = hms(); n.origin = params.optString("_source", "");
+                flatNotes.put(key, n);
+                break;
+            }
+            case "archive_note": {
+                String key = params.getString("key").trim(); Note n = flatNotes.get(key);
+                if (n == null) throw new IllegalArgumentException("no such note: " + key);
+                if (n.archived) throw new IllegalArgumentException("already archived: " + key);
+                String gist = params.optString("gist", "").trim(); if (gist.isEmpty()) gist = n.gist;
+                if (gist.isEmpty()) throw new IllegalArgumentException("an archived note keeps a one-line gist in view as the cue to recall it: give gist (at most " + GIST_MAX + " characters)");
+                if (gist.length() > GIST_MAX) throw new IllegalArgumentException("the gist is one line of at most " + GIST_MAX + " characters (yours has " + gist.length() + ")");
+                n.gist = gist; n.archived = true; n.archivedAt = hms();
+                break;
+            }
+            case "recall_note": {
+                String key = params.getString("key").trim(); Note n = flatNotes.get(key);
+                if (n == null) throw new IllegalArgumentException("no such note: " + key);
+                if (n.archived) {
+                    if (activeChars() + n.content.length() > budget()) throw new IllegalArgumentException("the active notes would use " + (activeChars() + n.content.length()) + " of " + budget() + " characters: archive_note(key, gist) or retract_note(key) something else first");
+                    n.archived = false; n.archivedAt = null;
+                }
+                result = List.of(n.content);
+                break;
+            }
+            case "read_note": {
+                String key = params.getString("key").trim(); Note n = flatNotes.get(key);
+                if (n == null) throw new IllegalArgumentException("no such note: " + key);
+                result = List.of(n.content);
+                break;
+            }
+            case "retract_note": {
+                String key = params.getString("key").trim();
+                if (flatNotes.remove(key) == null) throw new IllegalArgumentException("no such note: " + key);
+                break;
+            }
+            default: throw new IllegalArgumentException("unknown operation: " + op);
+        }
+        putObsPropertyQuietly("notes", renderNotes());          // in view in the next turn: no percept, no echo of what the agent did itself
+        return result;
+    }
+
+    private static Manual flatManual() {
+        List<Manual.Operation> ops = new java.util.ArrayList<>();
+        ops.add(new Manual.Operation("write_note(key, content, gist)",
+                "record a note under the key and put it in view: it creates the note or REPLACES the one under that key, so include everything you want to keep. The gist is optional here: one line of at most " + GIST_MAX
+                + " characters, the cue that stays in view if the note is archived. Fails if the active notes would exceed the budget of characters", List.of()));
+        ops.add(new Manual.Operation("archive_note(key, gist)",
+                "take an active note out of view, keeping its gist in view as the cue to recall it; the gist is required if the note has none (at most " + GIST_MAX + " characters). The note is not lost: recall_note or read_note brings it back", List.of()));
+        ops.add(new Manual.Operation("recall_note(key)", "bring an archived note back into view; fails if the active notes would exceed the budget",
+                List.of(new Manual.Param("content", "the note's full content"))));
+        ops.add(new Manual.Operation("read_note(key)", "retrieve a note's full content, active or archived, without changing what is in view; fails if the key doesn't exist",
+                List.of(new Manual.Param("content", "the note's full content"))));
+        ops.add(new Manual.Operation("retract_note(key)", "drop a note you no longer consider true or useful, active or archived; fails if the key doesn't exist", List.of()));
+        return new Manual(NotebookArtifact.type,
+                "your own standing beliefs, in view in every turn — content you have concluded or derived that is worth keeping independent of any specific goal or plan",
+                null, null,
+                List.of(new Manual.Param("notes", "ONE flat text, always in view in your WORKSPACE: the active notes in full (each with when it was written and, if something arrived in that turn, what), "
+                        + "the characters used of the budget, and a one-line gist of each archived note")),
+                List.of(), ops, null);
     }
 
     @Override
     protected List<Object> doOperation(String operationName, JSONObject params) throws Exception {
+        if (flat()) return flatOperation(operationName, params);
         switch (operationName) {
             case "write_note": {
                 String key = params.getString("key");
@@ -137,13 +223,17 @@ public final class NotebookArtifact extends Artifact {
     }
 
     /** Read-only snapshot for scenario drivers and result dumps; not an agent operation. */
-    public synchronized Map<String, String> dump() { return new LinkedHashMap<>(notes); }
+    public synchronized Map<String, String> dump() {
+        if (!flat()) return new LinkedHashMap<>(notes);
+        Map<String, String> m = new LinkedHashMap<>(); for (var e : flatNotes.entrySet()) m.put(e.getKey(), e.getValue().content); return m;
+    }
 
     private JSONArray currentKeys() {
         return new JSONArray(List.copyOf(notes.keySet()));
     }
 
     public static Manual manual() {
+        if (flat()) return flatManual();
         boolean safe = safeMode();
         List<Manual.Operation> ops = new java.util.ArrayList<>();
         ops.add(new Manual.Operation("write_note(key, content)",

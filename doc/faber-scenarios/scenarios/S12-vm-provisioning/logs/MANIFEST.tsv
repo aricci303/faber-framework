@@ -1,0 +1,13 @@
+path	sha	batch	prompt	cell	identity	cycles	bytes	date	repair	outdesc	clock	clause
+logs/logs-quick/core/Scenario12Main-1.log	6987fe1828a971f1db18e2a37d79fda7c7198d9e9efcdca7686fe3eefb2eb61e	logs-quick	core		core	9	72282	2026-11-10 17:41	False	False	False	
+logs/logs-quick/core/Scenario12Main-2.log	642d1596613721503cc8a513a0e6c469e90af04d0bb2305013f9ea1e7cbda48f	logs-quick	core		core	19	117093	2026-11-10 17:52	False	False	False	
+logs/logs-quick/core/Scenario12Main-3.log	96758d0afe3bf081f1d760a1be59a2277c56859760e23727ef6fdef92145b87d	logs-quick	core		core	13	101977	2026-11-10 18:01	False	False	False	
+logs/logs-quick/v2-4ea2f87c5c9f/Scenario12Main-1.log	b8096391846706b3a18d307af9428ff24b0eba88a084f38dfd1e0bfb8d841fb9	logs-quick	v2-4ea2f87c5c9f		v2@4ea2f87c5c9f	13	92804	2026-11-10 17:42	True	False	True	
+logs/logs-quick/v2-4ea2f87c5c9f/Scenario12Main-2.log	7cc82ac8cbde06150b2d042cf177ddc1ad43ad17831b75d63c54518a1a365776	logs-quick	v2-4ea2f87c5c9f		v2@4ea2f87c5c9f	17	102282	2026-11-10 17:51	True	False	True	
+logs/logs-quick/v2-4ea2f87c5c9f/Scenario12Main-3.log	aca6da11d91b207f724eb59a6adcaba31a7d651fbebe4fd0e65f45d27ae543d2	logs-quick	v2-4ea2f87c5c9f		v2@4ea2f87c5c9f	14	93464	2026-11-10 17:59	True	False	True	
+logs/logs-quick-12/core/Scenario12Main-1.log	510219710d433e85005c94672a536144fc2149f3629588ba5568e4e9d53b4479	logs-quick-12	core		core	18	112615	2026-11-11 02:41	False	False	False	
+logs/logs-quick-12/core/Scenario12Main-2.log	821ef0dd83857e49e6e11263f356a90b5eded43f57d28095d9797e2bb3e88a5b	logs-quick-12	core		core	17	102593	2026-11-11 02:45	False	False	False	
+logs/logs-quick-12/core/Scenario12Main-3.log	dfb2f483c5c962e23bdb3a249041f008fa5e3727e1db510409b524e85f9bc1aa	logs-quick-12	core		core	20	113475	2026-11-11 02:48	False	False	False	
+logs/logs-quick-12/v2-4ea2f87c5c9f/Scenario12Main-1.log	8cc1624623927725e02b2ab22677225ad0540cfd0009e69ae5f57c62fac9160b	logs-quick-12	v2-4ea2f87c5c9f		v2@4ea2f87c5c9f	10	67466	2026-11-11 02:41	True	False	True	
+logs/logs-quick-12/v2-4ea2f87c5c9f/Scenario12Main-2.log	27c792660fbe24e0a3f25775bbd0993666d98213cc45414a0fba508033ccb60b	logs-quick-12	v2-4ea2f87c5c9f		v2@4ea2f87c5c9f	18	107357	2026-11-11 02:44	True	False	True	
+logs/logs-quick-12/v2-4ea2f87c5c9f/Scenario12Main-3.log	61f9a77a3e123650275f10c6cd50742b1063eb3b249054e6f85ccc456a159097	logs-quick-12	v2-4ea2f87c5c9f		v2@4ea2f87c5c9f	18	133263	2026-11-11 02:47	True	False	True	

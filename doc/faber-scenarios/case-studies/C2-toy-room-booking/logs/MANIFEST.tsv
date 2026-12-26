@@ -1,0 +1,7 @@
+path	sha	batch	prompt	cell	identity	cycles	bytes	date	repair	outdesc	clock	clause
+logs/logs-devl/core/assessment/devl-run-assessment-20261108-182934.log	61e522f9ff57c7996402249bf8a2dd338d624f7e9c96ac40033cec13cb14f01c	logs-devl	core	assessment	core	28	494110	2026-11-08 17:34	False	False	False	
+logs/logs-devl/core/learning/devl-run-learning-20261108-173454.log	d7d86deed2751873449293e20ed2193b8dcd25e9f7eb0b0b1e679e3bb335411f	logs-devl	core	learning	core	55	861509	2026-11-08 17:18	False	False	False	
+logs/logs-devl/core/operation/devl-run-operation-20261108-183402.log	7e6b69ad5b03cde37da27d48c421a179897796ceb0697549b76a6678f074334c	logs-devl	core	operation	core	11	329941	2026-11-08 17:36	False	False	False	
+logs/logs-devl/v2-af4dd0f9e0a3/assessment/devl-run-assessment-20261108-183625.log	18345bf41db6cb106c7f83187be34871c70984c8ff8ca63293e2443cbf3e6d3d	logs-devl	v2-af4dd0f9e0a3	assessment	v2@af4dd0f9e0a3	18	594740	2026-11-08 17:42	False	False	False	
+logs/logs-devl/v2-af4dd0f9e0a3/learning/devl-run-learning-20261108-181809.log	f8da1d019a8ab9829266d1e2abf491efe934817fb3704064f7dac29aedd2546a	logs-devl	v2-af4dd0f9e0a3	learning	v2@af4dd0f9e0a3	53	1383503	2026-11-08 17:29	False	False	False	
+logs/logs-devl/v2-af4dd0f9e0a3/operation/devl-run-operation-20261108-184216.log	27d9d29d0cff2dd71aaa7e69e79f2b9ef30b99114f669e0a36b8bb08187027ec	logs-devl	v2-af4dd0f9e0a3	operation	v2@af4dd0f9e0a3	12	255633	2026-11-08 17:46	False	False	False	

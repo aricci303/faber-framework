@@ -14,7 +14,7 @@ An immutable `faber.agent.LlmProfile`:
 | `maxTokens`, `maxTokensCap` | output tokens per call, and how far a call that returned no text (hidden thinking spent the budget) may be raised | 8192, 32000 |
 | `thinkingDisabled` | `thinking: "disabled"` turns the model's thinking off explicitly; anything else leaves the model's own default | no |
 | `formatAttempts` | how many times the architecture asks again when a reply cannot be read, with a note saying what was wrong (was a constant, 3) | 3 |
-| `prompt` | the system prompt: `core`, or the id of an overlay | `core` |
+| `prompt` | the system prompt: `core` (the first core), `v2` or `v2a` (the second core, concepts first, or its flat order kept as a baseline; each implies the features it describes), or the id of an overlay; ids are joined with `+` (`v2+candidates`) | `core` |
 
 `Agent(id, profile, seed)` builds an agent for a profile. `Agent(id, seed)` uses the default profile; `Agent(id, client, seed)` and `Agent(id, client, profile, seed)` take a client of their own (a scripted one in tests) and read the profile's system prompt.
 

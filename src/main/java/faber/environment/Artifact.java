@@ -32,8 +32,11 @@ public abstract class Artifact {
     protected final String id;
     protected final String type;
     protected final Workspace workspace;
-    private final Map<String, Object> obsProperties = new LinkedHashMap<>();
+    /** Synchronized: an operation may add or remove a property in its own thread while the agent's context is being rendered; the insertion order is kept. */
+    private final Map<String, Object> obsProperties = java.util.Collections.synchronizedMap(new LinkedHashMap<>());
     private ArrayList<Agent> observerAgents;
+    /** The agent whose operation is running on this thread, so that the events it produces carry their cause; null on any other thread (a person's interface, a timer). */
+    private static final ThreadLocal<String> CAUSE = new ThreadLocal<>();
     // Thread-safe mirror of "at least one agent is currently observing this artifact" — observerAgents
     // itself is a plain ArrayList, mutated only by the agent's own thread, unsafe to poll from a
     // separate scenario-driver thread. This is what a driver should actually condition event
@@ -77,18 +80,23 @@ public abstract class Artifact {
      *  monitor, so genuine parallelism across artifacts is preserved; this only ever serializes
      *  concurrent attempts to execute against the very same instance. */
     public final void invoke(Agent requestor, String operationName, JSONObject params, String correlationId) {
-        String signature = id + "." + operationName + "(" + params + ")";      
-        requestor.notifyNewPercept(Percept.operationStarted(correlationId, signature));        
+        // The harness may pass the artifact a stamp in a COPY of the parameters (the flat notebook's _source): the agent must not see it in the operation_started percept, which shows the parameters as the agent wrote them.
+        // Only when the stamp is there, so that every other signature stays byte for byte what it was.
+        JSONObject shown = params; if (params.has("_source")) { shown = new JSONObject(params.toString()); shown.remove("_source"); }
+        String signature = id + "." + operationName + "(" + shown + ")";      
+        final String cause = requestor.id();
+        requestor.notifyNewPercept(Percept.operationStarted(correlationId, signature).from(id, cause, operationName));
         workspace.scheduleOpExecution(() -> {
+            CAUSE.set(cause);
             try {
                 List<Object> outputs;
                 synchronized (this) {
                     outputs = doOperation(operationName, params);
                 }
-                requestor.notifyNewPercept(Percept.operationCompleted(correlationId, outputs));
+                requestor.notifyNewPercept(Percept.operationCompleted(correlationId, outputs).from(id, cause, operationName));
             } catch (Exception e) {
-            	requestor.notifyNewPercept(Percept.operationFailed(correlationId, e.getMessage()));
-            }
+            	requestor.notifyNewPercept(Percept.operationFailed(correlationId, e.getMessage()).from(id, cause, operationName));
+            } finally { CAUSE.remove(); }
         });
     }
     
@@ -133,16 +141,31 @@ public abstract class Artifact {
      */
     protected void notifyObsPropertyChanged(String propName, Object oldValue, Object newValue) {
         obsProperties.put(propName, newValue);
-        notifyNewPerceptToObserverAgents(Percept.obsPropUpdated(id, propName, oldValue, newValue));
+        notifyNewPerceptToObserverAgents(Percept.obsPropUpdated(id, propName, oldValue, newValue).from(id, CAUSE.get(), propName));
         /*
         if (workspace.isObserving(id)) {
             eventQueue.publish(Percept.obsPropUpdated(id, propName, oldValue, newValue));
         }*/
     }
 
+    /**
+     * set or add an observable property WITHOUT a percept. For the artifact's own operations: the agent that called the operation sees the property in its next context (the properties of an observed artifact are always rendered), and needs
+     * no echo of what it did itself; a change that the agent did not cause must be announced, with notifyObsPropertyChanged.
+     */
+    protected void putObsPropertyQuietly(String propName, Object value) { obsProperties.put(propName, value); }
+
+    /** ANNOUNCE a change of a property that has already been stored (several properties may be changed together in one critical section, on the map's own lock, and announced afterwards: the rendering never sees half of the change). */
+    protected void announceObsPropertyChanged(String propName, Object oldValue, Object newValue) { notifyNewPerceptToObserverAgents(Percept.obsPropUpdated(id, propName, oldValue, newValue).from(id, CAUSE.get(), propName)); }
+
+    /** ANNOUNCE the removal of a property that has already been removed. */
+    protected void announceObsPropertyRemoved(String propName, Object lastValue) { notifyNewPerceptToObserverAgents(Percept.obsPropRemoved(id, propName, lastValue).from(id, CAUSE.get(), propName)); }
+
+    /** remove an observable property WITHOUT a percept, and return its last value (the operation that hides it returns it). */
+    protected Object removeObsPropertyQuietly(String propName) { return obsProperties.remove(propName); }
+
     /** Call to emit a one-off signal (something that happened, as opposed to a persisting property). */
     protected void emitSignal(String signalName, List<Object> values) {
-        notifyNewPerceptToObserverAgents(Percept.signal(id, signalName, values));
+        notifyNewPerceptToObserverAgents(Percept.signal(id, signalName, values).from(id, CAUSE.get(), signalName));
         /*
         if (workspace.isObserving(id)) {
             eventQueue.publish(Percept.signal(id, signalName, values));

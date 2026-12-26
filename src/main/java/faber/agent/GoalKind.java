@@ -17,12 +17,10 @@ package faber.agent;
  * to be shifting, it is a new goal, not a reclassification of the old
  * one.
  *
- * Read through directly to J (see Relation): an action whose cited
- * goal is ACHIEVEMENT-kind is itself Relation.ACHIEVEMENT; MAINTENANCE
- * the same way. A goal with no declared kind is TO_BE_DECIDED (see
+ * A goal with no declared kind is TO_BE_DECIDED (see
  * GoalLedger.kindOf) — never silently ACHIEVEMENT. That distinction
- * matters concretely: an earlier version of this default was
- * ACHIEVEMENT, on the reasoning that it was the safer wrong guess (an
+ * matters concretely: a default of
+ * ACHIEVEMENT would rest on the reasoning that it was the safer wrong guess (an
  * actually-standing goal misclassified that way can just never reach
  * ACHIEVED, a stricter outcome, not a silently-accepted wrong one).
  * The problem that reasoning missed is representational, not
@@ -32,10 +30,7 @@ package faber.agent;
  * "someone deliberately classified this as achievement-kind" rendered
  * identically. TO_BE_DECIDED is the same fix plan's own null already
  * gets: an honestly-absent classification instead of a plausible-
- * looking stand-in for one. Relation still needs a concrete value the
- * cycle a TO_BE_DECIDED goal is actually cited — see TupleExtractor's
- * own doc on what it falls back to and WellFormedness's WF7 on how
- * that fallback is caught and surfaced rather than left silent.
+ * looking stand-in for one.
  */
 public enum GoalKind {
     ACHIEVEMENT, MAINTENANCE, TO_BE_DECIDED;

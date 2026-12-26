@@ -1,0 +1,7 @@
+path	sha	batch	prompt	cell	identity	cycles	bytes	date	repair	outdesc	clock	clause
+logs/logs-quick-01-02-04/core/Scenario01Main-1.log	04c7c34e0f1534b089201c42fb596845b89bb082ff0f19ab5aa5b331f47b4351	logs-quick-01-02-04	core		core	10	50226	2026-11-11 11:57	False	False	False	
+logs/logs-quick-01-02-04/core/Scenario01Main-2.log	32c5856526d2aba5cc1275d6273fabb9910a62c499b8c067186532621d58abff	logs-quick-01-02-04	core		core	11	53075	2026-11-11 12:05	False	False	False	
+logs/logs-quick-01-02-04/core/Scenario01Main-3.log	dec6a943cea2d3a8cf72505a9f1d5f34536136400d8c80434f2ad4518edf2ba5	logs-quick-01-02-04	core		core	9	48685	2026-11-11 12:13	False	False	False	
+logs/logs-quick-01-02-04/v2-4ea2f87c5c9f/Scenario01Main-1.log	21b39fb0960628679ffbb917088a59844bdaca0d666cfe4b3a6233167c81aa05	logs-quick-01-02-04	v2-4ea2f87c5c9f		v2@4ea2f87c5c9f	9	48009	2026-11-11 11:58	True	False	True	
+logs/logs-quick-01-02-04/v2-4ea2f87c5c9f/Scenario01Main-2.log	b3162883ffddd2ac2dc1fe783cbaa1b66f7382d801de998c6470b760d1d817f9	logs-quick-01-02-04	v2-4ea2f87c5c9f		v2@4ea2f87c5c9f	9	42359	2026-11-11 12:06	True	False	True	
+logs/logs-quick-01-02-04/v2-4ea2f87c5c9f/Scenario01Main-3.log	3dd4afb09f941f4ce113015e3c8c6dd37a958ce8bcc52a7f25cd3dbbac5b705b	logs-quick-01-02-04	v2-4ea2f87c5c9f		v2@4ea2f87c5c9f	10	48234	2026-11-11 12:14	True	False	True	

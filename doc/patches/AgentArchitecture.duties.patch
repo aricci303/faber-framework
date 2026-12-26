@@ -1,0 +1,62 @@
+--- /tmp/AgentArchitecture.java.R167.java	2026-11-03 07:15:21.552484254 +0000
++++ AgentArchitecture.java	2026-11-03 07:15:44.590072409 +0000
+@@ -89,6 +89,10 @@
+ 	// are kept so that the trigger-fidelity check at its end knows a reflex acted on them.
+ 	private final boolean candidatesOn = CandidatesMode.enabled();
+ 	private final java.util.Set<String> firedReflexGoals = new java.util.HashSet<>();
++	// Duties (DutiesMode): the mission's duties, registered as goals before the first cycle with an id and a description only, and the coverage check of whether the agent has made each its own.
++	private final java.util.Map<String, faber.environment.MissionArtifact.Duty> duties = new java.util.LinkedHashMap<>();
++	private final java.util.Set<String> dutyWarned = new java.util.HashSet<>();
++	private int dutyChecks = 0; private boolean dutyAllHeldSaid = false;
+ 	private ReflexEngine reflexEngine;
+ 	private String currentReflexBlock = "";
+ 	private java.util.List<String> currentPerceptStamps = java.util.List.of();
+@@ -400,6 +404,7 @@
+ 		for (PlanResult.IntentionEntry e : currentPlanResult.getIntentionChanges())
+ 			if (e.reasoning != null) intentionLedger.recordReasoning(e.goalId, e.reasoning, reasoningStreak.getOrDefault(e.goalId, 0));
+ 		syncReflexRules();
++		checkDutyCoverage();
+ 		checkWellformedness();
+ 		checkCoherence(wasAlreadySatisfiedBeforeThisCycle);
+ 	}
+@@ -865,6 +870,40 @@
+ 		currentReflexBlock = sb.toString();
+ 	}
+ 
++	// ---- Duties
++
++	/** Registers each duty as a goal under the seed goal: its id and its description (the duty's text and when), and no kind, no plan, no reactivity: those are the agent's to decide, as for its seed goal (SeedGoal's own doc). */
++	public void seedDuties(java.util.List<faber.environment.MissionArtifact.Duty> list) {
++		for (faber.environment.MissionArtifact.Duty d : list) {
++			goalLedger.registerOrUpdate(d.id, d.text + (d.when.isBlank() ? "" : " (when: " + d.when + ")"), seedGoal.goalId(), null);
++			intentionLedger.registerOrUpdate(d.id, null);
++			duties.put(d.id, d);
++		}
++	}
++
++	/**
++	 * From the second cycle on (the first is the agent's to take its duties up in), reports in the log each duty that the agent has not made its own: no longer held, no plan, not of the kind maintenance, or a reactivity other than the one the mission asks.
++	 * Each problem is reported once. The agent is not told: this is the designers' reading of whether the mission reached the agent's way of working.
++	 */
++	private void checkDutyCoverage() {
++		if (duties.isEmpty()) return;
++		if (++dutyChecks < 2) return;
++		boolean all = true;
++		for (faber.environment.MissionArtifact.Duty d : duties.values()) {
++			java.util.List<String> problems = new java.util.ArrayList<>(); GoalStatus st = intentionLedger.statusOf(d.id);
++			if (st != GoalStatus.ONGOING) problems.add("is no longer held (" + (st == null ? "unknown" : st.toJsonValue()) + "): a duty is not dropped or achieved");
++			else {
++				String plan = intentionLedger.planOf(d.id); Intention held = null; for (Intention i : intentionLedger.activeIntentions()) if (i.goalId.equals(d.id)) held = i;
++				if (plan == null || plan.isBlank()) problems.add("has no plan");
++				if (goalLedger.kindOf(d.id) != GoalKind.MAINTENANCE) problems.add("is not of the kind maintenance (it is " + goalLedger.kindOf(d.id).toJsonValue() + ")");
++				if (held != null && !held.reactivity.toJsonValue().equals(d.reactivity)) problems.add("has the reactivity " + held.reactivity.toJsonValue() + " and the mission asks " + d.reactivity);
++			}
++			if (!problems.isEmpty()) all = false;
++			for (String p : problems) if (dutyWarned.add(d.id + "|" + p)) System.out.println("[DUTY-COVERAGE][WARNING] duty '" + d.id + "' " + p + " (cycle " + (dutyChecks + 0) + " of the checks)");
++		}
++		if (all && !dutyAllHeldSaid) { dutyAllHeldSaid = true; System.out.println("[DUTY-COVERAGE] every duty is held: a plan, the kind maintenance, and the reactivity the mission asks (check " + dutyChecks + ")"); }
++	}
++
+ 	// ---- Candidates
+ 
+ 	/**

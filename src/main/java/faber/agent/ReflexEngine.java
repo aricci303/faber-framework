@@ -19,6 +19,10 @@ import org.json.JSONObject;
  * its firing, a recurring one has a maximum number of firings; a reflex that cannot bind or whose operation cannot be started is DISABLED and reported.
  */
 public final class ReflexEngine {
+    /** At most this many reflexes are active at once, a reflex fires at most MAX_FIRES times in a goal's lifetime, and not twice within COOLDOWN_MS. */
+    public static final int MAX_ACTIVE = 8, MAX_FIRES = 20;
+    public static final long COOLDOWN_MS = 1000;
+
 
     /**
      * Acts as the agent would, in two steps: reserve() records the invocation (its own correlation id, in the mechanical log) and returns the id, throwing IllegalStateException if it cannot (an unknown artifact);
@@ -34,15 +38,15 @@ public final class ReflexEngine {
 
     /** A reflex as the cycle declares it (immutable). */
     public static final class RuleDef {
-        public final String id, goalId; public final Intention.PendingTrigger trigger;
-        public RuleDef(String id, String goalId, Intention.PendingTrigger trigger) { this.id = id; this.goalId = goalId; this.trigger = trigger; }
+        public final String id, goalId, triggerId; public final Intention.PendingTrigger trigger;
+        public RuleDef(String id, String goalId, Intention.PendingTrigger trigger) { this.id = id; this.goalId = goalId; this.trigger = trigger; this.triggerId = trigger.id; }
     }
 
     /** What the cycle is told about a firing (or a failure to fire). */
     public static final class Report {
-        public final String ruleId, goalId, perceptLine, artifactId, operation, params, correlationId, message; public final long atMillis; public final boolean fired, recurring;
-        Report(String ruleId, String goalId, String perceptLine, String artifactId, String operation, String params, String correlationId, String message, long atMillis, boolean fired, boolean recurring) {
-            this.ruleId = ruleId; this.goalId = goalId; this.perceptLine = perceptLine; this.artifactId = artifactId; this.operation = operation; this.params = params; this.correlationId = correlationId;
+        public final String ruleId, goalId, triggerId, perceptLine, artifactId, operation, params, correlationId, message; public final long atMillis; public final boolean fired, recurring;
+        Report(String ruleId, String goalId, String triggerId, String perceptLine, String artifactId, String operation, String params, String correlationId, String message, long atMillis, boolean fired, boolean recurring) {
+            this.ruleId = ruleId; this.goalId = goalId; this.triggerId = triggerId; this.perceptLine = perceptLine; this.artifactId = artifactId; this.operation = operation; this.params = params; this.correlationId = correlationId;
             this.message = message; this.atMillis = atMillis; this.fired = fired; this.recurring = recurring;
         }
     }
@@ -56,11 +60,11 @@ public final class ReflexEngine {
 
     public ReflexEngine(Invoker invoker, SignalFields fields) { this.invoker = invoker; this.fields = fields; }
 
-    /** The cycle's snapshot of the active reflexes: those whose trigger object is the same keep their counters; new ones start; ones no longer declared are gone. At most ReflexMode.maxActive() are kept. */
+    /** The cycle's snapshot of the active reflexes: those whose trigger object is the same keep their counters; new ones start; ones no longer declared are gone. At most MAX_ACTIVE are kept. */
     public synchronized void sync(List<RuleDef> defs) {
         Map<String, State> next = new LinkedHashMap<>();
         for (RuleDef d : defs) {
-            if (next.size() >= ReflexMode.maxActive()) break;
+            if (next.size() >= MAX_ACTIVE) break;
             State old = states.get(d.id);
             next.put(d.id, old != null && old.def.trigger == d.trigger ? old : new State(d));
         }
@@ -82,15 +86,12 @@ public final class ReflexEngine {
         return after;
     }
 
-    /** The two steps together, for a caller that does not publish (the tests). */
-    public void onPercept(Percept p) { for (Runnable r : beforePublish(p)) r.run(); }
-
     private Runnable prepare(State s, Percept p) {
         synchronized (s) {
             Intention.PendingTrigger t = s.def.trigger; PlanResult.ReflexSpec spec = t.reflex; long now = System.currentTimeMillis();
             if (s.disabled || (!t.recurring && s.fires >= 1)) return null;                                     // spent or disabled
-            if (s.fires >= ReflexMode.maxFires()) { disable(s, p, now, "it has fired " + s.fires + " times, the most a reflex does in a goal's lifetime"); return null; }
-            if (s.lastFiredAt != 0 && now - s.lastFiredAt < ReflexMode.cooldownMillis()) { System.out.println("[REFLEX] t=" + now + " " + s.def.id + " suppressed: inside its cooldown of " + ReflexMode.cooldownMillis() + " ms"); return null; }
+            if (s.fires >= MAX_FIRES) { disable(s, p, now, "it has fired " + s.fires + " times, the most a reflex does in a goal's lifetime"); return null; }
+            if (s.lastFiredAt != 0 && now - s.lastFiredAt < COOLDOWN_MS) { System.out.println("[REFLEX] t=" + now + " " + s.def.id + " suppressed: inside its cooldown of " + COOLDOWN_MS + " ms"); return null; }
             JSONObject args = new JSONObject();
             try { for (Map.Entry<String, String> e : spec.parameters.entrySet()) args.put(e.getKey(), bind(e.getValue(), fields.namesOf(p.artifactId, p.signalName), p.values)); }
             catch (IllegalStateException ex) { disable(s, p, now, "it could not bind its parameters: " + ex.getMessage()); return null; }
@@ -98,7 +99,7 @@ public final class ReflexEngine {
             try { corr = invoker.reserve(spec.artifactId, spec.operationName); }
             catch (RuntimeException ex) { disable(s, p, now, "its operation could not be started: " + ex.getMessage()); return null; }
             s.fires++; s.lastFiredAt = now;
-            reports.add(new Report(s.def.id, s.def.goalId, p.toContextLine(), spec.artifactId, spec.operationName, args.toString(), corr, null, now, true, t.recurring));     // queued BEFORE the percept is published: the mind that wakes on it finds the notice
+            reports.add(new Report(s.def.id, s.def.goalId, s.def.triggerId, p.toContextLine(), spec.artifactId, spec.operationName, args.toString(), corr, null, now, true, t.recurring));     // queued BEFORE the percept is published: the mind that wakes on it finds the notice
             System.out.println("[REFLEX] t=" + now + " " + s.def.id + " fired on " + p.toContextLine() + ": invoked " + spec.artifactId + "." + spec.operationName + args + " as " + corr);
             return () -> {
                 try { invoker.start(corr, spec.artifactId, spec.operationName, args); }
@@ -109,7 +110,7 @@ public final class ReflexEngine {
 
     private void disable(State s, Percept p, long now, String why) {
         s.disabled = true;
-        reports.add(new Report(s.def.id, s.def.goalId, p.toContextLine(), s.def.trigger.reflex.artifactId, s.def.trigger.reflex.operationName, "", null, why, now, false, s.def.trigger.recurring));
+        reports.add(new Report(s.def.id, s.def.goalId, s.def.triggerId, p.toContextLine(), s.def.trigger.reflex.artifactId, s.def.trigger.reflex.operationName, "", null, why, now, false, s.def.trigger.recurring));
         System.out.println("[REFLEX] t=" + now + " " + s.def.id + " DISABLED: " + why);
     }
 
@@ -128,5 +129,5 @@ public final class ReflexEngine {
 
     public List<Report> drainReports() { List<Report> out = new ArrayList<>(); Report r; while ((r = reports.poll()) != null) out.add(r); return out; }
 
-    public int firesOf(String goalId) { for (State s : states.values()) if (s.def.goalId.equals(goalId)) return s.fires; return 0; }
+    public int firesOf(String goalId, String triggerId) { for (State s : states.values()) if (s.def.goalId.equals(goalId) && s.def.triggerId.equals(triggerId)) return s.fires; return 0; }
 }

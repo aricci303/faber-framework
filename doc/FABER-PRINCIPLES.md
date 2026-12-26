@@ -89,19 +89,19 @@ These hold across the processes, and each is a check, not a hope:
 | **reflex** | a reaction the agent decided in advance and the harness performs | P7 level 2 |
 | **interrupt** | preempting a step in progress (designed) | P7 level 3 |
 
-**Names kept for history**: the scenario family `Delib*` (T0 to T7: the *decision scenarios*), and the overlay `deliberate-stepwise`. Older documents (`DELIBERATION-ACROSS-CYCLES.md`, `BOUNDED-RATIONALITY-MODEL.md` and the entries of `FINDINGS.md` up to R1.52) use "deliberation" for what is now called reasoning; each carries a note.
+**Names kept for history**: the scenario family `Delib*` (T0 to T8: the *decision scenarios*), and the overlay `deliberate-stepwise`. Older documents (`DELIBERATION-ACROSS-CYCLES.md`, `BOUNDED-RATIONALITY-MODEL.md` and the entries of `FINDINGS.md` up to R1.52) use "deliberation" for what is now called reasoning; each carries a note.
 
 ## 4. The principles against the implementation
 
 | principle | mechanisms in the architecture | status |
 |---|---|---|
 | P1 task-driven | goals and sub-goals in the ledger; the seed goal `serve-user`; `goal_kind` (achievement, maintenance) | **built** |
-| P2 candidates | goals enter the ledger when adopted; no declined or deferred state | **missing** (agreed to add; §6) |
+| P2 candidates | `GoalStatus` gains `DECLINED` and `DEFERRED`; a reason, a route and a revisit; the CANDIDATES block; `IntentionLedger.candidates()`; a warning for a decline not told to the user | **built behind `--candidates`** (R1.65); not yet on a real model |
 | P3 commitment | intentions with plans; pending triggers; reflexes | **built**; commitment as a filter of what is considered is not checked |
 | P4 deliberation | the agent's first cycle with a task; asks | **partial**: no feasibility analysis, no role to check against, no resource knowledge |
 | P5 plan | the plan of each intention (the working record); reactivity cue; triggers | **partial**: no minimum content; stopping rules **never** written (0 of N plans in every T4–T6 batch, even when an overlay asked) |
 | P6 execution | revision of plans; sub-goals; `dropped`; `reasoning` steps (`--bounded-flow`) | **partial**: abort has no reason and no report; reasoning steps unvalidated on a real model |
-| P7 reactivity | forced observation; triggers; **reflex** (validated on Haiku); interrupt designed | **partial**: levels 0 to 2 built; level 3 not |
+| P7 reactivity | forced observation; triggers; **reflex** (validated on Haiku); interrupt designed | **partial**: levels 0 to 2 built; level 3 not; the reflex's firing is now in the trace, the fidelity check knows it, and a replaced reflex is announced (R1.65) |
 | P8 resource-boundedness | clock (`--time-awareness`), call limits, reactivity cue | **partial**: the clock and the bounded flow have never run on a real model |
 | P9 resources | harness measures (clock, `[LLM]` call times, tokens); no estimate by the agent; no envelope | **partial** |
 | P10 attention | one cycle at a time; alarms exist; Scenario04's pattern (a question and an alarm) | **partial**: no waiting policy; agents ask and wait in about half of the core runs |

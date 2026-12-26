@@ -36,7 +36,6 @@ public final class Workspace {
     // cannot say what THIS store holds, so for artifacts the agent builds for its own memory the
     // cue shown every cycle has to come from the instance, not the type.
     private final Map<String, String> purposes = new java.util.concurrent.ConcurrentHashMap<>();
-    private volatile LifePhase lifePhase = null;
     
     public Workspace() {
         joinedAgents = new ArrayList<Agent>();
@@ -70,6 +69,12 @@ public final class Workspace {
         registerType(NotebookArtifact.manual(), null);
         NotebookArtifact notebook = new NotebookArtifact("notebook-01", this);
         provision("notebook-01", "Notebook", notebook);
+
+        /* the record of the past (-Dfaber.episodes=on): written by the harness, read by the agent */
+        if (EpisodesArtifact.on()) {
+            registerType(EpisodesArtifact.manual(), null);
+            provision(EpisodesArtifact.ID, EpisodesArtifact.type, new EpisodesArtifact(EpisodesArtifact.ID, this));
+        }
         
     }
         
@@ -100,9 +105,6 @@ public final class Workspace {
         if (purpose != null && !purpose.isBlank()) purposes.put(id, purpose.trim());
     }
     public String purposeOf(String id) { return purposes.get(id); }
-
-    public void setLifePhase(LifePhase phase) { this.lifePhase = phase; }
-    public LifePhase lifePhase() { return lifePhase; }
 
     public Artifact create(String type, String proposedId, JSONObject  ctorArgs, String purpose) {
         Artifact a = create(type, proposedId, ctorArgs);
@@ -146,6 +148,12 @@ public final class Workspace {
         who.addObservedArtifact(artifact);
     }
 
+    /** whether the agent already observes the artifact (used by the focus-once rule). */
+    public boolean isObserving(Agent who, String artifactId) {
+        for (var a : who.getObservedArtifacts()) if (a != null && a.id().equals(artifactId)) return true;
+        return false;
+    }
+
     public void stopObserving(Agent who, String artifactId) {
        var artifact = instances.get(artifactId);
        if (artifact != null) {
@@ -168,13 +176,12 @@ public final class Workspace {
     }
     
     
-    public String typeOf(String id) { return availableArtifacts.get(id); }
     
     public Manual manualFor(String type) { return manualsByType.get(type); }
 
     /** Every registered type's manual, present-in-workspace or only-creatable alike — used to build
      *  the lightweight "available types" listing (type + one-line function), distinct from the full
-     *  manual JSON, which is now fetched on demand via workspace-01's get_manual operation. */
+     *  manual JSON, which is fetched on demand via workspace-01's get_manual operation. */
     public java.util.Collection<Manual> allManuals() { return manualsByType.values(); }
 
     public Artifact instanceOf(String id) { return instances.get(id); }

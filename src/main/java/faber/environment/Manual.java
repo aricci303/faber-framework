@@ -65,13 +65,6 @@ public final class Manual {
 
     public boolean isCreatable() { return constructorSignature != null; }
 
-    /** Renders the full JSON shape, exactly once per type, per the system prompt's caching rule. */
-    /**
-     * -Dfaber.manual.signalValues=on (default off): a manual shows the VALUES each signal carries, by name and description, and not only the signal's name and description, which is all it showed until now (FINDINGS R1.21).
-     * Off, the text is byte for byte what it was, so the pinned system prompt (whose default manuals are built from this at class initialisation) is unchanged. It is a launch flag for that reason.
-     */
-    public static boolean signalValuesShown() { return "on".equalsIgnoreCase(System.getProperty("faber.manual.signalValues", "off").trim()); }
-
     public String toJson() {
         StringBuilder sb = new StringBuilder();
         sb.append("{\n");
@@ -92,7 +85,7 @@ public final class Manual {
             Signal sig = signals.get(i);
             sb.append(i > 0 ? ", " : "").append("{ \"name\": \"").append(sig.name)
               .append("\", \"description\": \"").append(sig.description).append("\"");
-            if (signalValuesShown() && sig.values != null && !sig.values.isEmpty()) {          // the fields a signal carries, by name: what an agent needs to bind a parameter from them (a reflex's {alert_id}); off by default
+            if (sig.values != null && !sig.values.isEmpty()) {          // the fields a signal carries, by name: what an agent needs to bind a parameter from them (a reflex's {alert_id}); off by default
                 sb.append(", \"values\": [");
                 for (int j = 0; j < sig.values.size(); j++) sb.append(j > 0 ? ", " : "").append("{ \"name\": \"").append(sig.values.get(j).name).append("\", \"description\": \"").append(sig.values.get(j).description).append("\" }");
                 sb.append("]");
@@ -106,7 +99,9 @@ public final class Manual {
               .append("\", \"description\": \"").append(op.description).append("\", \"outputs\": [");
             for (int j = 0; j < op.outputs.size(); j++) {
                 Param o = op.outputs.get(j);
-                sb.append(j > 0 ? ", " : "").append("{ \"name\": \"").append(o.name).append("\" }");
+                sb.append(j > 0 ? ", " : "").append("{ \"name\": \"").append(o.name).append("\"");
+                if (o.description != null && !o.description.isBlank()) sb.append(", \"description\": \"").append(o.description.replace("\"", "\\\"")).append("\"");
+                sb.append(" }");
             }
             sb.append("] }");
         }

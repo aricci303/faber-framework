@@ -1,0 +1,160 @@
+--- /tmp/AgentArchitecture.R153b.java	2026-11-02 18:19:52.215413646 +0000
++++ AgentArchitecture.java	2026-11-03 05:16:24.693082009 +0000
+@@ -85,6 +85,10 @@
+ 	// Reflexes (ReflexMode; off unless -Dfaber.reflex=on): a reaction the agent pre-committed, performed by the harness when the percept arrives, with no model call. The engine keeps its own snapshot of the active reflexes
+ 	// (the ledgers have one writer, this cycle) and reports every firing here, to be told to the mind in the next context: no silent action.
+ 	private final boolean reflexOn = ReflexMode.enabled();
++	// Candidates (CandidatesMode; off unless -Dfaber.candidates=on): what is not adopted is declined or deferred, with a reason, and stays visible. The goals whose reflex fired in the cycle that is just beginning
++	// are kept so that the trigger-fidelity check at its end knows a reflex acted on them.
++	private final boolean candidatesOn = CandidatesMode.enabled();
++	private final java.util.Set<String> firedReflexGoals = new java.util.HashSet<>();
+ 	private ReflexEngine reflexEngine;
+ 	private String currentReflexBlock = "";
+ 	private java.util.List<String> currentPerceptStamps = java.util.List.of();
+@@ -251,6 +255,7 @@
+ 				try {
+ 					currentPlanResult = PlanResult.parse(lastCallResult.output());
+ 					validateReasoning(currentPlanResult);
++					validateCandidates(currentPlanResult);            // declined, deferred and dropped need a reason; ongoing only promotes a deferred goal
+ 					validateReflexes(currentPlanResult);              // a reflex is checked when it is DECLARED, not when it fires: the operation, the parameters and the {names} it binds must exist, or the response is malformed, with what exists          // a cycle with no action: on an open goal, and within the bound; otherwise it is malformed, with the reason, like any other
+ 					break;
+ 				} catch (IllegalStateException parseError) {
+@@ -375,6 +380,7 @@
+ 		// WF and Coherence both reporting normally — the audit wasn't failing, it was running against a
+ 		// ledger this cycle's own update had already overwritten.
+ 		checkTriggerFidelity();
++		warnUntoldDeclines();
+ 
+ 		// Same reasoning applies to C3 (Coherence): "already satisfied" has to mean satisfied as of
+ 		// BEFORE this cycle's own action(s), not after — the common, correct pattern of a cycle both
+@@ -434,6 +440,10 @@
+ 			boolean satisfied = conditionSatisfied(trigger, currentPercepts);
+ 			if (!satisfied)
+ 				continue;
++			if (firedReflexGoals.contains(trigger.goalId)) {      // a reflex acted on it: the trigger is addressed, though not by the mind
++				System.out.println("[TriggerFidelity] resolved: " + trigger.goalId + " (via: a reflex acted on it)" + (trigger.recurring ? " (recurring — stays active)" : ""));
++				continue;
++			}
+ 
+ 			boolean addressedByAction = currentPlanResult.getActions().stream()
+ 					.anyMatch(a -> trigger.goalId.equals(a.goalId()));
+@@ -578,6 +588,7 @@
+ 	private String getFullStateOfMind() {
+ 		StringBuffer sb = new StringBuffer("");
+ 		sb.append("[ONGOING INTENTIONS]\n").append(ongoingIntentionsBlock()).append("\n");
++		if (candidatesOn) { String cb = candidatesBlock(); if (!cb.isEmpty()) sb.append("[CANDIDATES]\n").append(cb).append("\n"); }       // the log shows the candidates after each cycle, as the context shows them before the next
+ 		sb.append("[STATE OF MIND]\n").append(stateOfMind.current()).append("\n");
+ 		return sb.toString();
+ 	}
+@@ -612,6 +623,7 @@
+ 		sb.append("[MECHANICAL LOG]\n").append(mechanicalLog.toContextBlock()).append("\n\n");
+ 		sb.append("[WORKSPACE]\n").append(this.getWorkspaceContextBlock()).append("\n");
+ 		sb.append("[ONGOING INTENTIONS]\n").append(ongoingIntentionsBlock()).append("\n\n");
++		if (candidatesOn) { String cb = candidatesBlock(); if (!cb.isEmpty()) sb.append("[CANDIDATES]\n").append(cb).append("\n"); }
+ 		sb.append("[STATE OF MIND]\n").append(stateOfMind.current()).append("\n\n");
+ 		if (clockOn) sb.append(currentClockBlock).append('\n');
+ 		if (!currentReflexBlock.isEmpty()) sb.append(currentReflexBlock).append('\n');
+@@ -674,6 +686,9 @@
+ 				if (g.plan != null) {
+ 					sb.append("\n - plan: " + g.plan);
+ 				}
++				if (g.reason != null) sb.append("\n - reason: " + g.reason);          // why a goal was declined, deferred or dropped, where it should go, what would bring it back: what a reader of the log has to read
++				if (g.route != null) sb.append("\n - route: " + g.route);
++				if (g.revisit != null) sb.append("\n - revisit: " + g.revisit);
+ 				if (g.trigger != null && g.trigger.reflex != null) {
+ 					var rf = g.trigger.reflex;
+ 					sb.append("\n - reflex: invoke " + rf.artifactId + "." + rf.operationName + rf.parameters + " when " + g.trigger.signalName + " arrives from " + g.trigger.signalArtifactId + (g.trigger.recurring ? " (recurring)" : " (one-shot)") + "; reason: " + rf.reason);
+@@ -823,9 +838,11 @@
+ 	 */
+ 	private void collectReflexNotices() {
+ 		currentReflexBlock = "";
++		firedReflexGoals.clear();
+ 		if (!reflexOn) return;
+ 		java.util.List<ReflexEngine.Report> reports = reflexEngine().drainReports();
+-		if (reports.isEmpty()) return;
++		java.util.List<String> replaced = intentionLedger.consumeReplacedReflexes();
++		if (reports.isEmpty() && replaced.isEmpty()) return;
+ 		StringBuilder sb = new StringBuilder("[REFLEXES]\n");
+ 		for (ReflexEngine.Report r : reports) {
+ 			String when = ClockMode.time(java.time.Instant.ofEpochMilli(r.atMillis));
+@@ -834,15 +851,79 @@
+ 				sb.append("- the reflex of goal ").append(r.goalId).append(" fired at ").append(when).append(" on ").append(r.perceptLine).append(": the harness invoked ").append(r.artifactId).append('.').append(r.operation).append(r.params)
+ 				  .append(" as ").append(r.correlationId).append(" for you, as you declared it. Its result arrives as any operation's does. Do not repeat it").append(r.recurring ? "; it stays armed (recurring).\n" : "; it is spent (one-shot).\n");
+ 				intentionLedger.resolveTrigger(r.goalId);
+-				System.out.println("[REFLEX-TUPLE] W={" + r.perceptLine + "} G=" + r.goalId + " A=INVOKE " + r.artifactId + "." + r.operation + r.params + " J=\"" + reason + "\" provenance=declared by the agent, performed by the harness at " + when);
++				firedReflexGoals.add(r.goalId);
++				// the firing is an action of the agent, in the trace that the checks and the predictive-sufficiency score read: its belief is the percept, its goal the one that declared the reflex
++				java.util.Set<String> w = new java.util.LinkedHashSet<>(); w.add(r.perceptLine);
++				tupleTrace.add(new CoreTuple(w, r.goalId, PlanResult.ActionKind.INVOKE, goalLedger.kindOf(r.goalId) == GoalKind.MAINTENANCE ? faber.agent.formal.Relation.MAINTENANCE : faber.agent.formal.Relation.ACHIEVEMENT, w));
++				System.out.println("[REFLEX-TUPLE] W={" + r.perceptLine + "} G=" + r.goalId + " A=INVOKE " + r.artifactId + "." + r.operation + r.params + " J=\"" + reason + "\" provenance=declared by the agent, performed by the harness at " + when + " in-trace=" + tupleTrace.size());
+ 			} else {
+ 				sb.append("- the reflex of goal ").append(r.goalId).append(" could NOT act at ").append(when).append(" on ").append(r.perceptLine).append(": ").append(r.message).append(". It is disabled and removed: deal with this yourself.\n");
+ 				intentionLedger.dropTrigger(r.goalId);
+ 			}
+ 		}
++		for (String g : replaced) sb.append("- the reflex of goal ").append(g).append(" is no longer armed: you registered a new trigger on that goal, and a goal has one trigger. If you want both a reflex and a wake, give each its own goal.\n");
+ 		currentReflexBlock = sb.toString();
+ 	}
+ 
++	// ---- Candidates
++
++	/**
++	 * With candidates on, a response is checked when it is read: a goal that is declined, deferred or dropped needs a REASON (a decline is told to whoever asked, with where it should go; a deferral says what would bring it back;
++	 * an abort is told to whoever assigned the task); "ongoing" is only for promoting a deferred goal; a goal that was declined or deferred cannot be achieved without being promoted; an adopted goal cannot be declined (it can be dropped).
++	 */
++	private void validateCandidates(PlanResult plan) {
++		if (!candidatesOn) return;
++		for (PlanResult.IntentionEntry e : plan.getIntentionChanges()) {
++			if (e.goalId == null || e.status == null) continue;
++			GoalStatus now = intentionLedger.statusOf(e.goalId);
++			String where = "the entry of goal \"" + e.goalId + "\": ";
++			switch (e.status) {
++				case DROPPED: case DECLINED: case DEFERRED:
++					if (e.reason == null || e.reason.isBlank())
++						throw new IllegalStateException(where + "the status \"" + e.status.toJsonValue() + "\" needs a \"reason\": say why ("
++								+ (e.status == GoalStatus.DECLINED ? "it is told to whoever asked; add \"route\" for where it should go" : e.status == GoalStatus.DEFERRED ? "and add \"revisit\" for when or on what you will come back to it" : "whoever assigned the task is told") + ")");
++					if (e.status == GoalStatus.DECLINED && now == GoalStatus.ONGOING)
++						throw new IllegalStateException(where + "an adopted goal cannot be declined (declining is for what you never took on): drop it, with a reason");
++					break;
++				case ONGOING:
++					if (now != GoalStatus.DEFERRED)
++						throw new IllegalStateException(where + "the status \"ongoing\" is only for promoting a deferred goal, and this one is " + (now == null ? "not registered" : now.toJsonValue()) + ": leave the field out while a goal is being pursued");
++					break;
++				case ACHIEVED:
++					if (now == GoalStatus.DECLINED || now == GoalStatus.DEFERRED)
++						throw new IllegalStateException(where + "a " + now.toJsonValue() + " goal cannot be achieved: it was never adopted (promote it first with the status \"ongoing\", or drop it with a reason)");
++					break;
++				default: break;
++			}
++		}
++	}
++
++	/** The deferred candidates, with why and what would bring each back: shown in every context until promoted or dropped (nothing silently kept, nothing silently dropped). */
++	private String candidatesBlock() {
++		StringBuilder sb = new StringBuilder();
++		for (Intention i : intentionLedger.candidates()) {
++			sb.append("- candidate: ").append(i.goalId);
++			String d = goalLedger.descriptionOf(i.goalId); if (d != null) sb.append("\n - goal_description: ").append(d);
++			if (i.closure != null) {
++				if (i.closure.reason != null) sb.append("\n - deferred because: ").append(i.closure.reason);
++				if (i.closure.revisit != null) sb.append("\n - would bring it back: ").append(i.closure.revisit);
++			}
++			sb.append("\n - to take it up: write its entry with status \"ongoing\" and a plan; to give it up: status \"dropped\" with a reason\n");
++		}
++		return sb.toString();
++	}
++
++	/** A decline or an abort that no message to the user accompanies is reported in the log (the requester may be the user, and a refusal that is not told is a silence). */
++	private void warnUntoldDeclines() {
++		if (!candidatesOn) return;
++		boolean toldUser = currentPlanResult.getActions().stream().anyMatch(a -> a.content() != null && "send_msg_to_user".equals(a.content().optString("operation_name")));
++		if (toldUser) return;
++		for (PlanResult.IntentionEntry e : currentPlanResult.getIntentionChanges())
++			if (e.status == GoalStatus.DECLINED || e.status == GoalStatus.DROPPED)
++				System.out.println("[CANDIDATES][WARNING] goal '" + e.goalId + "' was " + e.status.toJsonValue() + " this cycle but no message to the user went out in it (if the requester is the user, tell them why"
++						+ (e.status == GoalStatus.DECLINED ? " and where it should go" : "") + ")");
++	}
++
+ 	private String newCorrelationId() {
+ 		return "op_" + correlationCounter.incrementAndGet();
+ 	}

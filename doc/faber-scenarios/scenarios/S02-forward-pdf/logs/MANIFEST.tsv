@@ -1,0 +1,31 @@
+path	sha	batch	prompt	cell	identity	cycles	bytes	date	repair	outdesc	clock	clause
+logs/logs-quick-01-02-04/core/Scenario02Main-1.log	e04f22df92ddba443e2a2b813fc4f61df141a5605d2a9c1072170895fb03b35d	logs-quick-01-02-04	core		core	6	42243	2026-11-11 12:00	False	False	False	
+logs/logs-quick-01-02-04/core/Scenario02Main-2.log	e727de1c23ddf78a2261488f845704a70b57ce09d3f5efb1736e9a27ee2568a8	logs-quick-01-02-04	core		core	10	67990	2026-11-11 12:08	False	False	False	
+logs/logs-quick-01-02-04/core/Scenario02Main-3.log	86f2101101b8a2d58ddb429fb340895a5a3bcc6950d0e916171d73c4640b4003	logs-quick-01-02-04	core		core	14	102461	2026-11-11 12:18	False	False	False	
+logs/logs-quick-01-02-04/v2-4ea2f87c5c9f/Scenario02Main-1.log	978060a4a8a7ba42cd3b42279fe3742d247fa5c8f60612eb681c8cee60860cc3	logs-quick-01-02-04	v2-4ea2f87c5c9f		v2@4ea2f87c5c9f	11	69159	2026-11-11 12:01	True	False	True	
+logs/logs-quick-01-02-04/v2-4ea2f87c5c9f/Scenario02Main-2.log	ac23448c85d7cc7c509994fc8da04313a93246a9167271393773cc875e1dd5e8	logs-quick-01-02-04	v2-4ea2f87c5c9f		v2@4ea2f87c5c9f	16	93861	2026-11-11 12:08	True	False	True	
+logs/logs-quick-01-02-04/v2-4ea2f87c5c9f/Scenario02Main-3.log	435b27bbb144a0b1bc44cba4709fe6fadca58b40f60b47f08bfbc6b9e3ab65bd	logs-quick-01-02-04	v2-4ea2f87c5c9f		v2@4ea2f87c5c9f	13	72944	2026-11-11 12:17	True	False	True	
+logs/logs-quick-d1/v2-5893db5df4a1/Scenario02Main-1.log	811d56384961179ab5c955f62a5b6b856fdbb8e4e5b0c4738f30249de7db714c	logs-quick-d1	v2-5893db5df4a1		v2@5893db5df4a1	14	84035	2026-11-11 14:37	True	False	True	
+logs/logs-quick-d1/v2-5893db5df4a1/Scenario02Main-2.log	7c0b0dbf30552156d8a567c54ed407a6f535d874e66c25c01fbc10eb07db0d2c	logs-quick-d1	v2-5893db5df4a1		v2@5893db5df4a1	10	66057	2026-11-11 14:42	True	False	True	
+logs/logs-quick-d1/v2-5893db5df4a1/Scenario02Main-3.log	40c2e2d670837c4d0bd1cd656b33e8890074452cd487fb0daac1a131030aa6c7	logs-quick-d1	v2-5893db5df4a1		v2@5893db5df4a1	9	64119	2026-11-11 14:49	True	False	True	
+logs/logs-quick-d1/v2-5893db5df4a1/Scenario02Main-4.log	89a338e6c1922a1069fac84e8d833fa959b86c29b401b95aee2b30d4d9e00514	logs-quick-d1	v2-5893db5df4a1		v2@5893db5df4a1	8	48187	2026-11-11 14:53	True	False	True	
+logs/logs-quick-d1/v2-5893db5df4a1/Scenario02Main-5.log	cc81f8d6f25f78f83056415cab40099493486468f2a89a3c5ad996fa9f9be601	logs-quick-d1	v2-5893db5df4a1		v2@5893db5df4a1	7	43825	2026-11-11 14:58	True	False	True	
+logs/logs-quick-d1/v2-5893db5df4a1/Scenario02Main-6.log	fd6606c515ad1ab61f98ab68cb9aa3df74befe3502763e3c0ba32f8d4fe6816b	logs-quick-d1	v2-5893db5df4a1		v2@5893db5df4a1	9	47092	2026-11-11 15:03	True	False	True	
+logs/logs-quick-d1b/v2-5893db5df4a1/Scenario02Main-1.log	7a98b2840cf8cd1bcc3e7763b1be1a91ecda86bc235424441350308b099ea08e	logs-quick-d1b	v2-5893db5df4a1		v2@5893db5df4a1	6	43068	2026-11-11 20:35	True	True	True	
+logs/logs-quick-d1b/v2-5893db5df4a1/Scenario02Main-2.log	15bbe408752d1c706b7dcf6b9ca213b6b30124c8d94a56772374db08f2f73092	logs-quick-d1b	v2-5893db5df4a1		v2@5893db5df4a1	8	50141	2026-11-11 20:39	True	True	True	
+logs/logs-quick-d1b/v2-5893db5df4a1/Scenario02Main-3.log	ad379d7eabbdaac3e0d006c351a0a47ef8c35d3885db6f1494a43ad1f84ed9b9	logs-quick-d1b	v2-5893db5df4a1		v2@5893db5df4a1	13	76622	2026-11-11 20:44	True	True	True	
+logs/logs-quick-d1b/v2-5893db5df4a1/Scenario02Main-4.log	7b1796bd7ca9be791442cdcaa1f2eae6a03f297e97a5345d59fdb6f685b84501	logs-quick-d1b	v2-5893db5df4a1		v2@5893db5df4a1	7	45193	2026-11-11 20:48	True	True	True	
+logs/logs-quick-d1b/v2-5893db5df4a1/Scenario02Main-5.log	8e546ea9b9a6726f2767da5a9da4aeec36725ea140a429bdf7cc43fe194f31e5	logs-quick-d1b	v2-5893db5df4a1		v2@5893db5df4a1	13	76467	2026-11-11 20:53	True	True	True	
+logs/logs-quick-d1b/v2-5893db5df4a1/Scenario02Main-6.log	54c282089c24662dc919013cc0779c84eb3954573fc6dd8ceb7be060a86a1aa0	logs-quick-d1b	v2-5893db5df4a1		v2@5893db5df4a1	16	93119	2026-11-11 20:59	True	True	True	
+logs/logs-quick-f1/core/Scenario02Main-1.log	85da31b91e4636f9bb719b8df60b6793e036a25557c21ff682682a1433efeeb3	logs-quick-f1	core		core	15	110875	2026-11-12 02:42	False	False	False	inbox
+logs/logs-quick-f1/core/Scenario02Main-2.log	4ebbd91cb7917ce3e5b63d45f8885c42add4cd531a305fbf144ce498baecef05	logs-quick-f1	core		core	8	51762	2026-11-12 02:45	False	False	False	inbox
+logs/logs-quick-f1/core/Scenario02Main-3.log	d060a5fe996c3e98b8e33e2fbc57fe530b3a3e42f8d3718084d06b7dfa3adb32	logs-quick-f1	core		core	10	65474	2026-11-12 02:47	False	False	False	inbox
+logs/logs-quick-f1/core/Scenario02Main-4.log	c0dbe8b884f5155aa5aa5504f96845c35b384dbc2cfc5250cb359d14fea219e7	logs-quick-f1	core		core	12	82568	2026-11-12 02:50	False	False	False	inbox
+logs/logs-quick-f1/core/Scenario02Main-5.log	4c32cd06a56ec93eb0bf32c7c669f22e3cddfe3b8afb3d98e1da4d525e13a42f	logs-quick-f1	core		core	10	67476	2026-11-12 02:53	False	False	False	inbox
+logs/logs-quick-f1/core/Scenario02Main-6.log	a1831f1e7f115fa737d46fb4c1fe8152caf82b2d36d585a0934be5be479a43ea	logs-quick-f1	core		core	10	75593	2026-11-12 02:56	False	False	False	inbox
+logs/logs-quick-f1/v2-5893db5df4a1/Scenario02Main-1.log	17cd708e7e27b82b64c61cf90bfa8fc2762cd834f57881c4277c40b1d460cb58	logs-quick-f1	v2-5893db5df4a1		v2@5893db5df4a1	10	62079	2026-11-12 02:41	True	True	True	inbox
+logs/logs-quick-f1/v2-5893db5df4a1/Scenario02Main-2.log	fd1992b79b1201a11234b8d2701ff66105f9275023cd055690c4b498a8e2a46d	logs-quick-f1	v2-5893db5df4a1		v2@5893db5df4a1	10	60935	2026-11-12 02:43	True	True	True	inbox
+logs/logs-quick-f1/v2-5893db5df4a1/Scenario02Main-3.log	673a5cd552e60ecb534ec7bd28d37061d75c319f1c068ad43641a099478686d6	logs-quick-f1	v2-5893db5df4a1		v2@5893db5df4a1	10	56887	2026-11-12 02:46	True	True	True	inbox
+logs/logs-quick-f1/v2-5893db5df4a1/Scenario02Main-4.log	7e4ef9a90e12494807a94ee2c2046a511b334682b74ea2bb971ac1a6da998c86	logs-quick-f1	v2-5893db5df4a1		v2@5893db5df4a1	10	57521	2026-11-12 02:48	True	True	True	inbox
+logs/logs-quick-f1/v2-5893db5df4a1/Scenario02Main-5.log	53c9d6aeeb2fe8763244e04c1ec5bd224c8879e9a4ad315237ee9dc9c366e47c	logs-quick-f1	v2-5893db5df4a1		v2@5893db5df4a1	10	63034	2026-11-12 02:50	True	True	True	inbox
+logs/logs-quick-f1/v2-5893db5df4a1/Scenario02Main-6.log	ab724b102857ca060a5c2550fc3421ecd06dd3f5f2dc8a98a8231dd41bb44011	logs-quick-f1	v2-5893db5df4a1		v2@5893db5df4a1	10	62829	2026-11-12 02:53	True	True	True	inbox
