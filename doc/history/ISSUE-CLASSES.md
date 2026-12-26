@@ -1,3 +1,5 @@
+> Superseded on 26 Dec 2026 by `../ISSUES.md`.
+
 # Classes of issues: the architecture, the specification, the model (19 Dec 2026)
 
 Proposed by the researcher while reading the OO logs. Faber's evidence (the batteries) turns up problems of two kinds, and they call for different work.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Step 0 of the episodic-memory design (dev/design/EPISODIC-MEMORY.md, section 9).
+"""Step 0 of the episodic-memory design (doc/EPISODIC-MEMORY.md, section 9).
 
 Finds, in the logs of real-model runs, the user messages that look like QUESTIONS ABOUT THE PAST (what the agent did, was told, or why it closed something) and
 extracts for each: the question, the agent's first answer to the user, whether the agent consulted anything between the two (an operation invoked: an

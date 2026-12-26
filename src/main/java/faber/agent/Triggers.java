@@ -4,7 +4,7 @@ package faber.agent;
  * THE LIST OF PENDING TRIGGERS (0.29.0 opt-in; the DEFAULT from 0.30.0, the milestone m3; -Dfaber.triggers=single is the control). A plan can have several conditional steps pending at once; a goal may carry several triggers, each with an id the agent
  * chooses ("trigger_id") and, optionally, a group: when one trigger of a group is addressed the others of the group retire with it (a race: "the user confirms, or declines, or the time runs out").
  * The singular "pending_trigger" stays accepted and is the trigger with id "main". With -Dfaber.triggers=single a goal has one trigger as before, and "pending_triggers" is ignored like any unknown field.
- * Design: dev/design/WAIT-and-pending-triggers.md, section 13.
+ * Design: doc/WAIT-and-pending-triggers.md, section 13.
  */
 public final class Triggers {
     private Triggers() {}

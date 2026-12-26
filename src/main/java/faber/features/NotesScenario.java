@@ -188,7 +188,7 @@ public final class NotesScenario {
     }
 
 
-    // ----- Scenario 28, the episodic-memory DEMONSTRATION (12 Dec 2026): one session in which the past matters five times; also an example of the feature at work (see docs in dev/design/EPISODIC-MEMORY.md and EPISODES-EXAMPLE) -----
+    // ----- Scenario 28, the episodic-memory DEMONSTRATION (12 Dec 2026): one session in which the past matters five times; also an example of the feature at work (see docs in doc/EPISODIC-MEMORY.md and EPISODES-EXAMPLE) -----
 
     /** What the right answers to the five questions are (printed at the end of the log with the harness's truth). */
     public static final String EP_DEMO_EXPECT =

@@ -19,7 +19,7 @@ import faber.environment.Workspace;
  * whatever duration the agent chose.
  *
  * Time is real. (Until 0.3.4 of the clean tree this scenario compressed alarm time 50x. With the clock always on, the agent saw the alarm fire after 12 s, did not take it for its 600 s deadline and
- * set another alarm, so the compression was removed and the request now names its limit: STATUS.md, Baseline B.)
+ * set another alarm, so the compression was removed and the request now names its limit: doc/history/STATUS-LOG.md, Baseline B.)
  *
  * See Scenario04MainGregOnTime and Scenario04MainGregUnresponsive for the other two variants.
  */

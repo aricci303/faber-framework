@@ -2,7 +2,7 @@ package faber.agent;
 
 /**
  * THE PROMPT MILESTONE (m1: 0.26.0; m2: 0.28.0 = m1 plus the attention rule, what starts the next turn). The default prompt and harness carry the refinements that were opt-in switches: the closing reason (a "reason" on a dropped goal), the turn with no action (an empty actions array) and the timed WAIT
- * ({"kind": "WAIT", "seconds": N}), and the prompt is organised with the plans, what they wait for and the pending triggers as a concept layer, the mechanical parts labelled as such (dev/design/WAIT-and-pending-triggers.md).
+ * ({"kind": "WAIT", "seconds": N}), and the prompt is organised with the plans, what they wait for and the pending triggers as a concept layer, the mechanical parts labelled as such (doc/WAIT-and-pending-triggers.md).
  * -Dfaber.prompt=v0.23 gives back the prompt and the harness behaviours as they were before (the control of every earlier batch): there the switches faber.notebook, faber.closereason, faber.idle and faber.timedwait work as they did.
  * In the milestone they are fixed: a switch set against it is refused at load, with the way to the old behaviour.
  */

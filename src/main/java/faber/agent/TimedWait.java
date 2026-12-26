@@ -3,7 +3,7 @@ package faber.agent;
 import org.json.JSONObject;
 
 /**
- * The TIMED WAIT (0.25.0, opt-in: -Dfaber.timedwait=on, which needs -Dfaber.idle=empty). Step 2a of the refinement of WAIT (dev/design/WAIT-and-pending-triggers.md): a WAIT is something the agent does now,
+ * The TIMED WAIT (0.25.0, opt-in: -Dfaber.timedwait=on, which needs -Dfaber.idle=empty). Step 2a of the refinement of WAIT (doc/WAIT-and-pending-triggers.md): a WAIT is something the agent does now,
  * {"kind": "WAIT", "seconds": N}: let up to N seconds pass (1 to 300) and start the next turn then, or earlier on what wakes an agent (a failure, a message, an event that a pending trigger names; the own
  * successful completions and confirmations of a batch it closes are held, as before). It is the last action of the turn, alone or after INVOKEs, FOCUSes and STOP_OBSERVINGs. A WAIT without seconds is still
  * accepted (an alias: the 30 s of before, with a console notice when it closes a batch; alone it is the turn with no action, as in step 1). The wait for an EVENT is not an action: it is the turn with no action

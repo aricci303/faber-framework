@@ -1,0 +1,95 @@
+# Issues: the register
+
+One row per issue, with an id that is never reused. The evidence is in `history/STATUS-LOG.md`, under the battery named in the row. All of it comes from one model (`claude-haiku-5-5`) and small samples.
+
+## The three classes
+
+1. **Architecture**: the harness and the model together lack something that every agent needs, whatever the domain. The remedy is in the agent (harness, prompt, mental flow).
+2. **Specification**: the domain was specified poorly for the agent (manuals, mission, wording of requests or scenarios). The remedy is in the design and development stage, with designers and developers; see `SPECIFICATION-PRINCIPLES.md`.
+3. **Model**: a disposition of the model in use, which neither the harness and prompt cause nor the specification explains. The remedy is another model, or a harness that is robust to it.
+
+**How to sort.** Would a better manual, mission or request have prevented it? Yes: 2. No: 1 or 3. In part: mixed. Between 1 and 3 only the same scenario, harness and prompt with another model can decide (`--model=ID`); until then the class is written "1 or 3".
+
+**States.** *open*: to be worked on. *watch*: rare or not seen again; reopened if it returns. *limit*: known and accepted for now. *closed*.
+
+## Open
+
+| Id | Issue | Class | Evidence | Next step | Old labels |
+|---|---|---|---|---|---|
+| ISS-01 | A question that arrives while the agent is consulting its record is not answered | 1 or 3 | about 2 in 11 runs, all with overlapping questions (FRQ, FR1); 0 in 4 (PRB) | first case of the theme "robustness to user input" | E4 |
+| ISS-03 | Cost of the record of the past | 1 | +12% input tokens (FR3) | look at what is sent every turn and what only when needed | E8 |
+| ISS-05 | An offer that the user does not take up is carried on as an open item | 1 or 3, and a design choice | 1 of 3 runs with an offer (OO r6); also SAT, SAF, EV2 | decide whether an offer lapses (SP-B4) | OO r6 |
+| ISS-06 | Offers of things the tool cannot do (change a seat, a return leg) | mixed | 3 of 6 (OO), 2 of 6 (OT), 6 of 20 (SW) | battery with and without a "does not do" sentence in the manual (SP-C5) | |
+| ISS-09 | Asks for a yes, or for a detail, instead of acting on a clear request | mixed | varies between batches: 5 of 10, then 0 of 10 with the same build (SCF); 4 of 8 (FR2), 0 of 16 (FR3); 1 of 5 (scenario 13) | say in the request who decides (SP-A4); avoid conditions nobody can check (SP-A5) | G2, L11 |
+| ISS-13 | Goals the agent sets under a standing duty do not record where they come from | 1 | 8 of 12 goals carry an origin (SCP census) | to be designed | L9 |
+
+## Watch
+
+| Id | Issue | Class | Evidence | Old labels |
+|---|---|---|---|---|
+| ISS-02 | "Why" answered from what is in view instead of from the record | 1 | 2 of 6 (FR1), with an ambiguous script; 0 wrong in 5 after the script was fixed (EV2, FX) | E1' |
+| ISS-04 | A direct question never answered: the promise lived only in a sentence of the mental flow | 1 | 1 of 8 (NQ r1); 0 lost in OO and OT | |
+| ISS-07 | A fact of a manual dropped in the agent's own summary ("optional"), then a needless question | mixed | 1 of 32 (OO r5) | |
+| ISS-08 | An invented value for an optional argument ("no preference", "any") | mixed | about 3 of 60 bookings (OO r6, scenario 24); the manual does not say to leave it out (SP-C2) | |
+| ISS-10 | "Decide yourself" taken to cover more than was meant (another date) | 2 | 2 of 4 (NQ) | |
+| ISS-11 | A standing preference kept in the text of a goal instead of a note | 1 or 3 | 3 of 11, then 1 of 6 (scenario 6); the preference was still applied | G3, L12 |
+| ISS-12 | The agent forgets or denies its own operations once a goal is closed | 1 | without the record: a booking denied in 5 of 15 (SCR), one of two bookings omitted (RGB, scenario 19). The record is the remedy; scenario 19 not yet run on `front` | L16 |
+| ISS-16 | City names turned into airport codes that the user did not give | 1 or 3 | 2 of 20 (SW), 1 of 16 (FR3) | |
+| ISS-17 | A malformed argument although the manual is explicit | 1 or 3 | 1 run (inbox 5, FR2); recovered | |
+| ISS-18 | A run aborted because the model's output was not valid JSON three times | 1 or 3 | 1 run (EV2) | |
+| ISS-19 | Changing the plan counts as answering a trigger, so a reminder can be lost | 1 | 1 of 10 (SCW); the audit prints a note | L17 |
+| ISS-20 | The agent stops observing the alarm once a goal is decided, so a late alarm is not seen | 1 | seen in SCD and SCR, harmless there | L1 |
+| ISS-26 | A time window counted from the wrong moment | 1 or 3 | 7 of 8 (first SCR batch) | L5 |
+
+## Limits and things not measured
+
+| Id | What | Old labels |
+|---|---|---|
+| ISS-21 | How much the behaviour depends on the 30 s safety wake-up is not measured | L2 |
+| ISS-22 | Recurring triggers, and several goals competing over a long time, are barely tested | L4, L15 |
+| ISS-23 | The timed WAIT is almost never used (1 in 55 runs) | L10 |
+| ISS-24 | Suspended intentions are not modelled | L8 |
+| ISS-25 | A trigger cannot simply say "the result of this turn's operation" | L7 |
+| ISS-27 | One model, 3 to 10 runs per case, scenarios written by us; batches vary, so arms must be interleaved | L13 |
+| ISS-28 | The scripted user cannot answer a question that the script did not foresee | |
+| ISS-29 | The audit warns more with the list of triggers than with a single one | L3 |
+
+## Closed
+
+| Id | What | How | Old labels |
+|---|---|---|---|
+| ISS-14 | A check of a date reported as an attempt to book | 1 of 5, then not reproduced (PRB) | E5 |
+| ISS-15 | Wrong reason given after consulting the record | not reproduced (PRB 4 of 4); 24 of 24 right (FR1) | E6 |
+| ISS-30 | False audit warnings when the user speaks of something else | fixed in 0.33.1 | G6 |
+| ISS-31 | "Not yet" said of a booking still running | not a flaw: it was true, the expectation was wrong | E9, L18 |
+| ISS-32 | The scripted user answered before the agent had finished (scenarios 28, 29) | fault of the driver, fixed in 0.40.1 | |
+| ISS-33 | "Home airport" read as not being the departure airport (scenario 15) | wording fixed in 0.40.4 (SP-A1) | |
+
+`L6` (at most 8 triggers per goal) is a design limit, see `DESIGN.md`. `L14` (how requests are formulated) became `SPECIFICATION-PRINCIPLES.md`. `E2`, `E3`, `E7`, `G1`, `G4` and `G5` were defined only in a conversation of 15 December and are not described anywhere in the repository.
+
+## How to read the old labels
+
+The same bare label means different things in different places. In the log, a letter and a number inside the section of a battery is a **prediction** of that battery: write it as `FR3/C5`. Outside such a section:
+
+| Label | Meaning |
+|---|---|
+| `E1` to `E9`, `G1` to `G6` | the problems listed on 15 December (tables above). But `E1` to `E5` in the EV2 section are predictions |
+| `L1` to `L18` | the register of limitations of m3 (tables above) |
+| `R1` to `R6` | the requests of the inbox and expense cases; `R1`, `R2` in the RGB section are predictions; `R1.82`, `R2.41` are versions of the research line |
+| `r1`, `r2` ... | runs of a battery |
+| `Q1` to `Q6` | the questions of a scenario, or the requests of the expense case |
+| `A1` to `D6` in documents written before 26 December | specification principles, now `SP-A1` to `SP-D6` |
+
+## Batteries
+
+| Name | What it runs |
+|---|---|
+| REG1, REG2, REG3 | regression: inbox, change, building / expense, tic-tac-toe / scenarios 1 to 12, without 4 and 8 |
+| SC6; SCF, SCS, SCX, SCY; SCN; SCC; SCT; SCP; SCO, SCO2 | scenario 6 (stored preference); 14 (a preference changed or withdrawn; X, Y: with "no need to confirm" in the request or in the mission); 15 (many notes); 16 (recall without a cue); 17 (scope of a wish); 18 (who asked); 19 (own operations) |
+| SCD; SCW; SCR | scenario 20 (withdrawal); 21 (two waits); 22 (yes, no or timeout) |
+| EPQ, EPE, EPS, EPD, M4, E23 | the record of the past: baseline, comparison, probe, demonstration, certification, scenario 23 |
+| FRQ, PRB, FR1, FR2, FR3 | `front`: quick look, known problems, position in the prompt, regression, against m3 |
+| SAQ, SAF, SAT | speech acts: scenarios 29, 30, 31 |
+| EVT, EV2, FX, RGA, RGB, S13 | scenarios paced by events: first runs, after fixes, regressions, scenario 13 |
+| NQ, OO, OT, SW | the agent's questions (32), offers not taken (33), offers taken (34), the seat wish (35) |
+| TTT..., EXP..., BLD, ALERT, INBOX..., CHANGE4, A, B, C, S4 | single cases and the first baselines (`baseline.sh` describes each) |

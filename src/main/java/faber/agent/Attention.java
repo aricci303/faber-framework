@@ -1,7 +1,7 @@
 package faber.agent;
 
 /**
- * WHAT STARTS THE NEXT TURN (0.27.0 opt-in, DEFAULT since 0.28.0: the milestone m2; -Dfaber.attention=off gives the previous milestone m1). Step 2b of the refinement of WAIT (dev/design/WAIT-and-pending-triggers.md, 7.5 and 11):
+ * WHAT STARTS THE NEXT TURN (0.27.0 opt-in, DEFAULT since 0.28.0: the milestone m2; -Dfaber.attention=off gives the previous milestone m1). Step 2b of the refinement of WAIT (doc/WAIT-and-pending-triggers.md, 7.5 and 11):
  * after a turn that ended with a step of reasoning the next turn starts at once; after any other turn it starts when something new arrives that concerns the agent. A turn that INVOKEd and took no
  * WAIT is no longer followed at once by a turn that finds nothing new: the agent that has acted waits for what it did to be known, and the completion or the failure of its own operation is an event that wakes it.
  * A turn whose actions leave nothing to wait for (a FOCUS or a STOP_OBSERVING alone, an INVOKE refused outright) still gets its confirmation or its failure at once, as they are queued already. The safety

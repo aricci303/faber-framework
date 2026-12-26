@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reader of the episodic-memory scenarios 23 to 27 (dev/design/EPISODIC-MEMORY.md, section 11).
+"""Reader of the episodic-memory scenarios 23 to 27 (doc/EPISODIC-MEMORY.md, section 11).
 
 For each log: the scenario, the prompt header, the [TRUTH] line the harness prints at the end (bookings with ids, failed attempts), and for each question
 (the user messages after the first that ask about the past) the agent's FINAL answer, what it consulted, and the expected truth. The labelling

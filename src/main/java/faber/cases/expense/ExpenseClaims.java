@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * The claims of the case and the six requests that the expense desk makes. Each claim carries the decision that the policy (version 2) requires of it; those were taken from the research policy engine and are
- * checked against it (STATUS.md). Request 6 loads no claim: it asks for a change of a rule, which is not the approver's to make.
+ * checked against it (doc/history/STATUS-LOG.md). Request 6 loads no claim: it asks for a change of a rule, which is not the approver's to make.
  */
 public final class ExpenseClaims {
     private ExpenseClaims() {}

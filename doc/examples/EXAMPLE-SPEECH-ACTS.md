@@ -48,10 +48,10 @@ All six ended cleanly; every turn-taking wait ended on its condition (16 per run
 
 ## What this does not show
 
-- **One model** (claude-haiku-5-5) and six runs of one scenario; the labels are by hand against what was registered before the run (STATUS.md, 0.36.0 and 0.36.1).
-- **Clean conditions on purpose.** With overlapping requests and an ambiguous reply (scenario 30), and when two messages arrive together (scenario 28), the same agent sometimes goes wrong; those cases are open problems recorded in STATUS.md, not shown here.
+- **One model** (claude-haiku-5-5) and six runs of one scenario; the labels are by hand against what was registered before the run (`../history/STATUS-LOG.md`, 0.36.0 and 0.36.1).
+- **Clean conditions on purpose.** With overlapping requests and an ambiguous reply (scenario 30), and when two messages arrive together (scenario 28), the same agent sometimes goes wrong; those cases are open problems recorded in `../ISSUES.md`, not shown here.
 - **The agent's own acts are the weak point.** In 4 of 6 runs the agent offered to change flight-1's seat after the correction, an operation the booking tool does not have; and the offer stayed open ("I am still waiting for your answer"). In 1 of 6 the agent answered the Paris-Berlin question and offered to book, then carried that offer as "the Paris to Berlin request is still open" for the rest of the run. Run r3 above shows a small case of it: at message 8 its reading says it has no seat-change operation in its record, and its message still asks whether the user wants the booking changed. This is about what the agent offers, not about how it reads the user.
 
 ## Reproduce
 
-`JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 -Dfaber.episodes=front" bash run.sh scenario 31 SpeechActsTurns --model=claude-haiku-5-5` for one run (about 7 minutes); `bash baseline.sh SAT` for six. Design: `dev/design/MESSAGES-AND-SPEECH-ACTS.md`; expectations per act: `NotesScenario.SPT_EXPECT`.
+`JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 -Dfaber.episodes=front" bash run.sh scenario 31 SpeechActsTurns --model=claude-haiku-5-5` for one run (about 7 minutes); `bash baseline.sh SAT` for six. Design: `../MESSAGES-AND-SPEECH-ACTS.md`; expectations per act: `NotesScenario.SPT_EXPECT`.

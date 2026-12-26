@@ -12,7 +12,7 @@ import java.util.Map;
 import org.json.JSONObject;
 
 /**
- * EPISODES (-Dfaber.episodes=on, default off; dev/design/EPISODIC-MEMORY.md): the record of the past, kept by the HARNESS and read by the agent.
+ * EPISODES (on by default since 0.41.0, -Dfaber.episodes=off for m3; doc/EPISODIC-MEMORY.md): the record of the past, kept by the HARNESS and read by the agent.
  *
  * What it is: an append-only list of FACTS about what happened (what the agent was told, what it sent, what it invoked and what came back, which goals it opened and closed and why, which triggers it
  * registered and which were satisfied, which signals reached it). The harness writes each fact as it happens, from what it sees, with no model in between: the agent cannot write here and no summary of the

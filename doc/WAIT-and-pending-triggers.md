@@ -1,12 +1,12 @@
 # WAIT and pending triggers: what is concept and what is mechanism (version 2)
 
-*Analysis and a proposed milestone for the system prompt. Built so far: step 1 only (0.24.0, opt-in, `-Dfaber.idle=empty`). Version 1 is kept as `WAIT-and-pending-triggers-v1.md`.*
+**Status (26 Dec 2026): built, and the default.** Steps 1 and 2a (the turn with no action, the timed WAIT) since 0.26.0, step 2b (the attention rule) since 0.28.0, the list of triggers since 0.30.0. Not done: step 4 (ISS-25) and the `suspended` state (ISS-24). The sections below are the design as it was reasoned out, so they speak of these as proposals; the present state is in `DESIGN.md`. *Version 1 is kept as `history/WAIT-and-pending-triggers-v1.md`.*
 
 ## 0. What changed from version 1, and why
 
 Three decisions of the researcher, which correct or settle points of version 1:
 
-1. **"Waiting" is not a state of an intention.** Version 1 said an intention is *active or waiting* and that a trigger is "the commitment of a waiting intention". That mixed the state of an intention with the structure of its plan. An agent that waits for an event is still pursuing the intention: waiting is *part of the plan in execution*.
+1. **"Waiting" is not a state of an intention.**Version 1 said an intention is *active or waiting* and that a trigger is "the commitment of a waiting intention". That mixed the state of an intention with the structure of its plan. An agent that waits for an event is still pursuing the intention: waiting is *part of the plan in execution*.
 2. **Timed waiting is an action; event waiting is not.** Deciding to let N seconds pass is something the agent does (it chooses the duration and commits to it). Waiting for an event is not an action: it is a step of the plan, and the turn then has no action. So `WAIT` survives, but only as a real action with a parameter: `{"kind": "WAIT", "seconds": N}`. (Option 2 of the previous message; chosen.)
 3. **`suspended` is postponed** to a later milestone. It is described in section 9 so that nothing in this milestone closes the door on it.
 
