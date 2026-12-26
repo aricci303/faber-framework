@@ -1,0 +1,23 @@
+# 0.22.0: a WAIT may close a batch of INVOKEs, FOCUSes and STOP_OBSERVINGs (the confirmation of the agent's own FOCUS is held like the completion of its own operation); the prompt changes in three sentences (dev/prompt/0.21-to-0.22.diff): clean was 593e71d4b554, default was 72364cae8780.
+# The system prompt of the clean tree is the research prompt (the references were recorded with it) plus the refinement of 0.10.0 and the revision of 0.11.0 (what to perceive: the default delivery of operation feedback, the rule to filter, the Perception line) the refinement of 0.12.0 (a FOCUS is a standing decision: a single FOCUS per artifact, not to get an outcome) and the constraint of 0.13.0 (the results of an agent's own operations are never filtered: operation_completed and operation_failed always reach it), and the batched WAIT with the filter confirmation of 0.14.0 (a WAIT may close a batch of INVOKEs; a focus line says which filter is in force) and the generalisation of 0.14.2 (the batched WAIT as a criterion; a worked example outside our tests) and of 0.14.4 (what a batched WAIT does not mean, a declared trigger wakes inside a batch, the catch-up practice).
+# Both hashes are pinned: a change of the prompt that is not this one fails every check. dev/prompt/ holds the earlier prompt and the diff.
+research=4db1f7a9582d
+clean=bfa360474140
+# 0.18.0: the flat notebook is the DEFAULT. clean= is the CONTROL (the notebook off, -Dfaber.notebook=off): the prompt the references are checked with. default= is the prompt of the build as it runs (the flat notebook variant, applied at load time).
+default=0a7b14f28a99
+# 0.23.0: the opt-in closing reason (-Dfaber.closereason=on) adds one paragraph at load time (the default is unchanged): the prompt as it runs with the switch on, the flat notebook:
+closereason=6acb8c2d7579
+# 0.24.0: the opt-in turn with no action (-Dfaber.idle=empty): ten sentences about a lone WAIT replaced at load time (the default is unchanged). idle= is the prompt with the switch on, the flat notebook; idle+closereason (not pinned): 460523e17d9f.
+idle=9cf3fb268c13
+# 0.25.0: the opt-in timed WAIT (-Dfaber.timedwait=on, needs idle=empty): five sentences about the shape and the duration of WAIT replaced at load time on top of the idle variant (the default and idle= are unchanged). timedwait= is the prompt with both switches on, the flat notebook, the gist.
+timedwait=0839b98dc3ed
+# 0.26.0: THE MILESTONE m1 (since 0.28.0 the prompt with -Dfaber.attention=off). The default prompt: the previous one with the closing reason, the turn with no action and the timed WAIT built in, and the WAIT / pending-trigger material re-ordered (a concept layer, the mechanical parts labelled). -Dfaber.prompt=v0.23 gives the previous prompt back, and then default=, closereason=, idle=, timedwait= and clean= above are as they were.
+m1=7e732fe9f7e2
+# 0.28.0: THE MILESTONE m2: the attention rule is the default (what starts the next turn): m1 plus one paragraph and one sentence, baked into system-prompt.md. m1 above is the previous milestone (0.26.0), still given by -Dfaber.attention=off (system-prompt-m1.md).
+milestone=b76af0c655c8
+# 0.29.0: m2 plus the list of pending triggers: system-prompt-triggers.md. SINCE 0.30.0 (the milestone m3) THIS IS THE DEFAULT PROMPT; milestone= above is m2, given by -Dfaber.triggers=single.
+triggers=d49cd38fb237
+episodes=4daa9d324708
+# 0.33.0: -Dfaber.episodes=front: the same extension announced in the body (four standing artifacts, "How artifacts extend your memory", "Reading the record of the past", the manual at the end). The manual of episodes-01 lost its examples of domains (the further-info line), so episodes= above changed from e1dbe723994b to 4daa9d324708.
+episodesfront=cf8c7f9b0b5a
+# 0.41.0: `front` is the DEFAULT strategy (decision of 20 Dec 2026): with no switch the prompt is episodesfront= above (header m2+triggers+episodes-front); -Dfaber.episodes=off gives triggers= (m3) byte for byte, the control; the earlier prompts (-Dfaber.prompt=v0.23, -Dfaber.attention=off, -Dfaber.triggers=single) default to no episodes. No prompt text changed.

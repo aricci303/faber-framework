@@ -1,0 +1,20 @@
+Picked up JAVA_TOOL_OPTIONS: -Dfaber.notebook=flat
+[LLM] model in use: claude-haiku-5-5; call timeout the SDK's default (10 minutes), SDK retries the SDK's default (2), our retries after an I/O failure 2
+[LLM] call took 11.1 s
+[LLM] output 1795 tokens: visible text 2621 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 8.1 s
+[LLM] output 1828 tokens: visible text 3283 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 5.7 s
+[LLM] output 1062 tokens: visible text 1229 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 7.4 s
+[LLM] output 1847 tokens: visible text 3863 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 7.4 s
+[LLM] output 1874 tokens: visible text 4066 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 5.8 s
+[LLM] output 1293 tokens: visible text 2710 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 3.8 s
+[LLM] output 684 tokens: visible text 747 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 2.9 s
+[LLM] output 491 tokens: visible text 816 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 2.0 s
+[LLM] output 292 tokens: visible text 502 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)

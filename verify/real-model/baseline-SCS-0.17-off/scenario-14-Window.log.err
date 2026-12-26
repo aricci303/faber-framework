@@ -1,0 +1,27 @@
+[LLM] model in use: claude-haiku-5-5; call timeout the SDK's default (10 minutes), SDK retries the SDK's default (2), our retries after an I/O failure 2
+[LLM] call took 5.7 s
+[LLM] output 959 tokens: visible text 1702 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 13.4 s
+[LLM] output 3232 tokens: visible text 3749 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 12.7 s
+[LLM] output 3036 tokens: visible text 3713 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 9.5 s
+[LLM] output 2158 tokens: visible text 3259 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 13.5 s
+[LLM] output 2711 tokens: visible text 3437 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 11.5 s
+[LLM] output 2506 tokens: visible text 3361 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 4.0 s
+[LLM] output 919 tokens: visible text 1078 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 7.5 s
+[LLM] output 1493 tokens: visible text 1958 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 8.7 s
+[LLM] output 2062 tokens: visible text 3130 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 3.7 s
+[LLM] output 640 tokens: visible text 831 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 2.4 s
+[LLM] output 399 tokens: visible text 621 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 3.0 s
+[LLM] output 386 tokens: visible text 555 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 2.0 s
+[LLM] output 372 tokens: visible text 530 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)

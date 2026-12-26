@@ -1,0 +1,2 @@
+run                                result  cycles  tokens (input / output)            flags: retry repair notice terms reflex reasoning trigger-warn
+tictactoe --games=3                ok      29      837200 / 43288                     0 0 0 0 0 0 0   (199s)

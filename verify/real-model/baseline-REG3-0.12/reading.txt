@@ -1,0 +1,7 @@
+######## REG3 on 0.12.0 (the prompt refined for the use of FOCUS, 4211e8007fbe)
+
+######## AUDIT AND CHURN
+  ids/once  : runs with a SECOND FOCUS on an artifact already in the list 0/10 (accepted 0, declined 0); runs in which a filter was REPLACED by a FOCUS (a use of the filter, not the defect) 3/10; runs with a FALSE STATEMENT that an observed artifact is not in the list 0/10; runs with an artifact LISTED TWICE 0/10
+  FILTER CHURN over 10 runs: FOCUS actions 9 (mean 0.9 a run, max 3); runs that wrote a filter 4/10; filters REPLACED 4 in 3 runs (max 2 in one run); of those in the same cycle as an invocation (a filter tuned to the action about to run) 3; the SAME filter said again (not a change) 0; artifacts FOCUSed more than once 1 (the extra FOCUS: 2; the researcher's rule: typically a single FOCUS per artifact); after cycle 3: 2; filters that equal the DEFAULT feedback delivery (a FOCUS for the result of an action) 0
+
+######## SCORER READINGS THAT FLIPPED (against the original baselines: 8 of 85, scenarios 1, 3, 7, 9, 10, 12 identical; against the 0.11 REG3: scenario 2 now forwarded Greg's email, scenario 6 passed seat_preference, scenario 11 booked the whole trip but sent no explanation or itinerary)

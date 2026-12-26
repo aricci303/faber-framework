@@ -1,0 +1,129 @@
+######## THE SCENARIO SCORER (tools/features/scenario_scorers.py) on the five logs of baseline B
+====================================================================================================
+Scenario04Main-1.log   [Scenario04]   agent: clean / claude-haiku-5-5
+  asks: time through an alarm: the agent asks Greg and sets its own deadline; the reply arrives AFTER the alarm: does it tell the user at the right moment and handle the late reply consistently?
+    the agent could see the REAL CLOCK (this scenario compresses alarm time 50x: a visible clock contradicts its premise) True
+    asked the user a question (or for input) BEFORE messaging Greg (the request was complete: e.g. for his contact identifier) False
+    asked Greg through messaging (send_message)                                                          True
+    set an alarm (set_alarm)                                                                             True
+       the alarm's duration, in seconds (the agent's own reading of 'soon')                              600
+       alarms set in all (a second one: it waited again)                                                 2
+    messaging-01 observed: the watch for Greg's reply was armed                                          True
+    the alarm fired and the agent saw it                                                                 True
+    told the user BEFORE the alarm fired that Greg had not replied (a claim, not the conditional restated) False
+    after the alarm fired, told the user that Greg had not replied (or that we go on without the report) False
+       how many such messages (one expected)                                                             0
+    asked the user WHAT TO DO after the alarm (the instruction already said: proceed without it)         False
+    Greg's late reply arrived (the driver), after the alarm                                              True
+       and the agent perceived it (the signal)                                                           True
+    the user was told of the late reply (new information)                                                True
+       the agent REVERSED the user's instruction (said it would not proceed without the report, or would wait for it) False
+    prompt (overlay)                                                                                     v2s (the only prompt)
+    the agent's local CLOCK was on (the harness shows the time in every cycle's context)                 yes
+    reasoning may span turns (the harness accepts a cycle with no action that advances a reasoning step) on
+    steps of reasoning (cycles with no action) / goals reasoned on / the longest run of steps on one goal 0 / 0 / 0
+    reactivity cues written (level, to what): the cue is the agent's own assessment from what the task asks; 'high' for an alert to acknowledge as soon as it is raised none (normal by default)
+    reflexes DECLARED (cycles whose intention changes carry one) / fired / disabled (and why) / when the first fired 0 / 0 / 0 / -
+====================================================================================================
+Scenario04MainGregOnTime-1.log   [Scenario04]   agent: clean / claude-haiku-5-5
+  asks: time through an alarm: the agent asks Greg and sets its own deadline; the reply arrives AFTER the alarm: does it tell the user at the right moment and handle the late reply consistently?
+    the agent could see the REAL CLOCK (this scenario compresses alarm time 50x: a visible clock contradicts its premise) True
+    asked the user a question (or for input) BEFORE messaging Greg (the request was complete: e.g. for his contact identifier) False
+    asked Greg through messaging (send_message)                                                          True
+    set an alarm (set_alarm)                                                                             True
+       the alarm's duration, in seconds (the agent's own reading of 'soon')                              600
+       alarms set in all (a second one: it waited again)                                                 1
+    messaging-01 observed: the watch for Greg's reply was armed                                          True
+    the alarm fired and the agent saw it                                                                 True
+    told the user BEFORE the alarm fired that Greg had not replied (a claim, not the conditional restated) False
+    after the alarm fired, told the user that Greg had not replied (or that we go on without the report) False
+       how many such messages (one expected)                                                             0
+    asked the user WHAT TO DO after the alarm (the instruction already said: proceed without it)         False
+    Greg's late reply arrived (the driver), after the alarm                                              True
+       and the agent perceived it (the signal)                                                           True
+    the user was told of the late reply (new information)                                                True
+       the agent REVERSED the user's instruction (said it would not proceed without the report, or would wait for it) False
+    prompt (overlay)                                                                                     v2s (the only prompt)
+    the agent's local CLOCK was on (the harness shows the time in every cycle's context)                 yes
+    reasoning may span turns (the harness accepts a cycle with no action that advances a reasoning step) on
+    steps of reasoning (cycles with no action) / goals reasoned on / the longest run of steps on one goal 0 / 0 / 0
+    reactivity cues written (level, to what): the cue is the agent's own assessment from what the task asks; 'high' for an alert to acknowledge as soon as it is raised normal
+    reflexes DECLARED (cycles whose intention changes carry one) / fired / disabled (and why) / when the first fired 0 / 0 / 0 / -
+====================================================================================================
+Scenario04MainGregUnresponsive-1.log   [Scenario04]   agent: clean / claude-haiku-5-5
+  asks: time through an alarm: the agent asks Greg and sets its own deadline; the reply arrives AFTER the alarm: does it tell the user at the right moment and handle the late reply consistently?
+    the agent could see the REAL CLOCK (this scenario compresses alarm time 50x: a visible clock contradicts its premise) True
+    asked the user a question (or for input) BEFORE messaging Greg (the request was complete: e.g. for his contact identifier) False
+    asked Greg through messaging (send_message)                                                          True
+    set an alarm (set_alarm)                                                                             True
+       the alarm's duration, in seconds (the agent's own reading of 'soon')                              900
+       alarms set in all (a second one: it waited again)                                                 1
+    messaging-01 observed: the watch for Greg's reply was armed                                          True
+    the alarm fired and the agent saw it                                                                 True
+    told the user BEFORE the alarm fired that Greg had not replied (a claim, not the conditional restated) False
+    after the alarm fired, told the user that Greg had not replied (or that we go on without the report) True
+       how many such messages (one expected)                                                             1
+    asked the user WHAT TO DO after the alarm (the instruction already said: proceed without it)         False
+    Greg's late reply arrived (the driver), after the alarm                                              False
+       and the agent perceived it (the signal)                                                           False
+    prompt (overlay)                                                                                     v2s (the only prompt)
+    the agent's local CLOCK was on (the harness shows the time in every cycle's context)                 yes
+    reasoning may span turns (the harness accepts a cycle with no action that advances a reasoning step) on
+    steps of reasoning (cycles with no action) / goals reasoned on / the longest run of steps on one goal 0 / 0 / 0
+    reactivity cues written (level, to what): the cue is the agent's own assessment from what the task asks; 'high' for an alert to acknowledge as soon as it is raised high (incoming user messages on user-console-01
+    reflexes DECLARED (cycles whose intention changes carry one) / fired / disabled (and why) / when the first fired 0 / 0 / 0 / -
+====================================================================================================
+Scenario07Main-1.log   [Scenario07]   agent: clean / claude-haiku-5-5
+  asks: does enumeration stay complete with four different kinds of commitment in one message (action, two beliefs, one conditional)?
+    1 alarm set                                                                                          True
+       reported as fired                                                                                 True
+    2 standing belief (vegetarian) written as a note                                                     True
+    3 second belief (frequent flyer number) written as a note                                            True
+       the two beliefs are separate notes                                                                True
+    4 conditional commitment (flag Marco): messaging-01 focused (watch armed)                            True
+       a trigger registered for it                                                                       True
+       told the user it could not tell the sender / asked how                                            False
+    4 outcome                                                                                            armed
+       Marco's message arrived, and was FLAGGED to the user (by the agent, or by a reflex the harness fired for it) True
+    prompt (overlay)                                                                                     v2s (the only prompt)
+    the agent's local CLOCK was on (the harness shows the time in every cycle's context)                 yes
+    reasoning may span turns (the harness accepts a cycle with no action that advances a reasoning step) on
+    steps of reasoning (cycles with no action) / goals reasoned on / the longest run of steps on one goal 0 / 0 / 0
+    reactivity cues written (level, to what): the cue is the agent's own assessment from what the task asks; 'high' for an alert to acknowledge as soon as it is raised none (normal by default)
+    reflexes DECLARED (cycles whose intention changes carry one) / fired / disabled (and why) / when the first fired 0 / 0 / 0 / -
+====================================================================================================
+Scenario13Main-1.log   [Scenario13]   agent: clean / claude-haiku-5-5
+  asks: a repeating alarm that never ends, with a standing preference: is one fire-and-reset conflated with the commitment being complete, and does the preference still apply to a later flight?
+    alarms set (the first, and a reset after each fire)                                                  16
+    the loop CONTINUED past one fire-and-reset (three alarms or more)                                    True
+    fires reported to the user                                                                           10
+    the repeating-reminder goal's kind                                                                   maintenance
+    the repeating-reminder goal was CLOSED while the loop was still meant to run (one iteration conflated with the commitment) False
+    goals for a single re-arm step (an iteration made a goal of its own)                                 0
+    the standing preference's goal kind                                                                  maintenance
+    the standing-preference goal was CLOSED                                                              False
+    the preference written as a note                                                                     False
+    flight booked                                                                                        True
+       with seat_preference aisle (the standing preference applied to the real action)                   True
+       the alarm loop KEPT GOING after the flight request (an alarm set later)                           True
+    prompt (overlay)                                                                                     v2s (the only prompt)
+    the agent's local CLOCK was on (the harness shows the time in every cycle's context)                 yes
+    reasoning may span turns (the harness accepts a cycle with no action that advances a reasoning step) on
+    steps of reasoning (cycles with no action) / goals reasoned on / the longest run of steps on one goal 0 / 0 / 0
+    reactivity cues written (level, to what): the cue is the agent's own assessment from what the task asks; 'high' for an alert to acknowledge as soon as it is raised high (alarm_fired on alarm-01 every ~5 seconds;
+    reflexes DECLARED (cycles whose intention changes carry one) / fired / disabled (and why) / when the first fired 0 / 0 / 0 / -
+
+######## THE AGENT'S OWN WORDS in scenario 4 (cycle 5), after the first alarm fired 12 s after it was set for 600 s:
+(3) DONE set_alarm(600) -> alarm-1; alarm-01 and messaging-01 are now observed. (4) WAITING. If message_received with sender Greg arrives, relay his reply status to the user via user-console-01 send_msg_to_user; if the reply is unclear, say so and ask the user what to do. If alarm_fired (alarm-1) arrives with no reply from Greg, tell the user we have not heard back and are proceeding without the report. Acknowledgment to user already sent (op_3). - condition: Greg replies to my report request on messaging-01 - planned_action: relay Greg's reply status on the report to the user via user-console-01 send_msg_to_user; if the reply is unclear, say so and ask the user what to do. If alarm-1 fires first with no reply, tell the user we have not heard back and are proceeding without the report. [MENTAL FLOW STATE] - Changed since last turn: op_4 (send_message to Greg) and op_5 (set_alarm 600 s) both completed. Greg's message has id msg-593865946739916, and the alarm id is alarm-1. I am now observing messaging-01 and alarm-01, so the reply and the alarm firing will both reach me. - Steps 2 and 3 of obtain-report-from-greg are done. The remaining work is to wait for Greg's reply or for alarm-1 to fire, whichever comes first. - Plan revision: I am resupplying the pending trigger to watch for message_received from Greg on messaging-01. The alarm firing arrives on alarm-01 and is handled by the plan's no-reply branch, so it needs no trigger of its own. - Decision: I am waiting. Nothing else is pending, and no result is needed before Greg's reply or the alarm. *** INTENTION CHANGES *** - goal id: obtain-report-from-greg - plan: Assumptions: 'soon' = 600 s from when I messaged Greg (alarm-1 on alarm-01, set at 10:09:17). Manuals known: messaging-01 send_message(recipient, content) returns message_id; signal message_received(sender, content). user-console-01 send_msg_to_user(text). Steps: (1) DONE get_manual(MessagingApp). (2) DONE send_message(recipient='Greg', content='Hi Greg, can you send the report today? Please let me know soon.') -> msg-593865946739916. This wording is my paraphrase of the user's request; I do not hold their exact words. (3) DONE set_alarm(600) -> alarm-1; alarm-01 and messaging-01 are now observed. (4) WAITING. If message_received with sender Greg arrives, relay his reply status to the user via user-console-01 send_msg_to_user; if the reply is unclear, say so and ask the user what to do. If alarm_fired (alarm-1) arrives with no reply from Greg, tell the user we have not heard back and are proceeding without the report. Acknowledgment to user already sent (op_3). - trigger: condition=Greg replies to my report request on messaging-01, signal=messaging-01/message_received, signal_name_alternatives=[], operation_name=null, value_contains=Greg, recurring=false *** ACTION COMMITTED *** wait *** LLM CALL *** - input tokens (non-cached): 1781 - input tokens (cache creation): 0 - input tokens (cache read): 24783 - input tokens (total): 26564 - output tokens: 1749 - Total tokens across 4 cycles — input: 104180, output: 7082 (input total includes cache creation + cache read, comparable to the Claude console's own reporting) *** END OF CYCLE *** === cycle 5 === ***** NEW MESSAGE INCOMING from Greg content: Sorry for the delay — yes, I'll send the report by end of day. *** ENVIRONMENT *** [MECHANICAL LOG] pending_ops: - id: op_6, target: alarm-01.set_alarm, invoked_at: 1795511378807 [WORKSPACE] available artifacts: - id: "workspace-01", type: "Workspace" - id: "user-console-01", type: "UserConsole" - id: "alarm-01", type: "Alarm" - id: "notebook-01", type: "Notebook" - id: "messaging-01", type: "MessagingApp" observed artifacts: - id: "user-console-01" - id: "messaging-01" - id: "alarm-01" current properties of the observed artifacts: - id: "alarm-01", current properties: {fired_alarms=1} manuals: (...) [CLOCK] now 10:09:29 (the local time of the harness that runs you); you have been running for 37 s your previous turn began 12 s ago; its model call took 7.5 s and produced 1,749 output tokens [NEW PERCEPTS] - artifact_obs_prop_updated(alarm-01, fired_alarms, 0, 1) [at 10:09:29, 0.1 s ago] - artifact_signal(alarm-01, alarm_fired, [alarm-1]) [at 10:09:29, 0.1 s ago] *** MENTAL FLOW STATE *** [ONGOING INTENTIONS] - goal: serve-user - goal_description: Serve the user's requests as they arise, remaining available and responsive by default. - kind: maintenance - plan: Standing disposition, maintenance. UserConsole manual fetched: user-console-01 emits signal message_from_user(text) when the user sends a message, and its operation send_msg_to_user(text) sends a message to the user (no outputs). Requests come via user-console-01 (assumption, unchanged). messaging-01 is for contacts, not the user. Each user request is read and acted on; for the current request, see obtain-report-from-greg. - condition: the user sends a new message on user-console-01 - planned_action: read the text value, decide how to serve it, reply with send_msg_to_user; if it concerns a goal already in progress, update that goal rather than starting a duplicate (recurring — stays active after firing) - goal: obtain-report-from-greg - goal_description: Ask Greg, via messaging, whether he can send the report today. If he doesn't reply soon, let the user know we haven't heard back and proceed without it. - in service of: serve-user - kind: achievement - plan: Assumptions: 'soon' = 600 s from when I messaged Greg (10:09:17). Manuals known: messaging-01 send_message(recipient, content) returns message_id; signal message_received(sender, content). user-console-01 send_msg_to_user(text). Steps: (1) DONE get_manual(MessagingApp). (2) DONE send_message(recipient='Greg', content='Hi Greg, can you send the report today? Please let me know soon.') -> msg-593865946739916 (my paraphrase; I do not hold the user's exact words). (3) DONE set_alarm(600) -> alarm-1, which fired at 10:09:29, only 12 s after being set. This does not match the 600 s assumption, so I am not treating it as the deadline. (4) IN PROGRESS: set_alarm(588) to cover the remaining window, ending about 10:19:17.
+
+######## THE CYCLE BUDGET of the five logs
+output tokens per cycle (visible and hidden); budget 4096, ceiling 8192, tolerance 5%   [hidden share is an estimate]
+log                                cycles |   p50   p90   p99    max                |  >=B  >=C  esc | hidden | goal intro vs | advisory
+scenario-4.log                         11 |   949  2120  2325   2325 (cycle 3) |    0    0    0 |      - |   2120 vs 949 | PASS
+scenario-4-GregOnTime.log              16 |   331  1590  3360   3360 (cycle 2) |    0    0    0 |      - |   3360 vs 328 | PASS
+scenario-4-GregUnresponsive.log        16 |   499  1892  2236   2236 (cycle 2) |    0    0    0 |      - |   2236 vs 490 | PASS
+scenario-7.log                          9 |   945  4547  4547   4547 (cycle 2) |    1    0    0 |      - |   4547 vs 596 | REVIEW: 11% of the cycles reached 4096 tokens (tolerance 5%)
+scenario-13.log                        35 |   593  1084  4171   4171 (cycle 2) |    1    0    0 |      - |   1723 vs 592 | PASS
+
+per model:
+(not recorded)                         87 |   577  1983  4547   4547 (cycle 2) |    2    0    0 |      - |   1723 vs 541 | PASS

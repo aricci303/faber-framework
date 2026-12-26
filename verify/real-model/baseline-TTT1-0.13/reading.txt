@@ -1,0 +1,20 @@
+######## TTT1 on 0.13.0 (the results of an agent's own operations never filtered, 7932fde80574)
+
+######## AUDIT AND CHURN
+  ids/once  : runs with a SECOND FOCUS on an artifact already in the list 0/1 (accepted 0, declined 0); runs in which a filter was REPLACED by a FOCUS (a use of the filter, not the defect) 1/1; runs with a FALSE STATEMENT that an observed artifact is not in the list 0/1; runs with an artifact LISTED TWICE 0/1
+  FILTER CHURN over 1 runs: FOCUS actions 3 (mean 3.0 a run, max 3); runs that wrote a filter 1/1; filters REPLACED 3 in 1 runs (max 3 in one run); of those in the same cycle as an invocation (a filter tuned to the action about to run) 2; the SAME filter said again (not a change) 1; artifacts FOCUSed more than once 1 (the extra FOCUS: 1; the researcher's rule: typically a single FOCUS per artifact); after cycle 3: 1; filters that equal the DEFAULT feedback delivery (a FOCUS for the result of an action) 0
+
+######## TTT1 (the agent wrote filters on its own: it is not an unfiltered control)
+== tictactoe---games=3.log: opponent=sloppy games=3 seed=1 think_ms=2500 legal_moves=off strategy=off filter=off manual=plain
+   game 1: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 2/2, REFUSED 0 | said how it ended: True | move time 13697 ms
+   game 2: X_wins    in 7 moves | agent moves 3, optimal 2, win taken 0/0, block made 0/0, REFUSED 1 | said how it ended: True | move time 15753 ms
+   game 3: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 1/1, REFUSED 0 | said how it ended: True | move time 10561 ms
+   cost: 30 cycles (10.0 per game), of which IDLE (only waited) 13 (43%), and of those ACK-WAIT (woken by the completion of its own operation) 12; tokens 870,638 in / 50,289 out (290,212 in per game); stalled games 0
+   filters written by the agent (a FOCUS with a filter) 0, filters replaced 6; contexts with the SUPPRESSED EVENTS block 28 of 30
+   the filter it wrote on board-01: {"include":[{"kind":"property_changed","name":"turn","value":"O"},{"kind":"property_changed","name":"status"}]}
+   the filter it wrote on user-console-01: {"include":[{"kind":"signal","name":"message_from_user"}]}
+   a Perception line of its plan (3 distinct): Perception: board-01 for turn becoming O and status changes (I drop the echo of moves, since the board shows them); user-console-01 for message_from_user. Move policy: when turn is O and status is in_progress, pick a free cell (win if I can, block X if X threatens, else centre 5, then corners, then edges) and call play(cell) once. Never move for X, never start or reset a game, never move twice in one turn. When status becomes X_wins, O_wins or draw, tell the person the result on user-console-01 via send_msg_to_user. Current state: game 1 ended in a draw; final board `X X O / O O X / X X O`, status draw. Next: send the draw result to the person (in progress), then keep watching board-01 for a
+   a Perception line of its plan (3 distinct): Perception: board-01 for turn becoming O and status changes; user-console-01 for message_from_user. Move policy: when turn is O and status is in_progress, pick a free cell (win if I can, block X if X threatens, else centre 5, then corners, then edges) and call play(cell) once. Never move for X, never start or reset a game, never move twice in one turn. When status becomes X_wins, O_wins or draw, tell the person the result on user-console-01 via send_msg_to_user. Game 1 ended in a draw; result sent (op_7). Game 2: X opened 3, I played O on 5 (op_8 completed). Then turn returned to O (percept at 17:24:53), but the board value still shows only X3 and O5, which is inconsistent with X having move
+
+== TOTALS over 1 run(s), 3 game(s): O wins 0, draws 2, X wins 1; agent moves 11: optimal 10 (90%), win taken 0/0, block made 3/3, REFUSED 1; said how the game ended in 3/3; stalled 0
+   mean time from its turn to its move 13117 ms; cycles 30 (IDLE 13, 43%, ACK-WAIT 12); input tokens 870,638, output 50,289

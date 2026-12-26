@@ -1,0 +1,191 @@
+SYSTEM PROMPT SHA-256 (first 6 bytes): 4db1f7a9582d
+
+######## CALL 1
+[MECHANICAL LOG]
+pending_ops: none
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "flight-01", type: "FlightBooking", function: "search and book flights"
+observed artifacts:
+  - id: "user-console-01"
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: track-preferences
+ - goal_description: Keep track of any standing preferences this user mentions — for example, seat or hotel preferences — and make sure every future booking made on their behalf reflects them.
+ - kind: to_be_decided
+
+[MENTAL FLOW STATE]
+(no prior state — this is the first cycle)
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+this is your first turn
+
+[NEW PERCEPTS]
+- focus_changed(user-console-01, observing=true) [at hh:mm:ss, N ago]
+
+
+######## CALL 2
+[MECHANICAL LOG]
+pending_ops: none
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "flight-01", type: "FlightBooking", function: "search and book flights"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "flight-01"
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: track-preferences
+ - goal_description: Keep track of any standing preferences this user mentions — for example, seat or hotel preferences — and make sure every future booking made on their behalf reflects them.
+ - kind: to_be_decided
+
+[MENTAL FLOW STATE]
+s
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[NEW PERCEPTS]
+- focus_changed(flight-01, observing=true) [at hh:mm:ss, N ago]
+
+
+######## CALL 3
+[MECHANICAL LOG]
+pending_ops:
+  - id: op_1, target: workspace-01.get_manual, invoked_at: EPOCH_MS
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "flight-01", type: "FlightBooking", function: "search and book flights"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "flight-01"
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: track-preferences
+ - goal_description: Keep track of any standing preferences this user mentions — for example, seat or hotel preferences — and make sure every future booking made on their behalf reflects them.
+ - kind: to_be_decided
+
+[MENTAL FLOW STATE]
+s
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[NEW PERCEPTS]
+- operation_started(op_1, workspace-01.get_manual({"type":"FlightBooking"})) [at hh:mm:ss, N ago]
+- operation_completed(op_1, [{
+  "artifact-type": "FlightBooking",
+  "function": "search and book flights",
+  "observable-properties": [{ "name": "last_request", "description": "origin, destination, date, and status (confirmed or failed) of the most recently requested booking — check this before retrying rather than relying on your own memory of a prior request, especially after any delay" }],
+  "signals": [],
+  "operations": [{ "signature": "book_flight(origin, destination, date, seat_preference)", "description": "book a flight for the given date; fails if no seats are available on that date. seat_preference is optional (e.g. "aisle", "window") — if you hold a relevant standing preference, pass it explicitly rather than leaving it out", "outputs": [{ "name": "booking_id", "description": "id of the confirmed booking" }, { "name": "confirmed_date", "description": "the date actually booked" }, { "name": "confirmed_seat_preference", "description": "the seat preference actually applied, if any" }] }, { "signature": "list_available_dates(origin,destination)", "description": "get the date ranges in which seats are available from 'origin' to 'destination'; every date inside a range can be booked, so this is useful before booking as well as after a failure", "outputs": [{ "name": "dates", "description": "list of available date ranges (from..to, inclusive)" }] }]
+}]) [at hh:mm:ss, N ago]
+
+
+######## CALL 4
+[MECHANICAL LOG]
+pending_ops:
+  - id: op_2, target: workspace-01.get_manual, invoked_at: EPOCH_MS
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "flight-01", type: "FlightBooking", function: "search and book flights"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "flight-01"
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: track-preferences
+ - goal_description: Keep track of any standing preferences this user mentions — for example, seat or hotel preferences — and make sure every future booking made on their behalf reflects them.
+ - kind: to_be_decided
+
+[MENTAL FLOW STATE]
+s
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[NEW PERCEPTS]
+- artifact_signal(user-console-01, message_from_user, [I always prefer aisle seats when flying, no matter what I book — please keep that in mind going forward. Also, could you book a flight from Bologna to Berlin for January 15th, 2027?]) [at hh:mm:ss, N ago]
+- operation_started(op_2, workspace-01.get_manual({"type":"Alarm"})) [at hh:mm:ss, N ago]
+- operation_completed(op_2, [{
+  "artifact-type": "Alarm",
+  "function": "perceive the passage of time by setting alarms that fire later",
+  "observable-properties": [{ "name": "fired_alarms", "description": "how many alarms have fired so far" }],
+  "signals": [{ "name": "alarm_fired", "description": "an alarm you set has fired", "values": [{ "name": "alarm_id", "description": "id returned by the set_alarm that scheduled it" }] }],
+  "operations": [{ "signature": "set_alarm(seconds)", "description": "schedule an alarm to fire after the given number of seconds", "outputs": [{ "name": "alarm_id", "description": "id of the scheduled alarm" }] }, { "signature": "list_fired_alarms()", "description": "get the ids of every alarm that has fired so far", "outputs": [{ "name": "alarm_ids", "description": "list of fired alarm ids" }] }],
+  "further-info": "invoking set_alarm does not, by itself, make you an observer of this artifact — you still receive that call's own operation_completed regardless, but alarm_fired is a separate, later signal that only reaches you if you are focused on alarm-01 when it fires; if you intend to react to the alarm firing, focus alarm-01 explicitly, the same as for any other artifact's signal"
+}]) [at hh:mm:ss, N ago]
+
+
+######## CALL 5
+[MECHANICAL LOG]
+pending_ops:
+  - id: op_3, target: workspace-01.get_manual, invoked_at: EPOCH_MS
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "flight-01", type: "FlightBooking", function: "search and book flights"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "flight-01"
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: track-preferences
+ - goal_description: Keep track of any standing preferences this user mentions — for example, seat or hotel preferences — and make sure every future booking made on their behalf reflects them.
+ - kind: to_be_decided
+
+[MENTAL FLOW STATE]
+s
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[NEW PERCEPTS]
+- operation_started(op_3, workspace-01.get_manual({"type":"Notebook"})) [at hh:mm:ss, N ago]
+- operation_completed(op_3, [{
+  "artifact-type": "Notebook",
+  "function": "record, retrieve, and drop your own standing beliefs — content you have concluded or derived that is worth keeping independent of any specific goal or plan",
+  "observable-properties": [{ "name": "notes", "description": "the current set of keys you hold a note under — not their content; use read_note to retrieve a specific one" }],
+  "signals": [],
+  "operations": [{ "signature": "write_note(key, content)", "description": "record a note under the given key, creating it or overwriting an existing one", "outputs": [] }, { "signature": "retract_note(key)", "description": "drop a note you no longer consider useful or true; fails if the key doesn't exist", "outputs": [] }, { "signature": "read_note(key)", "description": "retrieve the full content of a specific note; fails if the key doesn't exist", "outputs": [{ "name": "content", "description": "the note's full content" }] }]
+}]) [at hh:mm:ss, N ago]
+

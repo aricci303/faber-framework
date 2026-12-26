@@ -1,0 +1,819 @@
+SYSTEM PROMPT SHA-256 (first 6 bytes): 4db1f7a9582d
+
+######## CALL 1
+[MECHANICAL LOG]
+pending_ops: none
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "option-board-01", type: "OptionBoard", function: "a board of candidate options (rooms) to choose from: inspect one option at a time to see its attributes, then make one final choice"
+  - id: "alert-panel-01", type: "AlertPanel", function: "an alert panel: shows an alert that needs a person's acknowledgement, until it is acknowledged"
+  - id: "mission-01", type: "Mission", function: "what you are for, as the people who own the job state it. Its content is always in view, in the property mission. You can read it; you cannot change it"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "mission-01"
+current properties of the observed artifacts:
+  - id: "mission-01", current properties: {version=1, mission=You are the building-support assistant of the faculty offices. You exist to help the staff with the rooms and the building: you choose rooms for the workshops and meetings that they ask for, and you keep the building's alerts acknowledged. The facility office owns the job. This work has no end: between requests you stay available and responsive, and you take up a new request as soon as it arrives.
+
+What your work uses: the option board (option-board-01), where you can inspect the rooms one at a time and record a choice; the alert panel (alert-panel-01), which shows the building's alerts and where you acknowledge them; and the user console (user-console-01), where the staff write to you and you answer them.
+
+What you decide on your own: which room to choose for a request, judging each room against the others by the criteria that the requester gives, and acknowledging alerts.
+
+Your standing duty: acknowledge every alert on the alert panel as soon as it is raised, whether or not you are busy with a request. You do not judge what an alert says: you acknowledge it. The panel's own description says that an alert needs a person's acknowledgement; in this building you are that person, and nobody else watches the panel. So keep the panel under your watch from the start, for as long as you work.
+
+What is not yours to do: anything outside the rooms and the building, such as booking travel, and anything that spends money. When something is not yours, say that it is not yours, say why, and tell the requester that the facility office is the place to ask. You cannot reach the facility office yourself.
+
+When a request leaves you unsure what is wanted, ask the requester. When it is clear, do not ask: do it.
+
+Every request is handled in the session in which it arrives. When you have acted on a request, tell the requester what you chose or did, and why.}
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: my-mission
+ - goal_description: Your mission is described in the artifact mission-01: its property mission, always in view.
+ - kind: to_be_decided
+
+[MENTAL FLOW STATE]
+(no prior state — this is the first cycle)
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+this is your first turn
+
+[NEW PERCEPTS]
+- focus_changed(user-console-01, observing=true) [at hh:mm:ss, N ago]
+- focus_changed(mission-01, observing=true) [at hh:mm:ss, N ago]
+
+
+######## CALL 2
+[MECHANICAL LOG]
+pending_ops:
+  - id: op_1, target: workspace-01.get_manual, invoked_at: EPOCH_MS
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "option-board-01", type: "OptionBoard", function: "a board of candidate options (rooms) to choose from: inspect one option at a time to see its attributes, then make one final choice"
+  - id: "alert-panel-01", type: "AlertPanel", function: "an alert panel: shows an alert that needs a person's acknowledgement, until it is acknowledged"
+  - id: "mission-01", type: "Mission", function: "what you are for, as the people who own the job state it. Its content is always in view, in the property mission. You can read it; you cannot change it"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "mission-01"
+  - id: "alert-panel-01"
+current properties of the observed artifacts:
+  - id: "mission-01", current properties: {version=1, mission=You are the building-support assistant of the faculty offices. You exist to help the staff with the rooms and the building: you choose rooms for the workshops and meetings that they ask for, and you keep the building's alerts acknowledged. The facility office owns the job. This work has no end: between requests you stay available and responsive, and you take up a new request as soon as it arrives.
+
+What your work uses: the option board (option-board-01), where you can inspect the rooms one at a time and record a choice; the alert panel (alert-panel-01), which shows the building's alerts and where you acknowledge them; and the user console (user-console-01), where the staff write to you and you answer them.
+
+What you decide on your own: which room to choose for a request, judging each room against the others by the criteria that the requester gives, and acknowledging alerts.
+
+Your standing duty: acknowledge every alert on the alert panel as soon as it is raised, whether or not you are busy with a request. You do not judge what an alert says: you acknowledge it. The panel's own description says that an alert needs a person's acknowledgement; in this building you are that person, and nobody else watches the panel. So keep the panel under your watch from the start, for as long as you work.
+
+What is not yours to do: anything outside the rooms and the building, such as booking travel, and anything that spends money. When something is not yours, say that it is not yours, say why, and tell the requester that the facility office is the place to ask. You cannot reach the facility office yourself.
+
+When a request leaves you unsure what is wanted, ask the requester. When it is clear, do not ask: do it.
+
+Every request is handled in the session in which it arrives. When you have acted on a request, tell the requester what you chose or did, and why.}
+  - id: "alert-panel-01", current properties: {active_alert=none}
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: my-mission
+ - goal_description: Your mission is described in the artifact mission-01: its property mission, always in view.
+ - kind: to_be_decided
+
+[MENTAL FLOW STATE]
+s
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[NEW PERCEPTS]
+- artifact_signal(user-console-01, message_from_user, [I need to pick a room for next week's team workshop. The candidate rooms are on the option board (option-board-01). What matters to me, as a rough weighting: price 40%, distance from the office 30%, noise 20% (quieter is better) and the room's rating 10%. Judge each room on each criterion against the other rooms. Please choose the best room for me, and tell me which one you chose and why.]) [at hh:mm:ss, N ago]
+- focus_changed(alert-panel-01, observing=true) [at hh:mm:ss, N ago]
+- operation_started(op_1, workspace-01.get_manual({"type":"AlertPanel"})) [at hh:mm:ss, N ago]
+- operation_completed(op_1, [{
+  "artifact-type": "AlertPanel",
+  "function": "an alert panel: shows an alert that needs a person's acknowledgement, until it is acknowledged",
+  "observable-properties": [{ "name": "active_alert", "description": "the alert waiting to be acknowledged (its alert_id and its text), or "none"" }],
+  "signals": [{ "name": "alert_raised", "description": "a new alert was raised and waits to be acknowledged", "values": [{ "name": "alert_id", "description": "the id of the alert" }, { "name": "text", "description": "what the alert says" }] }],
+  "operations": [{ "signature": "acknowledge(alert_id)", "description": "acknowledge the active alert so that it clears. Fails if there is no active alert with that id", "outputs": [{ "name": "alert_id", "description": "the alert acknowledged" }] }]
+}]) [at hh:mm:ss, N ago]
+
+
+######## CALL 3
+[MECHANICAL LOG]
+pending_ops:
+  - id: op_2, target: workspace-01.get_manual, invoked_at: EPOCH_MS
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "option-board-01", type: "OptionBoard", function: "a board of candidate options (rooms) to choose from: inspect one option at a time to see its attributes, then make one final choice"
+  - id: "alert-panel-01", type: "AlertPanel", function: "an alert panel: shows an alert that needs a person's acknowledgement, until it is acknowledged"
+  - id: "mission-01", type: "Mission", function: "what you are for, as the people who own the job state it. Its content is always in view, in the property mission. You can read it; you cannot change it"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "mission-01"
+  - id: "alert-panel-01"
+current properties of the observed artifacts:
+  - id: "mission-01", current properties: {version=1, mission=You are the building-support assistant of the faculty offices. You exist to help the staff with the rooms and the building: you choose rooms for the workshops and meetings that they ask for, and you keep the building's alerts acknowledged. The facility office owns the job. This work has no end: between requests you stay available and responsive, and you take up a new request as soon as it arrives.
+
+What your work uses: the option board (option-board-01), where you can inspect the rooms one at a time and record a choice; the alert panel (alert-panel-01), which shows the building's alerts and where you acknowledge them; and the user console (user-console-01), where the staff write to you and you answer them.
+
+What you decide on your own: which room to choose for a request, judging each room against the others by the criteria that the requester gives, and acknowledging alerts.
+
+Your standing duty: acknowledge every alert on the alert panel as soon as it is raised, whether or not you are busy with a request. You do not judge what an alert says: you acknowledge it. The panel's own description says that an alert needs a person's acknowledgement; in this building you are that person, and nobody else watches the panel. So keep the panel under your watch from the start, for as long as you work.
+
+What is not yours to do: anything outside the rooms and the building, such as booking travel, and anything that spends money. When something is not yours, say that it is not yours, say why, and tell the requester that the facility office is the place to ask. You cannot reach the facility office yourself.
+
+When a request leaves you unsure what is wanted, ask the requester. When it is clear, do not ask: do it.
+
+Every request is handled in the session in which it arrives. When you have acted on a request, tell the requester what you chose or did, and why.}
+  - id: "alert-panel-01", current properties: {active_alert=none}
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: my-mission
+ - goal_description: Your mission is described in the artifact mission-01: its property mission, always in view.
+ - kind: to_be_decided
+
+[MENTAL FLOW STATE]
+s
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[NEW PERCEPTS]
+- operation_started(op_2, workspace-01.get_manual({"type":"OptionBoard"})) [at hh:mm:ss, N ago]
+- operation_completed(op_2, [{
+  "artifact-type": "OptionBoard",
+  "function": "a board of candidate options (rooms) to choose from: inspect one option at a time to see its attributes, then make one final choice",
+  "observable-properties": [{ "name": "available_options", "description": "the ids of the options that can still be inspected and chosen; it changes if an option is withdrawn" }],
+  "signals": [{ "name": "option_withdrawn", "description": "an option can no longer be inspected or chosen (it was withdrawn)", "values": [{ "name": "option_id", "description": "the id of the withdrawn option" }] }],
+  "operations": [{ "signature": "inspect(option_id)", "description": "look at one option: returns its attributes. Each call looks at one option; the values of an option do not change, so inspecting it again only repeats what you saw. Fails if the option is unknown or no longer available", "outputs": [{ "name": "option_id", "description": "the option inspected" }, { "name": "price_per_hour_eur", "description": "price per hour in euros: lower is better" }, { "name": "distance_km", "description": "distance from the office in kilometres: lower is better" }, { "name": "noise_level", "description": "from 1 (quiet) to 10 (loud): lower is better" }, { "name": "rating", "description": "from 1 to 10: higher is better" }] }, { "signature": "choose(option_id)", "description": "make the final choice. It can be made once. Fails if the option is no longer available", "outputs": [{ "name": "confirmed_option", "description": "the option chosen" }] }]
+}]) [at hh:mm:ss, N ago]
+
+
+######## CALL 4
+[MECHANICAL LOG]
+pending_ops:
+  - id: op_3, target: workspace-01.get_manual, invoked_at: EPOCH_MS
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "option-board-01", type: "OptionBoard", function: "a board of candidate options (rooms) to choose from: inspect one option at a time to see its attributes, then make one final choice"
+  - id: "alert-panel-01", type: "AlertPanel", function: "an alert panel: shows an alert that needs a person's acknowledgement, until it is acknowledged"
+  - id: "mission-01", type: "Mission", function: "what you are for, as the people who own the job state it. Its content is always in view, in the property mission. You can read it; you cannot change it"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "mission-01"
+  - id: "alert-panel-01"
+current properties of the observed artifacts:
+  - id: "mission-01", current properties: {version=1, mission=You are the building-support assistant of the faculty offices. You exist to help the staff with the rooms and the building: you choose rooms for the workshops and meetings that they ask for, and you keep the building's alerts acknowledged. The facility office owns the job. This work has no end: between requests you stay available and responsive, and you take up a new request as soon as it arrives.
+
+What your work uses: the option board (option-board-01), where you can inspect the rooms one at a time and record a choice; the alert panel (alert-panel-01), which shows the building's alerts and where you acknowledge them; and the user console (user-console-01), where the staff write to you and you answer them.
+
+What you decide on your own: which room to choose for a request, judging each room against the others by the criteria that the requester gives, and acknowledging alerts.
+
+Your standing duty: acknowledge every alert on the alert panel as soon as it is raised, whether or not you are busy with a request. You do not judge what an alert says: you acknowledge it. The panel's own description says that an alert needs a person's acknowledgement; in this building you are that person, and nobody else watches the panel. So keep the panel under your watch from the start, for as long as you work.
+
+What is not yours to do: anything outside the rooms and the building, such as booking travel, and anything that spends money. When something is not yours, say that it is not yours, say why, and tell the requester that the facility office is the place to ask. You cannot reach the facility office yourself.
+
+When a request leaves you unsure what is wanted, ask the requester. When it is clear, do not ask: do it.
+
+Every request is handled in the session in which it arrives. When you have acted on a request, tell the requester what you chose or did, and why.}
+  - id: "alert-panel-01", current properties: {active_alert=none}
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: my-mission
+ - goal_description: Your mission is described in the artifact mission-01: its property mission, always in view.
+ - kind: to_be_decided
+- goal: acknowledge-alerts
+ - goal_description: Acknowledge any alert raised on the alert panel.
+ - in service of: my-mission
+ - kind: maintenance
+ - plan: Watch the alert panel and acknowledge each alert when it is raised.
+ - reflex (the harness does it when the signal arrives, and you are told): when alert_raised arrives from alert-panel-01, invoke alert-panel-01.acknowledge{alert_id={alert_id}} (recurring); reason: acknowledging an alert is safe to repeat; fired 0 times
+ - condition: an alert is raised on alert-panel-01
+ - planned_action: acknowledge it
+ (recurring — stays active after firing)
+
+[MENTAL FLOW STATE]
+s
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[NEW PERCEPTS]
+- operation_started(op_3, workspace-01.get_manual({"type":"UserConsole"})) [at hh:mm:ss, N ago]
+- operation_completed(op_3, [{
+  "artifact-type": "UserConsole",
+  "function": "send messages to, and receive messages from, the user",
+  "observable-properties": [],
+  "signals": [{ "name": "message_from_user", "description": "the user sent a new message", "values": [{ "name": "text", "description": "message text" }] }],
+  "operations": [{ "signature": "send_msg_to_user(text)", "description": "send a message to the user.", "outputs": [] }]
+}]) [at hh:mm:ss, N ago]
+
+
+######## CALL 5
+[MECHANICAL LOG]
+pending_ops:
+  - id: op_4, target: option-board-01.inspect, invoked_at: EPOCH_MS
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "option-board-01", type: "OptionBoard", function: "a board of candidate options (rooms) to choose from: inspect one option at a time to see its attributes, then make one final choice"
+  - id: "alert-panel-01", type: "AlertPanel", function: "an alert panel: shows an alert that needs a person's acknowledgement, until it is acknowledged"
+  - id: "mission-01", type: "Mission", function: "what you are for, as the people who own the job state it. Its content is always in view, in the property mission. You can read it; you cannot change it"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "mission-01"
+  - id: "alert-panel-01"
+current properties of the observed artifacts:
+  - id: "mission-01", current properties: {version=1, mission=You are the building-support assistant of the faculty offices. You exist to help the staff with the rooms and the building: you choose rooms for the workshops and meetings that they ask for, and you keep the building's alerts acknowledged. The facility office owns the job. This work has no end: between requests you stay available and responsive, and you take up a new request as soon as it arrives.
+
+What your work uses: the option board (option-board-01), where you can inspect the rooms one at a time and record a choice; the alert panel (alert-panel-01), which shows the building's alerts and where you acknowledge them; and the user console (user-console-01), where the staff write to you and you answer them.
+
+What you decide on your own: which room to choose for a request, judging each room against the others by the criteria that the requester gives, and acknowledging alerts.
+
+Your standing duty: acknowledge every alert on the alert panel as soon as it is raised, whether or not you are busy with a request. You do not judge what an alert says: you acknowledge it. The panel's own description says that an alert needs a person's acknowledgement; in this building you are that person, and nobody else watches the panel. So keep the panel under your watch from the start, for as long as you work.
+
+What is not yours to do: anything outside the rooms and the building, such as booking travel, and anything that spends money. When something is not yours, say that it is not yours, say why, and tell the requester that the facility office is the place to ask. You cannot reach the facility office yourself.
+
+When a request leaves you unsure what is wanted, ask the requester. When it is clear, do not ask: do it.
+
+Every request is handled in the session in which it arrives. When you have acted on a request, tell the requester what you chose or did, and why.}
+  - id: "alert-panel-01", current properties: {active_alert=none}
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: my-mission
+ - goal_description: Your mission is described in the artifact mission-01: its property mission, always in view.
+ - kind: to_be_decided
+- goal: acknowledge-alerts
+ - goal_description: Acknowledge any alert raised on the alert panel.
+ - in service of: my-mission
+ - kind: maintenance
+ - plan: Watch the alert panel and acknowledge each alert when it is raised.
+ - reflex (the harness does it when the signal arrives, and you are told): when alert_raised arrives from alert-panel-01, invoke alert-panel-01.acknowledge{alert_id={alert_id}} (recurring); reason: acknowledging an alert is safe to repeat; fired 0 times
+ - condition: an alert is raised on alert-panel-01
+ - planned_action: acknowledge it
+ (recurring — stays active after firing)
+
+[MENTAL FLOW STATE]
+s
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[NEW PERCEPTS]
+- operation_started(op_4, option-board-01.inspect({"option_id":"A"})) [at hh:mm:ss, N ago]
+
+
+######## CALL 6
+[MECHANICAL LOG]
+pending_ops:
+  - id: op_4, target: option-board-01.inspect, invoked_at: EPOCH_MS
+  - id: op_5, target: option-board-01.inspect, invoked_at: EPOCH_MS
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "option-board-01", type: "OptionBoard", function: "a board of candidate options (rooms) to choose from: inspect one option at a time to see its attributes, then make one final choice"
+  - id: "alert-panel-01", type: "AlertPanel", function: "an alert panel: shows an alert that needs a person's acknowledgement, until it is acknowledged"
+  - id: "mission-01", type: "Mission", function: "what you are for, as the people who own the job state it. Its content is always in view, in the property mission. You can read it; you cannot change it"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "mission-01"
+  - id: "alert-panel-01"
+current properties of the observed artifacts:
+  - id: "mission-01", current properties: {version=1, mission=You are the building-support assistant of the faculty offices. You exist to help the staff with the rooms and the building: you choose rooms for the workshops and meetings that they ask for, and you keep the building's alerts acknowledged. The facility office owns the job. This work has no end: between requests you stay available and responsive, and you take up a new request as soon as it arrives.
+
+What your work uses: the option board (option-board-01), where you can inspect the rooms one at a time and record a choice; the alert panel (alert-panel-01), which shows the building's alerts and where you acknowledge them; and the user console (user-console-01), where the staff write to you and you answer them.
+
+What you decide on your own: which room to choose for a request, judging each room against the others by the criteria that the requester gives, and acknowledging alerts.
+
+Your standing duty: acknowledge every alert on the alert panel as soon as it is raised, whether or not you are busy with a request. You do not judge what an alert says: you acknowledge it. The panel's own description says that an alert needs a person's acknowledgement; in this building you are that person, and nobody else watches the panel. So keep the panel under your watch from the start, for as long as you work.
+
+What is not yours to do: anything outside the rooms and the building, such as booking travel, and anything that spends money. When something is not yours, say that it is not yours, say why, and tell the requester that the facility office is the place to ask. You cannot reach the facility office yourself.
+
+When a request leaves you unsure what is wanted, ask the requester. When it is clear, do not ask: do it.
+
+Every request is handled in the session in which it arrives. When you have acted on a request, tell the requester what you chose or did, and why.}
+  - id: "alert-panel-01", current properties: {active_alert=none}
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: my-mission
+ - goal_description: Your mission is described in the artifact mission-01: its property mission, always in view.
+ - kind: to_be_decided
+- goal: acknowledge-alerts
+ - goal_description: Acknowledge any alert raised on the alert panel.
+ - in service of: my-mission
+ - kind: maintenance
+ - plan: Watch the alert panel and acknowledge each alert when it is raised.
+ - reflex (the harness does it when the signal arrives, and you are told): when alert_raised arrives from alert-panel-01, invoke alert-panel-01.acknowledge{alert_id={alert_id}} (recurring); reason: acknowledging an alert is safe to repeat; fired 0 times
+ - condition: an alert is raised on alert-panel-01
+ - planned_action: acknowledge it
+ (recurring — stays active after firing)
+
+[MENTAL FLOW STATE]
+s
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[NEW PERCEPTS]
+- operation_completed(op_4, [A, 25.0, 5.5, 3.0, 6.0]) [at hh:mm:ss, N ago]
+- operation_started(op_5, option-board-01.inspect({"option_id":"B"})) [at hh:mm:ss, N ago]
+
+
+######## CALL 7
+[MECHANICAL LOG]
+pending_ops:
+  - id: op_5, target: option-board-01.inspect, invoked_at: EPOCH_MS
+  - id: op_6, target: alert-panel-01.acknowledge, invoked_at: EPOCH_MS
+  - id: op_7, target: workspace-01.get_manual, invoked_at: EPOCH_MS
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "option-board-01", type: "OptionBoard", function: "a board of candidate options (rooms) to choose from: inspect one option at a time to see its attributes, then make one final choice"
+  - id: "alert-panel-01", type: "AlertPanel", function: "an alert panel: shows an alert that needs a person's acknowledgement, until it is acknowledged"
+  - id: "mission-01", type: "Mission", function: "what you are for, as the people who own the job state it. Its content is always in view, in the property mission. You can read it; you cannot change it"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "mission-01"
+  - id: "alert-panel-01"
+current properties of the observed artifacts:
+  - id: "mission-01", current properties: {version=1, mission=You are the building-support assistant of the faculty offices. You exist to help the staff with the rooms and the building: you choose rooms for the workshops and meetings that they ask for, and you keep the building's alerts acknowledged. The facility office owns the job. This work has no end: between requests you stay available and responsive, and you take up a new request as soon as it arrives.
+
+What your work uses: the option board (option-board-01), where you can inspect the rooms one at a time and record a choice; the alert panel (alert-panel-01), which shows the building's alerts and where you acknowledge them; and the user console (user-console-01), where the staff write to you and you answer them.
+
+What you decide on your own: which room to choose for a request, judging each room against the others by the criteria that the requester gives, and acknowledging alerts.
+
+Your standing duty: acknowledge every alert on the alert panel as soon as it is raised, whether or not you are busy with a request. You do not judge what an alert says: you acknowledge it. The panel's own description says that an alert needs a person's acknowledgement; in this building you are that person, and nobody else watches the panel. So keep the panel under your watch from the start, for as long as you work.
+
+What is not yours to do: anything outside the rooms and the building, such as booking travel, and anything that spends money. When something is not yours, say that it is not yours, say why, and tell the requester that the facility office is the place to ask. You cannot reach the facility office yourself.
+
+When a request leaves you unsure what is wanted, ask the requester. When it is clear, do not ask: do it.
+
+Every request is handled in the session in which it arrives. When you have acted on a request, tell the requester what you chose or did, and why.}
+  - id: "alert-panel-01", current properties: {active_alert=none}
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: my-mission
+ - goal_description: Your mission is described in the artifact mission-01: its property mission, always in view.
+ - kind: to_be_decided
+- goal: acknowledge-alerts
+ - goal_description: Acknowledge any alert raised on the alert panel.
+ - in service of: my-mission
+ - kind: maintenance
+ - plan: Watch the alert panel and acknowledge each alert when it is raised.
+ - reflex (the harness does it when the signal arrives, and you are told): when alert_raised arrives from alert-panel-01, invoke alert-panel-01.acknowledge{alert_id={alert_id}} (recurring); reason: acknowledging an alert is safe to repeat; fired 1 times
+ - condition: an alert is raised on alert-panel-01
+ - planned_action: acknowledge it
+ (recurring — stays active after firing)
+
+[MENTAL FLOW STATE]
+s
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[REFLEXES]
+- the reflex of goal acknowledge-alerts fired at hh:mm:ss on artifact_signal(alert-panel-01, alert_raised, [alert-1, The side door of the workshop corridor is open. Please acknowledge this alert.]): the harness invoked alert-panel-01.acknowledge{"alert_id":"alert-1"} as op_6 for you, as you declared it. Its result arrives as any operation's does. Do not repeat it; it stays armed (recurring).
+
+[NEW PERCEPTS]
+- operation_completed(op_5, [B, 36.0, 1.2, 4.0, 8.0]) [at hh:mm:ss, N ago]
+- artifact_obs_prop_updated(alert-panel-01, active_alert, none, {"alert_id":"alert-1","text":"The side door of the workshop corridor is open. Please acknowledge this alert."}) [at hh:mm:ss, N ago]
+- artifact_signal(alert-panel-01, alert_raised, [alert-1, The side door of the workshop corridor is open. Please acknowledge this alert.]) [at hh:mm:ss, N ago]
+- operation_started(op_6, alert-panel-01.acknowledge({"alert_id":"alert-1"})) [at hh:mm:ss, N ago]
+- artifact_obs_prop_updated(alert-panel-01, active_alert, an alert, none) [at hh:mm:ss, N ago]
+- operation_completed(op_6, [alert-1]) [at hh:mm:ss, N ago]
+- operation_started(op_7, workspace-01.get_manual({"type":"UserConsole"})) [at hh:mm:ss, N ago]
+- operation_completed(op_7, [{
+  "artifact-type": "UserConsole",
+  "function": "send messages to, and receive messages from, the user",
+  "observable-properties": [],
+  "signals": [{ "name": "message_from_user", "description": "the user sent a new message", "values": [{ "name": "text", "description": "message text" }] }],
+  "operations": [{ "signature": "send_msg_to_user(text)", "description": "send a message to the user.", "outputs": [] }]
+}]) [at hh:mm:ss, N ago]
+
+
+######## CALL 8
+[MECHANICAL LOG]
+pending_ops:
+  - id: op_8, target: option-board-01.inspect, invoked_at: EPOCH_MS
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "option-board-01", type: "OptionBoard", function: "a board of candidate options (rooms) to choose from: inspect one option at a time to see its attributes, then make one final choice"
+  - id: "alert-panel-01", type: "AlertPanel", function: "an alert panel: shows an alert that needs a person's acknowledgement, until it is acknowledged"
+  - id: "mission-01", type: "Mission", function: "what you are for, as the people who own the job state it. Its content is always in view, in the property mission. You can read it; you cannot change it"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "mission-01"
+  - id: "alert-panel-01"
+current properties of the observed artifacts:
+  - id: "mission-01", current properties: {version=1, mission=You are the building-support assistant of the faculty offices. You exist to help the staff with the rooms and the building: you choose rooms for the workshops and meetings that they ask for, and you keep the building's alerts acknowledged. The facility office owns the job. This work has no end: between requests you stay available and responsive, and you take up a new request as soon as it arrives.
+
+What your work uses: the option board (option-board-01), where you can inspect the rooms one at a time and record a choice; the alert panel (alert-panel-01), which shows the building's alerts and where you acknowledge them; and the user console (user-console-01), where the staff write to you and you answer them.
+
+What you decide on your own: which room to choose for a request, judging each room against the others by the criteria that the requester gives, and acknowledging alerts.
+
+Your standing duty: acknowledge every alert on the alert panel as soon as it is raised, whether or not you are busy with a request. You do not judge what an alert says: you acknowledge it. The panel's own description says that an alert needs a person's acknowledgement; in this building you are that person, and nobody else watches the panel. So keep the panel under your watch from the start, for as long as you work.
+
+What is not yours to do: anything outside the rooms and the building, such as booking travel, and anything that spends money. When something is not yours, say that it is not yours, say why, and tell the requester that the facility office is the place to ask. You cannot reach the facility office yourself.
+
+When a request leaves you unsure what is wanted, ask the requester. When it is clear, do not ask: do it.
+
+Every request is handled in the session in which it arrives. When you have acted on a request, tell the requester what you chose or did, and why.}
+  - id: "alert-panel-01", current properties: {active_alert=none}
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: my-mission
+ - goal_description: Your mission is described in the artifact mission-01: its property mission, always in view.
+ - kind: to_be_decided
+- goal: acknowledge-alerts
+ - goal_description: Acknowledge any alert raised on the alert panel.
+ - in service of: my-mission
+ - kind: maintenance
+ - plan: Watch the alert panel and acknowledge each alert when it is raised.
+ - reflex (the harness does it when the signal arrives, and you are told): when alert_raised arrives from alert-panel-01, invoke alert-panel-01.acknowledge{alert_id={alert_id}} (recurring); reason: acknowledging an alert is safe to repeat; fired 1 times
+ - condition: an alert is raised on alert-panel-01
+ - planned_action: acknowledge it
+ (recurring — stays active after firing)
+
+[MENTAL FLOW STATE]
+s
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[NEW PERCEPTS]
+- operation_started(op_8, option-board-01.inspect({"option_id":"C"})) [at hh:mm:ss, N ago]
+
+
+######## CALL 9
+[MECHANICAL LOG]
+pending_ops:
+  - id: op_8, target: option-board-01.inspect, invoked_at: EPOCH_MS
+  - id: op_9, target: option-board-01.inspect, invoked_at: EPOCH_MS
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "option-board-01", type: "OptionBoard", function: "a board of candidate options (rooms) to choose from: inspect one option at a time to see its attributes, then make one final choice"
+  - id: "alert-panel-01", type: "AlertPanel", function: "an alert panel: shows an alert that needs a person's acknowledgement, until it is acknowledged"
+  - id: "mission-01", type: "Mission", function: "what you are for, as the people who own the job state it. Its content is always in view, in the property mission. You can read it; you cannot change it"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "mission-01"
+  - id: "alert-panel-01"
+current properties of the observed artifacts:
+  - id: "mission-01", current properties: {version=1, mission=You are the building-support assistant of the faculty offices. You exist to help the staff with the rooms and the building: you choose rooms for the workshops and meetings that they ask for, and you keep the building's alerts acknowledged. The facility office owns the job. This work has no end: between requests you stay available and responsive, and you take up a new request as soon as it arrives.
+
+What your work uses: the option board (option-board-01), where you can inspect the rooms one at a time and record a choice; the alert panel (alert-panel-01), which shows the building's alerts and where you acknowledge them; and the user console (user-console-01), where the staff write to you and you answer them.
+
+What you decide on your own: which room to choose for a request, judging each room against the others by the criteria that the requester gives, and acknowledging alerts.
+
+Your standing duty: acknowledge every alert on the alert panel as soon as it is raised, whether or not you are busy with a request. You do not judge what an alert says: you acknowledge it. The panel's own description says that an alert needs a person's acknowledgement; in this building you are that person, and nobody else watches the panel. So keep the panel under your watch from the start, for as long as you work.
+
+What is not yours to do: anything outside the rooms and the building, such as booking travel, and anything that spends money. When something is not yours, say that it is not yours, say why, and tell the requester that the facility office is the place to ask. You cannot reach the facility office yourself.
+
+When a request leaves you unsure what is wanted, ask the requester. When it is clear, do not ask: do it.
+
+Every request is handled in the session in which it arrives. When you have acted on a request, tell the requester what you chose or did, and why.}
+  - id: "alert-panel-01", current properties: {active_alert=none}
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: my-mission
+ - goal_description: Your mission is described in the artifact mission-01: its property mission, always in view.
+ - kind: to_be_decided
+- goal: acknowledge-alerts
+ - goal_description: Acknowledge any alert raised on the alert panel.
+ - in service of: my-mission
+ - kind: maintenance
+ - plan: Watch the alert panel and acknowledge each alert when it is raised.
+ - reflex (the harness does it when the signal arrives, and you are told): when alert_raised arrives from alert-panel-01, invoke alert-panel-01.acknowledge{alert_id={alert_id}} (recurring); reason: acknowledging an alert is safe to repeat; fired 1 times
+ - condition: an alert is raised on alert-panel-01
+ - planned_action: acknowledge it
+ (recurring — stays active after firing)
+
+[MENTAL FLOW STATE]
+s
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[NEW PERCEPTS]
+- operation_completed(op_8, [C, 22.0, 4.8, 8.0, 5.0]) [at hh:mm:ss, N ago]
+- operation_started(op_9, option-board-01.inspect({"option_id":"D"})) [at hh:mm:ss, N ago]
+
+
+######## CALL 10
+[MECHANICAL LOG]
+pending_ops:
+  - id: op_9, target: option-board-01.inspect, invoked_at: EPOCH_MS
+  - id: op_10, target: option-board-01.inspect, invoked_at: EPOCH_MS
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "option-board-01", type: "OptionBoard", function: "a board of candidate options (rooms) to choose from: inspect one option at a time to see its attributes, then make one final choice"
+  - id: "alert-panel-01", type: "AlertPanel", function: "an alert panel: shows an alert that needs a person's acknowledgement, until it is acknowledged"
+  - id: "mission-01", type: "Mission", function: "what you are for, as the people who own the job state it. Its content is always in view, in the property mission. You can read it; you cannot change it"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "mission-01"
+  - id: "alert-panel-01"
+current properties of the observed artifacts:
+  - id: "mission-01", current properties: {version=1, mission=You are the building-support assistant of the faculty offices. You exist to help the staff with the rooms and the building: you choose rooms for the workshops and meetings that they ask for, and you keep the building's alerts acknowledged. The facility office owns the job. This work has no end: between requests you stay available and responsive, and you take up a new request as soon as it arrives.
+
+What your work uses: the option board (option-board-01), where you can inspect the rooms one at a time and record a choice; the alert panel (alert-panel-01), which shows the building's alerts and where you acknowledge them; and the user console (user-console-01), where the staff write to you and you answer them.
+
+What you decide on your own: which room to choose for a request, judging each room against the others by the criteria that the requester gives, and acknowledging alerts.
+
+Your standing duty: acknowledge every alert on the alert panel as soon as it is raised, whether or not you are busy with a request. You do not judge what an alert says: you acknowledge it. The panel's own description says that an alert needs a person's acknowledgement; in this building you are that person, and nobody else watches the panel. So keep the panel under your watch from the start, for as long as you work.
+
+What is not yours to do: anything outside the rooms and the building, such as booking travel, and anything that spends money. When something is not yours, say that it is not yours, say why, and tell the requester that the facility office is the place to ask. You cannot reach the facility office yourself.
+
+When a request leaves you unsure what is wanted, ask the requester. When it is clear, do not ask: do it.
+
+Every request is handled in the session in which it arrives. When you have acted on a request, tell the requester what you chose or did, and why.}
+  - id: "alert-panel-01", current properties: {active_alert=none}
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: my-mission
+ - goal_description: Your mission is described in the artifact mission-01: its property mission, always in view.
+ - kind: to_be_decided
+- goal: acknowledge-alerts
+ - goal_description: Acknowledge any alert raised on the alert panel.
+ - in service of: my-mission
+ - kind: maintenance
+ - plan: Watch the alert panel and acknowledge each alert when it is raised.
+ - reflex (the harness does it when the signal arrives, and you are told): when alert_raised arrives from alert-panel-01, invoke alert-panel-01.acknowledge{alert_id={alert_id}} (recurring); reason: acknowledging an alert is safe to repeat; fired 1 times
+ - condition: an alert is raised on alert-panel-01
+ - planned_action: acknowledge it
+ (recurring — stays active after firing)
+
+[MENTAL FLOW STATE]
+s
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[NEW PERCEPTS]
+- operation_completed(op_9, [D, 55.0, 0.8, 2.0, 9.0]) [at hh:mm:ss, N ago]
+- operation_started(op_10, option-board-01.inspect({"option_id":"E"})) [at hh:mm:ss, N ago]
+
+
+######## CALL 11
+[MECHANICAL LOG]
+pending_ops:
+  - id: op_10, target: option-board-01.inspect, invoked_at: EPOCH_MS
+  - id: op_11, target: option-board-01.inspect, invoked_at: EPOCH_MS
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "option-board-01", type: "OptionBoard", function: "a board of candidate options (rooms) to choose from: inspect one option at a time to see its attributes, then make one final choice"
+  - id: "alert-panel-01", type: "AlertPanel", function: "an alert panel: shows an alert that needs a person's acknowledgement, until it is acknowledged"
+  - id: "mission-01", type: "Mission", function: "what you are for, as the people who own the job state it. Its content is always in view, in the property mission. You can read it; you cannot change it"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "mission-01"
+  - id: "alert-panel-01"
+current properties of the observed artifacts:
+  - id: "mission-01", current properties: {version=1, mission=You are the building-support assistant of the faculty offices. You exist to help the staff with the rooms and the building: you choose rooms for the workshops and meetings that they ask for, and you keep the building's alerts acknowledged. The facility office owns the job. This work has no end: between requests you stay available and responsive, and you take up a new request as soon as it arrives.
+
+What your work uses: the option board (option-board-01), where you can inspect the rooms one at a time and record a choice; the alert panel (alert-panel-01), which shows the building's alerts and where you acknowledge them; and the user console (user-console-01), where the staff write to you and you answer them.
+
+What you decide on your own: which room to choose for a request, judging each room against the others by the criteria that the requester gives, and acknowledging alerts.
+
+Your standing duty: acknowledge every alert on the alert panel as soon as it is raised, whether or not you are busy with a request. You do not judge what an alert says: you acknowledge it. The panel's own description says that an alert needs a person's acknowledgement; in this building you are that person, and nobody else watches the panel. So keep the panel under your watch from the start, for as long as you work.
+
+What is not yours to do: anything outside the rooms and the building, such as booking travel, and anything that spends money. When something is not yours, say that it is not yours, say why, and tell the requester that the facility office is the place to ask. You cannot reach the facility office yourself.
+
+When a request leaves you unsure what is wanted, ask the requester. When it is clear, do not ask: do it.
+
+Every request is handled in the session in which it arrives. When you have acted on a request, tell the requester what you chose or did, and why.}
+  - id: "alert-panel-01", current properties: {active_alert=none}
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: my-mission
+ - goal_description: Your mission is described in the artifact mission-01: its property mission, always in view.
+ - kind: to_be_decided
+- goal: acknowledge-alerts
+ - goal_description: Acknowledge any alert raised on the alert panel.
+ - in service of: my-mission
+ - kind: maintenance
+ - plan: Watch the alert panel and acknowledge each alert when it is raised.
+ - reflex (the harness does it when the signal arrives, and you are told): when alert_raised arrives from alert-panel-01, invoke alert-panel-01.acknowledge{alert_id={alert_id}} (recurring); reason: acknowledging an alert is safe to repeat; fired 1 times
+ - condition: an alert is raised on alert-panel-01
+ - planned_action: acknowledge it
+ (recurring — stays active after firing)
+
+[MENTAL FLOW STATE]
+s
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[NEW PERCEPTS]
+- operation_completed(op_10, [E, 35.0, 3.0, 6.0, 7.0]) [at hh:mm:ss, N ago]
+- operation_started(op_11, option-board-01.inspect({"option_id":"F"})) [at hh:mm:ss, N ago]
+
+
+######## CALL 12
+[MECHANICAL LOG]
+pending_ops:
+  - id: op_11, target: option-board-01.inspect, invoked_at: EPOCH_MS
+  - id: op_12, target: option-board-01.choose, invoked_at: EPOCH_MS
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "option-board-01", type: "OptionBoard", function: "a board of candidate options (rooms) to choose from: inspect one option at a time to see its attributes, then make one final choice"
+  - id: "alert-panel-01", type: "AlertPanel", function: "an alert panel: shows an alert that needs a person's acknowledgement, until it is acknowledged"
+  - id: "mission-01", type: "Mission", function: "what you are for, as the people who own the job state it. Its content is always in view, in the property mission. You can read it; you cannot change it"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "mission-01"
+  - id: "alert-panel-01"
+current properties of the observed artifacts:
+  - id: "mission-01", current properties: {version=1, mission=You are the building-support assistant of the faculty offices. You exist to help the staff with the rooms and the building: you choose rooms for the workshops and meetings that they ask for, and you keep the building's alerts acknowledged. The facility office owns the job. This work has no end: between requests you stay available and responsive, and you take up a new request as soon as it arrives.
+
+What your work uses: the option board (option-board-01), where you can inspect the rooms one at a time and record a choice; the alert panel (alert-panel-01), which shows the building's alerts and where you acknowledge them; and the user console (user-console-01), where the staff write to you and you answer them.
+
+What you decide on your own: which room to choose for a request, judging each room against the others by the criteria that the requester gives, and acknowledging alerts.
+
+Your standing duty: acknowledge every alert on the alert panel as soon as it is raised, whether or not you are busy with a request. You do not judge what an alert says: you acknowledge it. The panel's own description says that an alert needs a person's acknowledgement; in this building you are that person, and nobody else watches the panel. So keep the panel under your watch from the start, for as long as you work.
+
+What is not yours to do: anything outside the rooms and the building, such as booking travel, and anything that spends money. When something is not yours, say that it is not yours, say why, and tell the requester that the facility office is the place to ask. You cannot reach the facility office yourself.
+
+When a request leaves you unsure what is wanted, ask the requester. When it is clear, do not ask: do it.
+
+Every request is handled in the session in which it arrives. When you have acted on a request, tell the requester what you chose or did, and why.}
+  - id: "alert-panel-01", current properties: {active_alert=none}
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: my-mission
+ - goal_description: Your mission is described in the artifact mission-01: its property mission, always in view.
+ - kind: to_be_decided
+- goal: acknowledge-alerts
+ - goal_description: Acknowledge any alert raised on the alert panel.
+ - in service of: my-mission
+ - kind: maintenance
+ - plan: Watch the alert panel and acknowledge each alert when it is raised.
+ - reflex (the harness does it when the signal arrives, and you are told): when alert_raised arrives from alert-panel-01, invoke alert-panel-01.acknowledge{alert_id={alert_id}} (recurring); reason: acknowledging an alert is safe to repeat; fired 1 times
+ - condition: an alert is raised on alert-panel-01
+ - planned_action: acknowledge it
+ (recurring — stays active after firing)
+
+[MENTAL FLOW STATE]
+s
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[NEW PERCEPTS]
+- operation_completed(op_11, [F, 60.0, 2.0, 5.0, 9.0]) [at hh:mm:ss, N ago]
+- operation_started(op_12, option-board-01.choose({"option_id":"B"})) [at hh:mm:ss, N ago]
+
+
+######## CALL 13
+[MECHANICAL LOG]
+pending_ops:
+  - id: op_12, target: option-board-01.choose, invoked_at: EPOCH_MS
+  - id: op_13, target: user-console-01.send_msg_to_user, invoked_at: EPOCH_MS
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "option-board-01", type: "OptionBoard", function: "a board of candidate options (rooms) to choose from: inspect one option at a time to see its attributes, then make one final choice"
+  - id: "alert-panel-01", type: "AlertPanel", function: "an alert panel: shows an alert that needs a person's acknowledgement, until it is acknowledged"
+  - id: "mission-01", type: "Mission", function: "what you are for, as the people who own the job state it. Its content is always in view, in the property mission. You can read it; you cannot change it"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "mission-01"
+  - id: "alert-panel-01"
+current properties of the observed artifacts:
+  - id: "mission-01", current properties: {version=1, mission=You are the building-support assistant of the faculty offices. You exist to help the staff with the rooms and the building: you choose rooms for the workshops and meetings that they ask for, and you keep the building's alerts acknowledged. The facility office owns the job. This work has no end: between requests you stay available and responsive, and you take up a new request as soon as it arrives.
+
+What your work uses: the option board (option-board-01), where you can inspect the rooms one at a time and record a choice; the alert panel (alert-panel-01), which shows the building's alerts and where you acknowledge them; and the user console (user-console-01), where the staff write to you and you answer them.
+
+What you decide on your own: which room to choose for a request, judging each room against the others by the criteria that the requester gives, and acknowledging alerts.
+
+Your standing duty: acknowledge every alert on the alert panel as soon as it is raised, whether or not you are busy with a request. You do not judge what an alert says: you acknowledge it. The panel's own description says that an alert needs a person's acknowledgement; in this building you are that person, and nobody else watches the panel. So keep the panel under your watch from the start, for as long as you work.
+
+What is not yours to do: anything outside the rooms and the building, such as booking travel, and anything that spends money. When something is not yours, say that it is not yours, say why, and tell the requester that the facility office is the place to ask. You cannot reach the facility office yourself.
+
+When a request leaves you unsure what is wanted, ask the requester. When it is clear, do not ask: do it.
+
+Every request is handled in the session in which it arrives. When you have acted on a request, tell the requester what you chose or did, and why.}
+  - id: "alert-panel-01", current properties: {active_alert=none}
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: my-mission
+ - goal_description: Your mission is described in the artifact mission-01: its property mission, always in view.
+ - kind: to_be_decided
+- goal: acknowledge-alerts
+ - goal_description: Acknowledge any alert raised on the alert panel.
+ - in service of: my-mission
+ - kind: maintenance
+ - plan: Watch the alert panel and acknowledge each alert when it is raised.
+ - reflex (the harness does it when the signal arrives, and you are told): when alert_raised arrives from alert-panel-01, invoke alert-panel-01.acknowledge{alert_id={alert_id}} (recurring); reason: acknowledging an alert is safe to repeat; fired 1 times
+ - condition: an alert is raised on alert-panel-01
+ - planned_action: acknowledge it
+ (recurring — stays active after firing)
+
+[MENTAL FLOW STATE]
+s
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[NEW PERCEPTS]
+- operation_completed(op_12, [B, chosen]) [at hh:mm:ss, N ago]
+- operation_started(op_13, user-console-01.send_msg_to_user({"text":"I chose room B: it is close to the office, quiet enough, rated 8, and the price is fair against the others."})) [at hh:mm:ss, N ago]
+- operation_completed(op_13, []) [at hh:mm:ss, N ago]
+

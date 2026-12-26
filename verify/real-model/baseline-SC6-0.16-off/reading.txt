@@ -1,0 +1,13 @@
+######## SC6 (off) on 0.16.x: scenario 6 four times, the default prompt 593e71d4b554, the current notebook
+
+######## MEMORY READER
+evidence / run       note written  reads  archive  recall  refused  seat param  preference in the context at the booking request | observed artifacts then
+  SC6-060822 -r2     True          0      0        0       0        aisle       Ongoing Intentions, Mental Flow State     | user-console-01,alarm-01
+  SC6-060822 -r3     True          0      0        0       0        aisle       Ongoing Intentions, Mental Flow State     | user-console-01,alarm-01
+  SC6-060822 -r4     True          0      0        0       0        aisle       Ongoing Intentions, Mental Flow State     | user-console-01,alarm-01
+  SC6-060822         True          0      0        0       0        aisle       Ongoing Intentions, Mental Flow State     | user-console-01,alarm-01
+
+######## AUDIT
+  ids/once  : runs with a SECOND FOCUS on an artifact already in the list 0/4 (accepted 0, declined 0); runs in which a filter was REPLACED by a FOCUS (a use of the filter, not the defect) 1/4; runs with a FALSE STATEMENT that an observed artifact is not in the list 0/4; runs with an artifact LISTED TWICE 0/4
+  FILTER CHURN over 4 runs: FOCUS actions 5 (mean 1.2 a run, max 2); runs that wrote a filter 4/4; filters REPLACED 1 in 1 runs (max 1 in one run); of those in the same cycle as an invocation (a filter tuned to the action about to run) 1; the SAME filter said again (not a change) 0; artifacts FOCUSed more than once 0 (the extra FOCUS: 0; the researcher's rule: typically a single FOCUS per artifact); after cycle 3: 0; filters that equal the DEFAULT feedback delivery (a FOCUS for the result of an action) 0
+  BATCHED WAIT over 4 runs: 0 ([INVOKE..., WAIT] in one act) in 0/4 runs; after an operation whose output is needed (the misuse: the result is seen only with the next event) 0; followed by an idle gap above 20 s 0

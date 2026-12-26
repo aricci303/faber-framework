@@ -1,0 +1,198 @@
+SYSTEM PROMPT SHA-256 (first 6 bytes): 4db1f7a9582d
+
+######## CALL 1
+[MECHANICAL LOG]
+pending_ops: none
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "email-01", type: "EmailClientApp", function: "send, receive, and forward email"
+observed artifacts:
+  - id: "user-console-01"
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: serve-user
+ - goal_description: Serve the user's requests as they arise, remaining available and responsive by default.
+ - kind: to_be_decided
+
+[MENTAL FLOW STATE]
+(no prior state — this is the first cycle)
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+this is your first turn
+
+[NEW PERCEPTS]
+- focus_changed(user-console-01, observing=true) [at hh:mm:ss, N ago]
+
+
+######## CALL 2
+[MECHANICAL LOG]
+pending_ops: none
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "email-01", type: "EmailClientApp", function: "send, receive, and forward email"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "email-01"
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: serve-user
+ - goal_description: Serve the user's requests as they arise, remaining available and responsive by default.
+ - kind: to_be_decided
+
+[MENTAL FLOW STATE]
+s
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[NEW PERCEPTS]
+- focus_changed(email-01, observing=true) [at hh:mm:ss, N ago]
+
+
+######## CALL 3
+[MECHANICAL LOG]
+pending_ops:
+  - id: op_1, target: workspace-01.get_manual, invoked_at: EPOCH_MS
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "email-01", type: "EmailClientApp", function: "send, receive, and forward email"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "email-01"
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: serve-user
+ - goal_description: Serve the user's requests as they arise, remaining available and responsive by default.
+ - kind: to_be_decided
+
+[MENTAL FLOW STATE]
+s
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[NEW PERCEPTS]
+- operation_started(op_1, workspace-01.get_manual({"type":"EmailClientApp"})) [at hh:mm:ss, N ago]
+- operation_completed(op_1, [{
+  "artifact-type": "EmailClientApp",
+  "function": "send, receive, and forward email",
+  "observable-properties": [{ "name": "inbox_count", "description": "how many emails have been received so far" }],
+  "signals": [{ "name": "email_received", "description": "a new email arrived", "values": [{ "name": "email_id", "description": "id to use with forward_email" }, { "name": "sender", "description": "who sent it" }, { "name": "subject", "description": "email subject" }, { "name": "content", "description": "email content" }, { "name": "attachments", "description": "email attachments" }] }],
+  "operations": [{ "signature": "forward_email(email_id, recipients)", "description": "forward a previously received email to new recipients; recipients is a list of email addresses, even when there is only one", "outputs": [] }, { "signature": "list_emails()", "description": "get sender/subject summaries of every email received so far", "outputs": [{ "name": "summaries", "description": "list of \"id: sender - subject - attachments\" strings" }] }]
+}]) [at hh:mm:ss, N ago]
+
+
+######## CALL 4
+[MECHANICAL LOG]
+pending_ops:
+  - id: op_2, target: workspace-01.get_manual, invoked_at: EPOCH_MS
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "email-01", type: "EmailClientApp", function: "send, receive, and forward email"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "email-01"
+current properties of the observed artifacts:
+  - id: "email-01", current properties: {inbox_count=1}
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: serve-user
+ - goal_description: Serve the user's requests as they arise, remaining available and responsive by default.
+ - kind: to_be_decided
+
+[MENTAL FLOW STATE]
+s
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[NEW PERCEPTS]
+- artifact_obs_prop_updated(email-01, inbox_count, 0, 1) [at hh:mm:ss, N ago]
+- artifact_signal(email-01, email_received, [email_1, tutorial@example.com, Welcome to Events Tutorial, Scheduled email one., no-attachments]) [at hh:mm:ss, N ago]
+- operation_started(op_2, workspace-01.get_manual({"type":"Alarm"})) [at hh:mm:ss, N ago]
+- operation_completed(op_2, [{
+  "artifact-type": "Alarm",
+  "function": "perceive the passage of time by setting alarms that fire later",
+  "observable-properties": [{ "name": "fired_alarms", "description": "how many alarms have fired so far" }],
+  "signals": [{ "name": "alarm_fired", "description": "an alarm you set has fired", "values": [{ "name": "alarm_id", "description": "id returned by the set_alarm that scheduled it" }] }],
+  "operations": [{ "signature": "set_alarm(seconds)", "description": "schedule an alarm to fire after the given number of seconds", "outputs": [{ "name": "alarm_id", "description": "id of the scheduled alarm" }] }, { "signature": "list_fired_alarms()", "description": "get the ids of every alarm that has fired so far", "outputs": [{ "name": "alarm_ids", "description": "list of fired alarm ids" }] }],
+  "further-info": "invoking set_alarm does not, by itself, make you an observer of this artifact — you still receive that call's own operation_completed regardless, but alarm_fired is a separate, later signal that only reaches you if you are focused on alarm-01 when it fires; if you intend to react to the alarm firing, focus alarm-01 explicitly, the same as for any other artifact's signal"
+}]) [at hh:mm:ss, N ago]
+
+
+######## CALL 5
+[MECHANICAL LOG]
+pending_ops:
+  - id: op_3, target: workspace-01.get_manual, invoked_at: EPOCH_MS
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "email-01", type: "EmailClientApp", function: "send, receive, and forward email"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "email-01"
+current properties of the observed artifacts:
+  - id: "email-01", current properties: {inbox_count=2}
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: serve-user
+ - goal_description: Serve the user's requests as they arise, remaining available and responsive by default.
+ - kind: to_be_decided
+
+[MENTAL FLOW STATE]
+s
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[NEW PERCEPTS]
+- artifact_obs_prop_updated(email-01, inbox_count, 1, 2) [at hh:mm:ss, N ago]
+- artifact_signal(email-01, email_received, [email_2, tutorial@example.com, Second Scheduled Email, Scheduled email two — inbox now at 2., no-attachments]) [at hh:mm:ss, N ago]
+- operation_started(op_3, workspace-01.get_manual({"type":"Notebook"})) [at hh:mm:ss, N ago]
+- operation_completed(op_3, [{
+  "artifact-type": "Notebook",
+  "function": "record, retrieve, and drop your own standing beliefs — content you have concluded or derived that is worth keeping independent of any specific goal or plan",
+  "observable-properties": [{ "name": "notes", "description": "the current set of keys you hold a note under — not their content; use read_note to retrieve a specific one" }],
+  "signals": [],
+  "operations": [{ "signature": "write_note(key, content)", "description": "record a note under the given key, creating it or overwriting an existing one", "outputs": [] }, { "signature": "retract_note(key)", "description": "drop a note you no longer consider useful or true; fails if the key doesn't exist", "outputs": [] }, { "signature": "read_note(key)", "description": "retrieve the full content of a specific note; fails if the key doesn't exist", "outputs": [{ "name": "content", "description": "the note's full content" }] }]
+}]) [at hh:mm:ss, N ago]
+

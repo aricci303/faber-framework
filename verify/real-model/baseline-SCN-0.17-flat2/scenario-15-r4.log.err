@@ -1,0 +1,28 @@
+Picked up JAVA_TOOL_OPTIONS: -Dfaber.notebook=flat
+[LLM] model in use: claude-haiku-5-5; call timeout the SDK's default (10 minutes), SDK retries the SDK's default (2), our retries after an I/O failure 2
+[LLM] call took 5.9 s
+[LLM] output 1068 tokens: visible text 1758 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 8.8 s
+[LLM] output 1797 tokens: visible text 2754 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 10.7 s
+[LLM] output 2228 tokens: visible text 2722 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 26.4 s
+[LLM] output 3386 tokens: visible text 3828 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 16.6 s
+[LLM] output 3217 tokens: visible text 2770 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 20.1 s
+[LLM] output 4618 tokens: visible text 5617 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 20.7 s
+[LLM] output 4628 tokens: visible text 4736 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 5.9 s
+[LLM] output 1325 tokens: visible text 1455 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 8.7 s
+[LLM] output 1986 tokens: visible text 2841 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 4.2 s
+[LLM] output 775 tokens: visible text 750 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 2.4 s
+[LLM] output 428 tokens: visible text 620 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 3.0 s
+[LLM] output 512 tokens: visible text 624 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 2.9 s
+[LLM] output 484 tokens: visible text 610 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)

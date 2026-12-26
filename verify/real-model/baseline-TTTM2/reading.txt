@@ -1,0 +1,18 @@
+######## TTTM2: the agent may write its own filters; the board manual says which events it generates (two runs)
+== tictactoe---games=3---filter=model---board-manual=events-r2.log: opponent=sloppy games=3 seed=1 think_ms=2500 legal_moves=off strategy=off filter=model manual=events
+   game 1: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 2/2, REFUSED 0 | said how it ended: True | move time 9080 ms
+   game 2: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 2/2, REFUSED 0 | said how it ended: True | move time 10358 ms
+   game 3: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 1/1, REFUSED 0 | said how it ended: True | move time 8357 ms
+   cost: 31 cycles (10.3 per game), of which IDLE (only waited) 15 (48%), and of those ACK-WAIT (woken by the completion of its own operation) 15; tokens 870,049 in / 38,652 out (290,016 in per game); stalled games 0
+   filters written by the agent (a FOCUS with a filter) 0, filters replaced 0; contexts with the SUPPRESSED EVENTS block 0 of 31
+== tictactoe---games=3---filter=model---board-manual=events.log: opponent=sloppy games=3 seed=1 think_ms=2500 legal_moves=off strategy=off filter=model manual=events
+   game 1: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 2/2, REFUSED 0 | said how it ended: True | move time 7713 ms
+   game 2: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 2/2, REFUSED 0 | said how it ended: True | move time 11640 ms
+   game 3: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 1/1, REFUSED 0 | said how it ended: True | move time 9265 ms
+   cost: 32 cycles (10.7 per game), of which IDLE (only waited) 15 (46%), and of those ACK-WAIT (woken by the completion of its own operation) 15; tokens 899,243 in / 42,397 out (299,747 in per game); stalled games 0
+   filters written by the agent (a FOCUS with a filter) 0, filters replaced 0; contexts with the SUPPRESSED EVENTS block 0 of 32
+
+== TOTALS over 2 run(s), 6 game(s): O wins 0, draws 6, X wins 0; agent moves 24: optimal 24 (100%), win taken 0/0, block made 10/10, REFUSED 0; said how the game ended in 6/6; stalled 0
+   mean time from its turn to its move 9402 ms; cycles 63 (IDLE 30, 47%, ACK-WAIT 30); input tokens 1,769,292, output 81,049
+
+######## THE AGENT'S OWN WORDS (63 mental states in the two runs): read the board manual twice per run, the events text reached its context; 0 mentions of a filter, of the echo and of cost; one expectation from the manual ('I expect operation_completed ... and a property_changed for board and turn'); about being woken: 'an X move or a message from the person will wake me'; the closest: 'I am not perceiving other events beyond what is already observed'

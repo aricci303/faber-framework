@@ -1,0 +1,27 @@
+[LLM] model in use: claude-haiku-5-5; call timeout the SDK's default (10 minutes), SDK retries the SDK's default (2), our retries after an I/O failure 2
+[LLM] call took 6.8 s
+[LLM] output 1140 tokens: visible text 1908 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 14.2 s
+[LLM] output 3104 tokens: visible text 4182 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 16.2 s
+[LLM] output 3507 tokens: visible text 4411 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 14.0 s
+[LLM] output 3102 tokens: visible text 3308 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 27.8 s
+[LLM] output 6690 tokens: visible text 6134 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 36.3 s
+[LLM] output 8192 tokens: visible text 5163 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 19.6 s
+[LLM] output 4628 tokens: visible text 4592 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 9.5 s
+[LLM] output 2138 tokens: visible text 1512 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 13.1 s
+[LLM] output 3018 tokens: visible text 3195 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 6.9 s
+[LLM] output 1077 tokens: visible text 1395 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 2.3 s
+[LLM] output 420 tokens: visible text 588 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 2.0 s
+[LLM] output 378 tokens: visible text 573 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 2.4 s
+[LLM] output 399 tokens: visible text 586 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)

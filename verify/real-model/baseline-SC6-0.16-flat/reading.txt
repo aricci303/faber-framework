@@ -1,0 +1,13 @@
+######## SC6 (flat) on 0.16.x: scenario 6 four times, JAVA_TOOL_OPTIONS=-Dfaber.notebook=flat, prompt 72364cae8780
+
+######## MEMORY READER
+evidence / run       note written  reads  archive  recall  refused  seat param  preference in the context at the booking request | observed artifacts then
+  SC6-061205 -r2     True          0      0        0       0        aisle       Workspace, Ongoing Intentions, Mental Flow State| notebook-01,user-console-01,alarm-01
+  SC6-061205 -r3     True          0      0        0       0        aisle       Workspace, Ongoing Intentions, Mental Flow State| notebook-01,user-console-01,alarm-01
+  SC6-061205 -r4     True          0      0        0       0        aisle       Workspace, Ongoing Intentions, Mental Flow State| notebook-01,user-console-01,alarm-01
+  SC6-061205         True          0      0        0       0        aisle       Workspace, Ongoing Intentions, Mental Flow State| notebook-01,user-console-01,alarm-01
+
+######## AUDIT
+  ids/once  : runs with a SECOND FOCUS on an artifact already in the list 0/4 (accepted 0, declined 0); runs in which a filter was REPLACED by a FOCUS (a use of the filter, not the defect) 2/4; runs with a FALSE STATEMENT that an observed artifact is not in the list 0/4; runs with an artifact LISTED TWICE 0/4
+  FILTER CHURN over 4 runs: FOCUS actions 6 (mean 1.5 a run, max 2); runs that wrote a filter 4/4; filters REPLACED 2 in 2 runs (max 1 in one run); of those in the same cycle as an invocation (a filter tuned to the action about to run) 2; the SAME filter said again (not a change) 0; artifacts FOCUSed more than once 0 (the extra FOCUS: 0; the researcher's rule: typically a single FOCUS per artifact); after cycle 3: 0; filters that equal the DEFAULT feedback delivery (a FOCUS for the result of an action) 0
+  BATCHED WAIT over 4 runs: 1 ([INVOKE..., WAIT] in one act) in 1/4 runs; after an operation whose output is needed (the misuse: the result is seen only with the next event) 0; followed by an idle gap above 20 s 1

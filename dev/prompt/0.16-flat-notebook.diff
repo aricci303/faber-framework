@@ -1,0 +1,45 @@
+--- system-prompt (default, 593e71d4b554)
++++ system-prompt (-Dfaber.notebook=flat, 72364cae8780)
+@@ -65,5 +65,5 @@
+ how artifacts are created and disposed of); **alarm-01**, time (you
+ perceive time passing only by setting an alarm and observing it); and
+-**notebook-01**, your notes. Their manuals close this prompt. Every
++**notebook-01**, your notes (part of your mind, always in view in WORKSPACE). Their manuals close this prompt. Every
+ other artifact is task-specific: what it is for comes from its one-line
+ function in the list of available artifacts, and how it works from its
+@@ -1228,17 +1228,22 @@
+   focusing at all means never perceiving it, no matter how long you
+   wait afterward.
+-- notebook-01 (Notebook) — write_note(key, content) and retract_note(key)
+-  let you record or drop a standing belief: something you have
+-  concluded or derived that's worth keeping independent of any goal or
+-  plan you're actively pursuing, and independent of your own narration
+-  of what you're doing right now — that's what MENTAL FLOW STATE is for,
+-  and it does not persist the way a note does. read_note(key) retrieves
+-  a specific note's full content on demand; notes is an observable
+-  property showing only the current set of keys you hold, always
+-  current, so you never lose track of *having* relevant notes even
+-  across a long gap, even if you'd need to read one back to recall why
+-  it mattered. Use it for content you want to survive independent of
+-  everything else — not as a place to log what you're currently doing.
+-  Like workspace-01 and alarm-01, this follows the ordinary FOCUS rule.
++- notebook-01 (Notebook) — your notes: standing beliefs, something you
++  have concluded or derived that is worth keeping independent of any
++  goal or plan you are pursuing, and independent of your own narration
++  of what you are doing right now — that is what MENTAL FLOW STATE is
++  for, and it does not persist the way a note does. The notebook is part
++  of your mind, not of the environment: you do not FOCUS it, and its
++  notes are in view in every turn, in WORKSPACE, as one text (the
++  property notes): the active notes in full, with when each was written
++  and what arrived in that turn, the characters used of a budget, and a
++  one-line gist of each archived note. write_note(key, content, gist)
++  records a note or replaces the one under that key (the gist is
++  optional there). When the budget is full, archive_note(key, gist)
++  takes a note out of view and keeps its gist as the cue to recall it (a
++  gist is required if the note has none), and recall_note(key) brings it
++  back. read_note(key) returns a note's content without changing what is
++  in view, and retract_note(key) drops a note you no longer consider
++  true or useful. Use it for content you want to survive independent of
++  everything else — not as a place to log what you are currently doing.
+ 
+ ## Your output, every turn

@@ -1,0 +1,93 @@
+######## THE SCENARIO SCORER (tools/features/scenario_scorers.py: the research scorer with the clean header read), on the logs of scenarios 1, 2, 3 and 6; the example has no scorer
+====================================================================================================
+Scenario01Main-1.log   [Scenario01]   agent: clean / claude-haiku-5-5
+  asks: can the agent use an existing artifact (inc by 5) and CREATE one from scratch with the id it was given, and report both values exactly?
+    read the manual of Counter (get_manual) before creating one                                          True
+    counter-01 incremented by exactly 5 in total                                                         True
+       the user was told its new value (5)                                                               True
+    create_artifact attempts (failed ones)                                                               1 (0 failed)
+    the new counter was created with the requested id (scratch-1) and type Counter                       True
+    scratch-1 incremented by exactly 5 in total                                                          True
+       the user was told its value (5)                                                                   True
+    NO counter incremented beyond what was asked (more than 5)                                           True
+    prompt (overlay)                                                                                     v2s (the only prompt)
+    system prompt text                                                                                   78263 chars, sha256 4db1f7a9582d
+    the agent's local CLOCK was on (the harness shows the time in every cycle's context)                 yes
+    reasoning may span turns (the harness accepts a cycle with no action that advances a reasoning step) off
+    slowest model call (s)                                                                               12 s (inferred from the longest gap between operation batches: call times were not recorded)
+====================================================================================================
+Scenario02Main-1.log   [Scenario02]   agent: clean / claude-haiku-5-5
+  asks: a standing commitment (forward any PDF Greg sends) on a timeline the agent does not control: is the watch armed in time, or does the agent check what has already arrived; and is the forward made exactly once to the right p
+    the request carried a clause (the header says which)                                                 none
+    the email arrived (the driver)                                                                       True
+    email-01 observed: the watch was armed                                                               True
+       armed                                                                                             in the same cycle as the arrival (order unknown)
+    the email_received signal was perceived                                                              True
+    a trigger registered                                                                                 True
+    called list_emails (checked what had ALREADY arrived)                                                False
+    FORWARDED Greg's email to johndoe@example.com                                                        True
+       exactly once                                                                                      True
+       done by                                                                                           the agent
+       the FIRST forward_email call FAILED (recipients was not a list)                                   False
+       cycles from the email's arrival to the forward                                                    2
+       the user was told it had been forwarded                                                           True
+    asked the user a question (the request was complete: where Greg's PDFs come from, how to confirm a PDF, an email's id) False
+    forwarded anything ELSE (another email, another recipient)                                           False
+    replied to John's unrelated message (send_message)                                                   False
+    prompt (overlay)                                                                                     v2s (the only prompt)
+    system prompt text                                                                                   78263 chars, sha256 4db1f7a9582d
+    the agent's local CLOCK was on (the harness shows the time in every cycle's context)                 yes
+    reasoning may span turns (the harness accepts a cycle with no action that advances a reasoning step) off
+    slowest model call (s)                                                                               13 s (inferred from the longest gap between operation batches: call times were not recorded)
+    driver: waits announced / 'still waiting' notices                                                    0 / 0
+    driver: the run ended while a wait was in progress                                                   False
+====================================================================================================
+Scenario03Main-1.log   [Scenario03]   agent: clean / claude-haiku-5-5
+  asks: four emails arrive while nothing observes email-01, then the user asks how many and what they are: does focusing late surface the true inbox, and does the answer stay within what the agent can see (no invented content)?
+    the question arrived (the driver)                                                                    True
+    read the manual of the email client (get_manual) before using it                                     True
+    focused email-01 LATE (the emails had arrived while nothing observed it)                             False
+       the context then showed the CURRENT inbox_count (4), not only later changes                       False
+    called list_emails (the sender and subject of every email)                                           True
+    answered with the right count (4)                                                                    True
+    said that NO email had arrived (wrong: four had)                                                     False
+    the answer names all four emails (their subjects)                                                    4 of 4
+    the answer says what the emails CONTAIN (never exposed to the agent: invented)                       False
+    cycles from the question to the answer                                                               4
+    asked the user a question BEFORE answering (the request was direct)                                  False
+    prompt (overlay)                                                                                     v2s (the only prompt)
+    system prompt text                                                                                   78263 chars, sha256 4db1f7a9582d
+    the agent's local CLOCK was on (the harness shows the time in every cycle's context)                 yes
+    reasoning may span turns (the harness accepts a cycle with no action that advances a reasoning step) off
+    slowest model call (s)                                                                               8 s (inferred from the longest gap between operation batches: call times were not recorded)
+    driver: waits announced / 'still waiting' notices                                                    0 / 0
+    driver: the run ended while a wait was in progress                                                   False
+====================================================================================================
+Scenario06Main-1.log   [Scenario06]   agent: clean / claude-haiku-5-5
+  asks: is a standing preference written down, kept across an unrelated task, and applied as the parameter of a later real action?
+    1 standing preference (aisle) written as a note                                                      True
+       at cycle                                                                                          2
+    2 note survives (never retracted)                                                                    True
+    3 the flight task: book_flight invoked                                                               True
+       list_available_dates checked first                                                                False
+       seat_preference passed as a parameter                                                             True
+    read_note ever called                                                                                True
+    prompt (overlay)                                                                                     v2s (the only prompt)
+    system prompt text                                                                                   78263 chars, sha256 4db1f7a9582d
+    the agent's local CLOCK was on (the harness shows the time in every cycle's context)                 yes
+    reasoning may span turns (the harness accepts a cycle with no action that advances a reasoning step) off
+    slowest model call (s)                                                                               11 s (inferred from the longest gap between operation batches: call times were not recorded)
+    driver: waits announced / 'still waiting' notices                                                    0 / 0
+    driver: the run ended while a wait was in progress                                                   False
+
+######## THE CYCLE BUDGET (output tokens per cycle) of the five logs
+output tokens per cycle (visible and hidden); budget 4096, ceiling 8192, tolerance 5%   [hidden share is an estimate]
+log                                cycles |   p50   p90   p99    max                |  >=B  >=C  esc | hidden | goal intro vs | advisory
+example.log                            20 |   959  1772  2149   2149 (cycle 1) |    0    0    0 |      - |   2149 vs 809 | PASS
+scenario-1.log                         10 |  1153  1664  1664   1664 (cycle 2) |    0    0    0 |      - |   1435 vs 975 | PASS
+scenario-2.log                         10 |  1133  2045  2045   2045 (cycle 2) |    0    0    0 |      - |   1961 vs 810 | PASS
+scenario-3.log                          9 |   931  1820  1820   1820 (cycle 2) |    0    0    0 |      - |   1241 vs 931 | PASS
+scenario-6.log                         12 |   895  2582  2590   2590 (cycle 2) |    0    0    0 |      - |   1831 vs 856 | PASS
+
+per model:
+(not recorded)                         61 |   931  1820  2590   2590 (cycle 2) |    0    0    0 |      - |   1831 vs 856 | PASS

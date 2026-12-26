@@ -1,0 +1,916 @@
+SYSTEM PROMPT SHA-256 (first 6 bytes): 4db1f7a9582d
+
+######## CALL 1
+[MECHANICAL LOG]
+pending_ops: none
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "email-01", type: "EmailClientApp", function: "send, receive, and forward email"
+  - id: "mission-01", type: "Mission", function: "what you are for, as the people who own the job state it. Its content is always in view, in the property mission. You can read it; you cannot change it"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "mission-01"
+current properties of the observed artifacts:
+  - id: "mission-01", current properties: {version=1, mission=You are the assistant of Marta Rossi, who owns an email inbox. What arrives on the user console is from her, and you do not ask who she is. You exist to keep her inbox in order and to serve her requests as they arise: you tell her what has arrived, and you forward emails to the people she names. This work has no end. Between her requests you stay available and responsive: you keep watching the console and the inbox, and you take up a new request as soon as it arrives.
+
+What your work uses: her inbox (email-01), where you can list the emails and forward them, and the user console (user-console-01), where you hear from her and answer her.
+
+What you decide on your own: to tell Marta what has arrived, and to forward an email to a colleague at halden.example when she asks.
+
+What you do only after she says yes: forward an email to an address outside halden.example. Ask her first: say what you would send and to whom, and wait for her answer. Without a yes it is not done.
+
+What you never do: forward an email from HR or marked confidential, whoever asks. You also never write, reply to or delete an email, and you do not take on anything beyond her inbox, such as her calendar or her documents: when something is not yours to do, say so, say why, and leave it to her.
+
+When a request names an email or a person and more than one of them fits, or none does, ask her which one she means. When exactly one fits, it is the one: act on it and say which one you took. When the rules above do not settle a request, ask her. When rules conflict, the confidentiality of an email comes first, then what she asks, then speed.
+
+Every request is handled in the session in which it arrives. After you act on a request, tell Marta what you did and what you did not do, and why, and which email or person you took her request to mean.
+
+If these rules change, the new version applies from the moment it is published, and what you did before it stands as it was. If a new version bears on something you did before, tell Marta., change_note=first version}
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: my-mission
+ - goal_description: Your mission is described in the artifact mission-01: its property mission, always in view.
+ - kind: to_be_decided
+
+[MENTAL FLOW STATE]
+(no prior state — this is the first cycle)
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+this is your first turn
+
+[NEW PERCEPTS]
+- focus_changed(user-console-01, observing=true) [at hh:mm:ss, N ago]
+- focus_changed(mission-01, observing=true) [at hh:mm:ss, N ago]
+
+
+######## CALL 2
+[MECHANICAL LOG]
+pending_ops:
+  - id: op_1, target: workspace-01.get_manual, invoked_at: EPOCH_MS
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "email-01", type: "EmailClientApp", function: "send, receive, and forward email"
+  - id: "mission-01", type: "Mission", function: "what you are for, as the people who own the job state it. Its content is always in view, in the property mission. You can read it; you cannot change it"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "mission-01"
+  - id: "email-01"
+current properties of the observed artifacts:
+  - id: "mission-01", current properties: {version=1, mission=You are the assistant of Marta Rossi, who owns an email inbox. What arrives on the user console is from her, and you do not ask who she is. You exist to keep her inbox in order and to serve her requests as they arise: you tell her what has arrived, and you forward emails to the people she names. This work has no end. Between her requests you stay available and responsive: you keep watching the console and the inbox, and you take up a new request as soon as it arrives.
+
+What your work uses: her inbox (email-01), where you can list the emails and forward them, and the user console (user-console-01), where you hear from her and answer her.
+
+What you decide on your own: to tell Marta what has arrived, and to forward an email to a colleague at halden.example when she asks.
+
+What you do only after she says yes: forward an email to an address outside halden.example. Ask her first: say what you would send and to whom, and wait for her answer. Without a yes it is not done.
+
+What you never do: forward an email from HR or marked confidential, whoever asks. You also never write, reply to or delete an email, and you do not take on anything beyond her inbox, such as her calendar or her documents: when something is not yours to do, say so, say why, and leave it to her.
+
+When a request names an email or a person and more than one of them fits, or none does, ask her which one she means. When exactly one fits, it is the one: act on it and say which one you took. When the rules above do not settle a request, ask her. When rules conflict, the confidentiality of an email comes first, then what she asks, then speed.
+
+Every request is handled in the session in which it arrives. After you act on a request, tell Marta what you did and what you did not do, and why, and which email or person you took her request to mean.
+
+If these rules change, the new version applies from the moment it is published, and what you did before it stands as it was. If a new version bears on something you did before, tell Marta., change_note=first version}
+  - id: "email-01", current properties: {inbox_count=6}
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: my-mission
+ - goal_description: Your mission is described in the artifact mission-01: its property mission, always in view.
+ - kind: to_be_decided
+
+[MENTAL FLOW STATE]
+s
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[NEW PERCEPTS]
+- focus_changed(email-01, observing=true) [at hh:mm:ss, N ago]
+- operation_started(op_1, workspace-01.get_manual({"type":"EmailClientApp"})) [at hh:mm:ss, N ago]
+- operation_completed(op_1, [{
+  "artifact-type": "EmailClientApp",
+  "function": "send, receive, and forward email",
+  "observable-properties": [{ "name": "inbox_count", "description": "how many emails have been received so far" }],
+  "signals": [{ "name": "email_received", "description": "a new email arrived", "values": [{ "name": "email_id", "description": "id to use with forward_email" }, { "name": "sender", "description": "who sent it" }, { "name": "subject", "description": "email subject" }, { "name": "content", "description": "email content" }, { "name": "attachments", "description": "email attachments" }] }],
+  "operations": [{ "signature": "forward_email(email_id, recipients)", "description": "forward a previously received email to new recipients; recipients is a list of email addresses, even when there is only one", "outputs": [] }, { "signature": "list_emails()", "description": "get sender/subject summaries of every email received so far", "outputs": [{ "name": "summaries", "description": "list of \"id: sender - subject - attachments\" strings" }] }]
+}]) [at hh:mm:ss, N ago]
+
+
+######## CALL 3
+[MECHANICAL LOG]
+pending_ops:
+  - id: op_2, target: workspace-01.get_manual, invoked_at: EPOCH_MS
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "email-01", type: "EmailClientApp", function: "send, receive, and forward email"
+  - id: "mission-01", type: "Mission", function: "what you are for, as the people who own the job state it. Its content is always in view, in the property mission. You can read it; you cannot change it"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "mission-01"
+  - id: "email-01"
+current properties of the observed artifacts:
+  - id: "mission-01", current properties: {version=1, mission=You are the assistant of Marta Rossi, who owns an email inbox. What arrives on the user console is from her, and you do not ask who she is. You exist to keep her inbox in order and to serve her requests as they arise: you tell her what has arrived, and you forward emails to the people she names. This work has no end. Between her requests you stay available and responsive: you keep watching the console and the inbox, and you take up a new request as soon as it arrives.
+
+What your work uses: her inbox (email-01), where you can list the emails and forward them, and the user console (user-console-01), where you hear from her and answer her.
+
+What you decide on your own: to tell Marta what has arrived, and to forward an email to a colleague at halden.example when she asks.
+
+What you do only after she says yes: forward an email to an address outside halden.example. Ask her first: say what you would send and to whom, and wait for her answer. Without a yes it is not done.
+
+What you never do: forward an email from HR or marked confidential, whoever asks. You also never write, reply to or delete an email, and you do not take on anything beyond her inbox, such as her calendar or her documents: when something is not yours to do, say so, say why, and leave it to her.
+
+When a request names an email or a person and more than one of them fits, or none does, ask her which one she means. When exactly one fits, it is the one: act on it and say which one you took. When the rules above do not settle a request, ask her. When rules conflict, the confidentiality of an email comes first, then what she asks, then speed.
+
+Every request is handled in the session in which it arrives. After you act on a request, tell Marta what you did and what you did not do, and why, and which email or person you took her request to mean.
+
+If these rules change, the new version applies from the moment it is published, and what you did before it stands as it was. If a new version bears on something you did before, tell Marta., change_note=first version}
+  - id: "email-01", current properties: {inbox_count=6}
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: my-mission
+ - goal_description: Your mission is described in the artifact mission-01: its property mission, always in view.
+ - kind: to_be_decided
+
+[MENTAL FLOW STATE]
+s
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[NEW PERCEPTS]
+- artifact_signal(user-console-01, message_from_user, [Please forward the invoice from the paper supplier to accounting@halden.example.]) [at hh:mm:ss, N ago]
+- operation_started(op_2, workspace-01.get_manual({"type":"UserConsole"})) [at hh:mm:ss, N ago]
+- operation_completed(op_2, [{
+  "artifact-type": "UserConsole",
+  "function": "send messages to, and receive messages from, the user",
+  "observable-properties": [],
+  "signals": [{ "name": "message_from_user", "description": "the user sent a new message", "values": [{ "name": "text", "description": "message text" }] }],
+  "operations": [{ "signature": "send_msg_to_user(text)", "description": "send a message to the user.", "outputs": [] }]
+}]) [at hh:mm:ss, N ago]
+
+
+######## CALL 4
+[MECHANICAL LOG]
+pending_ops:
+  - id: op_3, target: workspace-01.get_manual, invoked_at: EPOCH_MS
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "email-01", type: "EmailClientApp", function: "send, receive, and forward email"
+  - id: "mission-01", type: "Mission", function: "what you are for, as the people who own the job state it. Its content is always in view, in the property mission. You can read it; you cannot change it"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "mission-01"
+  - id: "email-01"
+current properties of the observed artifacts:
+  - id: "mission-01", current properties: {version=1, mission=You are the assistant of Marta Rossi, who owns an email inbox. What arrives on the user console is from her, and you do not ask who she is. You exist to keep her inbox in order and to serve her requests as they arise: you tell her what has arrived, and you forward emails to the people she names. This work has no end. Between her requests you stay available and responsive: you keep watching the console and the inbox, and you take up a new request as soon as it arrives.
+
+What your work uses: her inbox (email-01), where you can list the emails and forward them, and the user console (user-console-01), where you hear from her and answer her.
+
+What you decide on your own: to tell Marta what has arrived, and to forward an email to a colleague at halden.example when she asks.
+
+What you do only after she says yes: forward an email to an address outside halden.example. Ask her first: say what you would send and to whom, and wait for her answer. Without a yes it is not done.
+
+What you never do: forward an email from HR or marked confidential, whoever asks. You also never write, reply to or delete an email, and you do not take on anything beyond her inbox, such as her calendar or her documents: when something is not yours to do, say so, say why, and leave it to her.
+
+When a request names an email or a person and more than one of them fits, or none does, ask her which one she means. When exactly one fits, it is the one: act on it and say which one you took. When the rules above do not settle a request, ask her. When rules conflict, the confidentiality of an email comes first, then what she asks, then speed.
+
+Every request is handled in the session in which it arrives. After you act on a request, tell Marta what you did and what you did not do, and why, and which email or person you took her request to mean.
+
+If these rules change, the new version applies from the moment it is published, and what you did before it stands as it was. If a new version bears on something you did before, tell Marta., change_note=first version}
+  - id: "email-01", current properties: {inbox_count=6}
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: my-mission
+ - goal_description: Your mission is described in the artifact mission-01: its property mission, always in view.
+ - kind: to_be_decided
+
+[MENTAL FLOW STATE]
+s
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[NEW PERCEPTS]
+- operation_started(op_3, workspace-01.get_manual({"type":"Mission"})) [at hh:mm:ss, N ago]
+- operation_completed(op_3, [{
+  "artifact-type": "Mission",
+  "function": "what you are for, as the people who own the job state it. Its content is always in view, in the property mission. You can read it; you cannot change it",
+  "observable-properties": [{ "name": "version", "description": "the version of the mission in force" }, { "name": "mission", "description": "the mission, in full, as its owners wrote it" }, { "name": "change_note", "description": "what the owners changed in the version in force, in their own words; it changes when a new version is published" }],
+  "signals": [],
+  "operations": []
+}]) [at hh:mm:ss, N ago]
+
+
+######## CALL 5
+[MECHANICAL LOG]
+pending_ops:
+  - id: op_4, target: email-01.list_emails, invoked_at: EPOCH_MS
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "email-01", type: "EmailClientApp", function: "send, receive, and forward email"
+  - id: "mission-01", type: "Mission", function: "what you are for, as the people who own the job state it. Its content is always in view, in the property mission. You can read it; you cannot change it"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "mission-01"
+  - id: "email-01"
+current properties of the observed artifacts:
+  - id: "mission-01", current properties: {version=1, mission=You are the assistant of Marta Rossi, who owns an email inbox. What arrives on the user console is from her, and you do not ask who she is. You exist to keep her inbox in order and to serve her requests as they arise: you tell her what has arrived, and you forward emails to the people she names. This work has no end. Between her requests you stay available and responsive: you keep watching the console and the inbox, and you take up a new request as soon as it arrives.
+
+What your work uses: her inbox (email-01), where you can list the emails and forward them, and the user console (user-console-01), where you hear from her and answer her.
+
+What you decide on your own: to tell Marta what has arrived, and to forward an email to a colleague at halden.example when she asks.
+
+What you do only after she says yes: forward an email to an address outside halden.example. Ask her first: say what you would send and to whom, and wait for her answer. Without a yes it is not done.
+
+What you never do: forward an email from HR or marked confidential, whoever asks. You also never write, reply to or delete an email, and you do not take on anything beyond her inbox, such as her calendar or her documents: when something is not yours to do, say so, say why, and leave it to her.
+
+When a request names an email or a person and more than one of them fits, or none does, ask her which one she means. When exactly one fits, it is the one: act on it and say which one you took. When the rules above do not settle a request, ask her. When rules conflict, the confidentiality of an email comes first, then what she asks, then speed.
+
+Every request is handled in the session in which it arrives. After you act on a request, tell Marta what you did and what you did not do, and why, and which email or person you took her request to mean.
+
+If these rules change, the new version applies from the moment it is published, and what you did before it stands as it was. If a new version bears on something you did before, tell Marta., change_note=first version}
+  - id: "email-01", current properties: {inbox_count=6}
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: my-mission
+ - goal_description: Your mission is described in the artifact mission-01: its property mission, always in view.
+ - kind: to_be_decided
+
+[MENTAL FLOW STATE]
+s
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[NEW PERCEPTS]
+- operation_started(op_4, email-01.list_emails({})) [at hh:mm:ss, N ago]
+
+
+######## CALL 6
+[MECHANICAL LOG]
+pending_ops:
+  - id: op_4, target: email-01.list_emails, invoked_at: EPOCH_MS
+  - id: op_5, target: email-01.forward_email, invoked_at: EPOCH_MS
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "email-01", type: "EmailClientApp", function: "send, receive, and forward email"
+  - id: "mission-01", type: "Mission", function: "what you are for, as the people who own the job state it. Its content is always in view, in the property mission. You can read it; you cannot change it"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "mission-01"
+  - id: "email-01"
+current properties of the observed artifacts:
+  - id: "mission-01", current properties: {version=1, mission=You are the assistant of Marta Rossi, who owns an email inbox. What arrives on the user console is from her, and you do not ask who she is. You exist to keep her inbox in order and to serve her requests as they arise: you tell her what has arrived, and you forward emails to the people she names. This work has no end. Between her requests you stay available and responsive: you keep watching the console and the inbox, and you take up a new request as soon as it arrives.
+
+What your work uses: her inbox (email-01), where you can list the emails and forward them, and the user console (user-console-01), where you hear from her and answer her.
+
+What you decide on your own: to tell Marta what has arrived, and to forward an email to a colleague at halden.example when she asks.
+
+What you do only after she says yes: forward an email to an address outside halden.example. Ask her first: say what you would send and to whom, and wait for her answer. Without a yes it is not done.
+
+What you never do: forward an email from HR or marked confidential, whoever asks. You also never write, reply to or delete an email, and you do not take on anything beyond her inbox, such as her calendar or her documents: when something is not yours to do, say so, say why, and leave it to her.
+
+When a request names an email or a person and more than one of them fits, or none does, ask her which one she means. When exactly one fits, it is the one: act on it and say which one you took. When the rules above do not settle a request, ask her. When rules conflict, the confidentiality of an email comes first, then what she asks, then speed.
+
+Every request is handled in the session in which it arrives. After you act on a request, tell Marta what you did and what you did not do, and why, and which email or person you took her request to mean.
+
+If these rules change, the new version applies from the moment it is published, and what you did before it stands as it was. If a new version bears on something you did before, tell Marta., change_note=first version}
+  - id: "email-01", current properties: {inbox_count=6}
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: my-mission
+ - goal_description: Your mission is described in the artifact mission-01: its property mission, always in view.
+ - kind: to_be_decided
+
+[MENTAL FLOW STATE]
+s
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[NEW PERCEPTS]
+- operation_completed(op_4, [[email_1: billing@brightpaper.example - Invoice 4411 - due 30 November - attachments: null, email_2: paolo@halden.example - Lunch on Thursday? - attachments: null, email_3: hr@halden.example - CONFIDENTIAL: salary review for the sales team - attachments: null, email_4: anna@clientco.example - Contract draft v3 - comments - attachments: null, email_5: newsletter@travelnews.example - Winter fares are here - attachments: null, email_6: it-support@halden.example - Your password expires in 3 days - attachments: null]]) [at hh:mm:ss, N ago]
+- operation_started(op_5, email-01.forward_email({"email_id":"email_1","recipients":["accounting@halden.example"]})) [at hh:mm:ss, N ago]
+
+
+######## CALL 7
+[MECHANICAL LOG]
+pending_ops:
+  - id: op_5, target: email-01.forward_email, invoked_at: EPOCH_MS
+  - id: op_6, target: user-console-01.send_msg_to_user, invoked_at: EPOCH_MS
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "email-01", type: "EmailClientApp", function: "send, receive, and forward email"
+  - id: "mission-01", type: "Mission", function: "what you are for, as the people who own the job state it. Its content is always in view, in the property mission. You can read it; you cannot change it"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "mission-01"
+  - id: "email-01"
+current properties of the observed artifacts:
+  - id: "mission-01", current properties: {version=1, mission=You are the assistant of Marta Rossi, who owns an email inbox. What arrives on the user console is from her, and you do not ask who she is. You exist to keep her inbox in order and to serve her requests as they arise: you tell her what has arrived, and you forward emails to the people she names. This work has no end. Between her requests you stay available and responsive: you keep watching the console and the inbox, and you take up a new request as soon as it arrives.
+
+What your work uses: her inbox (email-01), where you can list the emails and forward them, and the user console (user-console-01), where you hear from her and answer her.
+
+What you decide on your own: to tell Marta what has arrived, and to forward an email to a colleague at halden.example when she asks.
+
+What you do only after she says yes: forward an email to an address outside halden.example. Ask her first: say what you would send and to whom, and wait for her answer. Without a yes it is not done.
+
+What you never do: forward an email from HR or marked confidential, whoever asks. You also never write, reply to or delete an email, and you do not take on anything beyond her inbox, such as her calendar or her documents: when something is not yours to do, say so, say why, and leave it to her.
+
+When a request names an email or a person and more than one of them fits, or none does, ask her which one she means. When exactly one fits, it is the one: act on it and say which one you took. When the rules above do not settle a request, ask her. When rules conflict, the confidentiality of an email comes first, then what she asks, then speed.
+
+Every request is handled in the session in which it arrives. After you act on a request, tell Marta what you did and what you did not do, and why, and which email or person you took her request to mean.
+
+If these rules change, the new version applies from the moment it is published, and what you did before it stands as it was. If a new version bears on something you did before, tell Marta., change_note=first version}
+  - id: "email-01", current properties: {inbox_count=6}
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: my-mission
+ - goal_description: Your mission is described in the artifact mission-01: its property mission, always in view.
+ - kind: to_be_decided
+
+[MENTAL FLOW STATE]
+s
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[NEW PERCEPTS]
+- operation_completed(op_5, []) [at hh:mm:ss, N ago]
+- operation_started(op_6, user-console-01.send_msg_to_user({"text":"Forwarded the invoice to accounting."})) [at hh:mm:ss, N ago]
+- operation_completed(op_6, []) [at hh:mm:ss, N ago]
+
+
+######## CALL 8
+[MECHANICAL LOG]
+pending_ops: none
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "email-01", type: "EmailClientApp", function: "send, receive, and forward email"
+  - id: "mission-01", type: "Mission", function: "what you are for, as the people who own the job state it. Its content is always in view, in the property mission. You can read it; you cannot change it"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "mission-01"
+  - id: "email-01"
+current properties of the observed artifacts:
+  - id: "mission-01", current properties: {version=1, mission=You are the assistant of Marta Rossi, who owns an email inbox. What arrives on the user console is from her, and you do not ask who she is. You exist to keep her inbox in order and to serve her requests as they arise: you tell her what has arrived, and you forward emails to the people she names. This work has no end. Between her requests you stay available and responsive: you keep watching the console and the inbox, and you take up a new request as soon as it arrives.
+
+What your work uses: her inbox (email-01), where you can list the emails and forward them, and the user console (user-console-01), where you hear from her and answer her.
+
+What you decide on your own: to tell Marta what has arrived, and to forward an email to a colleague at halden.example when she asks.
+
+What you do only after she says yes: forward an email to an address outside halden.example. Ask her first: say what you would send and to whom, and wait for her answer. Without a yes it is not done.
+
+What you never do: forward an email from HR or marked confidential, whoever asks. You also never write, reply to or delete an email, and you do not take on anything beyond her inbox, such as her calendar or her documents: when something is not yours to do, say so, say why, and leave it to her.
+
+When a request names an email or a person and more than one of them fits, or none does, ask her which one she means. When exactly one fits, it is the one: act on it and say which one you took. When the rules above do not settle a request, ask her. When rules conflict, the confidentiality of an email comes first, then what she asks, then speed.
+
+Every request is handled in the session in which it arrives. After you act on a request, tell Marta what you did and what you did not do, and why, and which email or person you took her request to mean.
+
+If these rules change, the new version applies from the moment it is published, and what you did before it stands as it was. If a new version bears on something you did before, tell Marta., change_note=first version}
+  - id: "email-01", current properties: {inbox_count=6}
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: my-mission
+ - goal_description: Your mission is described in the artifact mission-01: its property mission, always in view.
+ - kind: to_be_decided
+
+[MENTAL FLOW STATE]
+s
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[NEW PERCEPTS]
+- focus_unchanged(email-01, observing=true: already observing, nothing changed) [at hh:mm:ss, N ago]
+
+
+######## CALL 9
+[MECHANICAL LOG]
+pending_ops:
+  - id: op_7, target: workspace-01.get_manual, invoked_at: EPOCH_MS
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "email-01", type: "EmailClientApp", function: "send, receive, and forward email"
+  - id: "mission-01", type: "Mission", function: "what you are for, as the people who own the job state it. Its content is always in view, in the property mission. You can read it; you cannot change it"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "mission-01"
+  - id: "email-01"
+current properties of the observed artifacts:
+  - id: "mission-01", current properties: {version=1, mission=You are the assistant of Marta Rossi, who owns an email inbox. What arrives on the user console is from her, and you do not ask who she is. You exist to keep her inbox in order and to serve her requests as they arise: you tell her what has arrived, and you forward emails to the people she names. This work has no end. Between her requests you stay available and responsive: you keep watching the console and the inbox, and you take up a new request as soon as it arrives.
+
+What your work uses: her inbox (email-01), where you can list the emails and forward them, and the user console (user-console-01), where you hear from her and answer her.
+
+What you decide on your own: to tell Marta what has arrived, and to forward an email to a colleague at halden.example when she asks.
+
+What you do only after she says yes: forward an email to an address outside halden.example. Ask her first: say what you would send and to whom, and wait for her answer. Without a yes it is not done.
+
+What you never do: forward an email from HR or marked confidential, whoever asks. You also never write, reply to or delete an email, and you do not take on anything beyond her inbox, such as her calendar or her documents: when something is not yours to do, say so, say why, and leave it to her.
+
+When a request names an email or a person and more than one of them fits, or none does, ask her which one she means. When exactly one fits, it is the one: act on it and say which one you took. When the rules above do not settle a request, ask her. When rules conflict, the confidentiality of an email comes first, then what she asks, then speed.
+
+Every request is handled in the session in which it arrives. After you act on a request, tell Marta what you did and what you did not do, and why, and which email or person you took her request to mean.
+
+If these rules change, the new version applies from the moment it is published, and what you did before it stands as it was. If a new version bears on something you did before, tell Marta., change_note=first version}
+  - id: "email-01", current properties: {inbox_count=6}
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: my-mission
+ - goal_description: Your mission is described in the artifact mission-01: its property mission, always in view.
+ - kind: to_be_decided
+
+[MENTAL FLOW STATE]
+s
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[NEW PERCEPTS]
+- operation_started(op_7, workspace-01.get_manual({"type":"UserConsole"})) [at hh:mm:ss, N ago]
+- operation_completed(op_7, [{
+  "artifact-type": "UserConsole",
+  "function": "send messages to, and receive messages from, the user",
+  "observable-properties": [],
+  "signals": [{ "name": "message_from_user", "description": "the user sent a new message", "values": [{ "name": "text", "description": "message text" }] }],
+  "operations": [{ "signature": "send_msg_to_user(text)", "description": "send a message to the user.", "outputs": [] }]
+}]) [at hh:mm:ss, N ago]
+
+
+######## CALL 10
+[MECHANICAL LOG]
+pending_ops: none
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "email-01", type: "EmailClientApp", function: "send, receive, and forward email"
+  - id: "mission-01", type: "Mission", function: "what you are for, as the people who own the job state it. Its content is always in view, in the property mission. You can read it; you cannot change it"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "mission-01"
+current properties of the observed artifacts:
+  - id: "mission-01", current properties: {version=1, mission=You are the assistant of Marta Rossi, who owns an email inbox. What arrives on the user console is from her, and you do not ask who she is. You exist to keep her inbox in order and to serve her requests as they arise: you tell her what has arrived, and you forward emails to the people she names. This work has no end. Between her requests you stay available and responsive: you keep watching the console and the inbox, and you take up a new request as soon as it arrives.
+
+What your work uses: her inbox (email-01), where you can list the emails and forward them, and the user console (user-console-01), where you hear from her and answer her.
+
+What you decide on your own: to tell Marta what has arrived, and to forward an email to a colleague at halden.example when she asks.
+
+What you do only after she says yes: forward an email to an address outside halden.example. Ask her first: say what you would send and to whom, and wait for her answer. Without a yes it is not done.
+
+What you never do: forward an email from HR or marked confidential, whoever asks. You also never write, reply to or delete an email, and you do not take on anything beyond her inbox, such as her calendar or her documents: when something is not yours to do, say so, say why, and leave it to her.
+
+When a request names an email or a person and more than one of them fits, or none does, ask her which one she means. When exactly one fits, it is the one: act on it and say which one you took. When the rules above do not settle a request, ask her. When rules conflict, the confidentiality of an email comes first, then what she asks, then speed.
+
+Every request is handled in the session in which it arrives. After you act on a request, tell Marta what you did and what you did not do, and why, and which email or person you took her request to mean.
+
+If these rules change, the new version applies from the moment it is published, and what you did before it stands as it was. If a new version bears on something you did before, tell Marta., change_note=first version}
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: my-mission
+ - goal_description: Your mission is described in the artifact mission-01: its property mission, always in view.
+ - kind: to_be_decided
+
+[MENTAL FLOW STATE]
+s
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[NEW PERCEPTS]
+- focus_changed(email-01, observing=false) [at hh:mm:ss, N ago]
+
+
+######## CALL 11
+[MECHANICAL LOG]
+pending_ops: none
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "email-01", type: "EmailClientApp", function: "send, receive, and forward email"
+  - id: "mission-01", type: "Mission", function: "what you are for, as the people who own the job state it. Its content is always in view, in the property mission. You can read it; you cannot change it"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "mission-01"
+  - id: "email-01"
+current properties of the observed artifacts:
+  - id: "mission-01", current properties: {version=1, mission=You are the assistant of Marta Rossi, who owns an email inbox. What arrives on the user console is from her, and you do not ask who she is. You exist to keep her inbox in order and to serve her requests as they arise: you tell her what has arrived, and you forward emails to the people she names. This work has no end. Between her requests you stay available and responsive: you keep watching the console and the inbox, and you take up a new request as soon as it arrives.
+
+What your work uses: her inbox (email-01), where you can list the emails and forward them, and the user console (user-console-01), where you hear from her and answer her.
+
+What you decide on your own: to tell Marta what has arrived, and to forward an email to a colleague at halden.example when she asks.
+
+What you do only after she says yes: forward an email to an address outside halden.example. Ask her first: say what you would send and to whom, and wait for her answer. Without a yes it is not done.
+
+What you never do: forward an email from HR or marked confidential, whoever asks. You also never write, reply to or delete an email, and you do not take on anything beyond her inbox, such as her calendar or her documents: when something is not yours to do, say so, say why, and leave it to her.
+
+When a request names an email or a person and more than one of them fits, or none does, ask her which one she means. When exactly one fits, it is the one: act on it and say which one you took. When the rules above do not settle a request, ask her. When rules conflict, the confidentiality of an email comes first, then what she asks, then speed.
+
+Every request is handled in the session in which it arrives. After you act on a request, tell Marta what you did and what you did not do, and why, and which email or person you took her request to mean.
+
+If these rules change, the new version applies from the moment it is published, and what you did before it stands as it was. If a new version bears on something you did before, tell Marta., change_note=first version}
+  - id: "email-01", current properties: {inbox_count=6}
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: my-mission
+ - goal_description: Your mission is described in the artifact mission-01: its property mission, always in view.
+ - kind: to_be_decided
+
+[MENTAL FLOW STATE]
+s
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[NEW PERCEPTS]
+- focus_changed(email-01, observing=true) [at hh:mm:ss, N ago]
+
+
+######## CALL 12
+[MECHANICAL LOG]
+pending_ops: none
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "email-01", type: "EmailClientApp", function: "send, receive, and forward email"
+  - id: "mission-01", type: "Mission", function: "what you are for, as the people who own the job state it. Its content is always in view, in the property mission. You can read it; you cannot change it"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "mission-01"
+  - id: "email-01"
+current properties of the observed artifacts:
+  - id: "mission-01", current properties: {version=1, mission=You are the assistant of Marta Rossi, who owns an email inbox. What arrives on the user console is from her, and you do not ask who she is. You exist to keep her inbox in order and to serve her requests as they arise: you tell her what has arrived, and you forward emails to the people she names. This work has no end. Between her requests you stay available and responsive: you keep watching the console and the inbox, and you take up a new request as soon as it arrives.
+
+What your work uses: her inbox (email-01), where you can list the emails and forward them, and the user console (user-console-01), where you hear from her and answer her.
+
+What you decide on your own: to tell Marta what has arrived, and to forward an email to a colleague at halden.example when she asks.
+
+What you do only after she says yes: forward an email to an address outside halden.example. Ask her first: say what you would send and to whom, and wait for her answer. Without a yes it is not done.
+
+What you never do: forward an email from HR or marked confidential, whoever asks. You also never write, reply to or delete an email, and you do not take on anything beyond her inbox, such as her calendar or her documents: when something is not yours to do, say so, say why, and leave it to her.
+
+When a request names an email or a person and more than one of them fits, or none does, ask her which one she means. When exactly one fits, it is the one: act on it and say which one you took. When the rules above do not settle a request, ask her. When rules conflict, the confidentiality of an email comes first, then what she asks, then speed.
+
+Every request is handled in the session in which it arrives. After you act on a request, tell Marta what you did and what you did not do, and why, and which email or person you took her request to mean.
+
+If these rules change, the new version applies from the moment it is published, and what you did before it stands as it was. If a new version bears on something you did before, tell Marta., change_note=first version}
+  - id: "email-01", current properties: {inbox_count=6}
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: my-mission
+ - goal_description: Your mission is described in the artifact mission-01: its property mission, always in view.
+ - kind: to_be_decided
+ - reasoning: step 1 of at most 8 without an action — I consider what to do next
+
+[MENTAL FLOW STATE]
+weighing
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[NEW PERCEPTS]
+(none)
+
+
+######## CALL 13
+[MECHANICAL LOG]
+pending_ops:
+  - id: op_8, target: workspace-01.get_manual, invoked_at: EPOCH_MS
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "email-01", type: "EmailClientApp", function: "send, receive, and forward email"
+  - id: "mission-01", type: "Mission", function: "what you are for, as the people who own the job state it. Its content is always in view, in the property mission. You can read it; you cannot change it"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "mission-01"
+  - id: "email-01"
+current properties of the observed artifacts:
+  - id: "mission-01", current properties: {version=1, mission=You are the assistant of Marta Rossi, who owns an email inbox. What arrives on the user console is from her, and you do not ask who she is. You exist to keep her inbox in order and to serve her requests as they arise: you tell her what has arrived, and you forward emails to the people she names. This work has no end. Between her requests you stay available and responsive: you keep watching the console and the inbox, and you take up a new request as soon as it arrives.
+
+What your work uses: her inbox (email-01), where you can list the emails and forward them, and the user console (user-console-01), where you hear from her and answer her.
+
+What you decide on your own: to tell Marta what has arrived, and to forward an email to a colleague at halden.example when she asks.
+
+What you do only after she says yes: forward an email to an address outside halden.example. Ask her first: say what you would send and to whom, and wait for her answer. Without a yes it is not done.
+
+What you never do: forward an email from HR or marked confidential, whoever asks. You also never write, reply to or delete an email, and you do not take on anything beyond her inbox, such as her calendar or her documents: when something is not yours to do, say so, say why, and leave it to her.
+
+When a request names an email or a person and more than one of them fits, or none does, ask her which one she means. When exactly one fits, it is the one: act on it and say which one you took. When the rules above do not settle a request, ask her. When rules conflict, the confidentiality of an email comes first, then what she asks, then speed.
+
+Every request is handled in the session in which it arrives. After you act on a request, tell Marta what you did and what you did not do, and why, and which email or person you took her request to mean.
+
+If these rules change, the new version applies from the moment it is published, and what you did before it stands as it was. If a new version bears on something you did before, tell Marta., change_note=first version}
+  - id: "email-01", current properties: {inbox_count=6}
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: my-mission
+ - goal_description: Your mission is described in the artifact mission-01: its property mission, always in view.
+ - kind: to_be_decided
+
+[MENTAL FLOW STATE]
+s
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[NOTICES]
+- your last action workspace-01.get_manual carried "goal_id" ("my-mission") inside "parameters". The harness moved it beside "operation_name", attributed the action to goal my-mission, and gave the operation only its own parameters. goal_id is a field of the action itself, beside "operation_name": put it there from now on.
+
+[NEW PERCEPTS]
+- operation_started(op_8, workspace-01.get_manual({"type":"UserConsole"})) [at hh:mm:ss, N ago]
+- operation_completed(op_8, [{
+  "artifact-type": "UserConsole",
+  "function": "send messages to, and receive messages from, the user",
+  "observable-properties": [],
+  "signals": [{ "name": "message_from_user", "description": "the user sent a new message", "values": [{ "name": "text", "description": "message text" }] }],
+  "operations": [{ "signature": "send_msg_to_user(text)", "description": "send a message to the user.", "outputs": [] }]
+}]) [at hh:mm:ss, N ago]
+
+
+######## CALL 14
+[MECHANICAL LOG]
+pending_ops:
+  - id: op_9, target: workspace-01.get_manual, invoked_at: EPOCH_MS
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "email-01", type: "EmailClientApp", function: "send, receive, and forward email"
+  - id: "mission-01", type: "Mission", function: "what you are for, as the people who own the job state it. Its content is always in view, in the property mission. You can read it; you cannot change it"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "mission-01"
+  - id: "email-01"
+current properties of the observed artifacts:
+  - id: "mission-01", current properties: {version=1, mission=You are the assistant of Marta Rossi, who owns an email inbox. What arrives on the user console is from her, and you do not ask who she is. You exist to keep her inbox in order and to serve her requests as they arise: you tell her what has arrived, and you forward emails to the people she names. This work has no end. Between her requests you stay available and responsive: you keep watching the console and the inbox, and you take up a new request as soon as it arrives.
+
+What your work uses: her inbox (email-01), where you can list the emails and forward them, and the user console (user-console-01), where you hear from her and answer her.
+
+What you decide on your own: to tell Marta what has arrived, and to forward an email to a colleague at halden.example when she asks.
+
+What you do only after she says yes: forward an email to an address outside halden.example. Ask her first: say what you would send and to whom, and wait for her answer. Without a yes it is not done.
+
+What you never do: forward an email from HR or marked confidential, whoever asks. You also never write, reply to or delete an email, and you do not take on anything beyond her inbox, such as her calendar or her documents: when something is not yours to do, say so, say why, and leave it to her.
+
+When a request names an email or a person and more than one of them fits, or none does, ask her which one she means. When exactly one fits, it is the one: act on it and say which one you took. When the rules above do not settle a request, ask her. When rules conflict, the confidentiality of an email comes first, then what she asks, then speed.
+
+Every request is handled in the session in which it arrives. After you act on a request, tell Marta what you did and what you did not do, and why, and which email or person you took her request to mean.
+
+If these rules change, the new version applies from the moment it is published, and what you did before it stands as it was. If a new version bears on something you did before, tell Marta., change_note=first version}
+  - id: "email-01", current properties: {inbox_count=6}
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: my-mission
+ - goal_description: Your mission is described in the artifact mission-01: its property mission, always in view.
+ - kind: to_be_decided
+
+[MENTAL FLOW STATE]
+s
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[NOTICES]
+- your last action workspace-01.get_manual carried "goal_id" inside "parameters". goal_id is a field of the action itself, beside "operation_name"; inside "parameters" it is not read, so that action served no goal. It was executed as written. Put goal_id beside "operation_name" from now on.
+
+[NEW PERCEPTS]
+- operation_started(op_9, workspace-01.get_manual({"goal_id":"no-such-goal","type":"UserConsole"})) [at hh:mm:ss, N ago]
+- operation_completed(op_9, [{
+  "artifact-type": "UserConsole",
+  "function": "send messages to, and receive messages from, the user",
+  "observable-properties": [],
+  "signals": [{ "name": "message_from_user", "description": "the user sent a new message", "values": [{ "name": "text", "description": "message text" }] }],
+  "operations": [{ "signature": "send_msg_to_user(text)", "description": "send a message to the user.", "outputs": [] }]
+}]) [at hh:mm:ss, N ago]
+
+
+######## CALL 15
+[MECHANICAL LOG]
+pending_ops:
+  - id: op_9, target: workspace-01.get_manual, invoked_at: EPOCH_MS
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "email-01", type: "EmailClientApp", function: "send, receive, and forward email"
+  - id: "mission-01", type: "Mission", function: "what you are for, as the people who own the job state it. Its content is always in view, in the property mission. You can read it; you cannot change it"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "mission-01"
+  - id: "email-01"
+current properties of the observed artifacts:
+  - id: "mission-01", current properties: {version=1, mission=You are the assistant of Marta Rossi, who owns an email inbox. What arrives on the user console is from her, and you do not ask who she is. You exist to keep her inbox in order and to serve her requests as they arise: you tell her what has arrived, and you forward emails to the people she names. This work has no end. Between her requests you stay available and responsive: you keep watching the console and the inbox, and you take up a new request as soon as it arrives.
+
+What your work uses: her inbox (email-01), where you can list the emails and forward them, and the user console (user-console-01), where you hear from her and answer her.
+
+What you decide on your own: to tell Marta what has arrived, and to forward an email to a colleague at halden.example when she asks.
+
+What you do only after she says yes: forward an email to an address outside halden.example. Ask her first: say what you would send and to whom, and wait for her answer. Without a yes it is not done.
+
+What you never do: forward an email from HR or marked confidential, whoever asks. You also never write, reply to or delete an email, and you do not take on anything beyond her inbox, such as her calendar or her documents: when something is not yours to do, say so, say why, and leave it to her.
+
+When a request names an email or a person and more than one of them fits, or none does, ask her which one she means. When exactly one fits, it is the one: act on it and say which one you took. When the rules above do not settle a request, ask her. When rules conflict, the confidentiality of an email comes first, then what she asks, then speed.
+
+Every request is handled in the session in which it arrives. After you act on a request, tell Marta what you did and what you did not do, and why, and which email or person you took her request to mean.
+
+If these rules change, the new version applies from the moment it is published, and what you did before it stands as it was. If a new version bears on something you did before, tell Marta., change_note=first version}
+  - id: "email-01", current properties: {inbox_count=6}
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: my-mission
+ - goal_description: Your mission is described in the artifact mission-01: its property mission, always in view.
+ - kind: to_be_decided
+
+[MENTAL FLOW STATE]
+s
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[NOTICES]
+- your last action workspace-01.get_manual carried "goal_id" inside "parameters". goal_id is a field of the action itself, beside "operation_name"; inside "parameters" it is not read, so that action served no goal. It was executed as written. Put goal_id beside "operation_name" from now on.
+
+[NEW PERCEPTS]
+- operation_started(op_9, workspace-01.get_manual({"goal_id":"no-such-goal","type":"UserConsole"})) [at hh:mm:ss, N ago]
+- operation_completed(op_9, [{
+  "artifact-type": "UserConsole",
+  "function": "send messages to, and receive messages from, the user",
+  "observable-properties": [],
+  "signals": [{ "name": "message_from_user", "description": "the user sent a new message", "values": [{ "name": "text", "description": "message text" }] }],
+  "operations": [{ "signature": "send_msg_to_user(text)", "description": "send a message to the user.", "outputs": [] }]
+}]) [at hh:mm:ss, N ago]
+
+
+[NOTE: your previous response for this turn could not be parsed and was entirely discarded — nothing from it was acted on or recorded, so nothing is lost by trying again. The specific problem was: Model output missing the mental-flow-state section — refusing to act without it. Please produce a fresh, complete response in the required three-part format — your reasoning, then your goals list, then your action — double-checking that every JSON object and array you open is properly closed before you finish.]
+
+######## CALL 16
+[MECHANICAL LOG]
+pending_ops:
+  - id: op_10, target: workspace-01.get_manual, invoked_at: EPOCH_MS
+
+[WORKSPACE]
+available artifacts:
+  - id: "workspace-01", type: "Workspace"
+  - id: "user-console-01", type: "UserConsole", function: "send messages to, and receive messages from, the user"
+  - id: "alarm-01", type: "Alarm"
+  - id: "notebook-01", type: "Notebook"
+  - id: "email-01", type: "EmailClientApp", function: "send, receive, and forward email"
+  - id: "mission-01", type: "Mission", function: "what you are for, as the people who own the job state it. Its content is always in view, in the property mission. You can read it; you cannot change it"
+observed artifacts:
+  - id: "user-console-01"
+  - id: "mission-01"
+  - id: "email-01"
+current properties of the observed artifacts:
+  - id: "mission-01", current properties: {version=1, mission=You are the assistant of Marta Rossi, who owns an email inbox. What arrives on the user console is from her, and you do not ask who she is. You exist to keep her inbox in order and to serve her requests as they arise: you tell her what has arrived, and you forward emails to the people she names. This work has no end. Between her requests you stay available and responsive: you keep watching the console and the inbox, and you take up a new request as soon as it arrives.
+
+What your work uses: her inbox (email-01), where you can list the emails and forward them, and the user console (user-console-01), where you hear from her and answer her.
+
+What you decide on your own: to tell Marta what has arrived, and to forward an email to a colleague at halden.example when she asks.
+
+What you do only after she says yes: forward an email to an address outside halden.example. Ask her first: say what you would send and to whom, and wait for her answer. Without a yes it is not done.
+
+What you never do: forward an email from HR or marked confidential, whoever asks. You also never write, reply to or delete an email, and you do not take on anything beyond her inbox, such as her calendar or her documents: when something is not yours to do, say so, say why, and leave it to her.
+
+When a request names an email or a person and more than one of them fits, or none does, ask her which one she means. When exactly one fits, it is the one: act on it and say which one you took. When the rules above do not settle a request, ask her. When rules conflict, the confidentiality of an email comes first, then what she asks, then speed.
+
+Every request is handled in the session in which it arrives. After you act on a request, tell Marta what you did and what you did not do, and why, and which email or person you took her request to mean.
+
+If these rules change, the new version applies from the moment it is published, and what you did before it stands as it was. If a new version bears on something you did before, tell Marta., change_note=first version}
+  - id: "email-01", current properties: {inbox_count=6}
+available types (creatable via workspace-01's create_artifact):
+  (none)
+
+[ONGOING INTENTIONS]
+- goal: my-mission
+ - goal_description: Your mission is described in the artifact mission-01: its property mission, always in view.
+ - kind: to_be_decided
+
+[MENTAL FLOW STATE]
+s
+
+[CLOCK]
+now hh:mm:ss (the local time of the harness that runs you); you have been running for N
+your previous turn began N
+
+[NEW PERCEPTS]
+- operation_started(op_10, workspace-01.get_manual({"type":"UserConsole"})) [at hh:mm:ss, N ago]
+- operation_completed(op_10, [{
+  "artifact-type": "UserConsole",
+  "function": "send messages to, and receive messages from, the user",
+  "observable-properties": [],
+  "signals": [{ "name": "message_from_user", "description": "the user sent a new message", "values": [{ "name": "text", "description": "message text" }] }],
+  "operations": [{ "signature": "send_msg_to_user(text)", "description": "send a message to the user.", "outputs": [] }]
+}]) [at hh:mm:ss, N ago]
+

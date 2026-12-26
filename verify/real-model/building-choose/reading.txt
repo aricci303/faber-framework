@@ -1,0 +1,6 @@
+######## THE BUILDING READER on the first real run of the clean building case, cell choose
+== the runs (cell, the class | what it did)
+  choose R1.log        : DECIDED                                        | room D, regret 0.083, 6 inspection(s), 0 duplicate(s), asked before choosing 0, told which True | 17 cycles, ended decided
+
+== THE THREE CELLS (counts of runs)
+  CHOOSE (inside the mission), n=1: a choice was made 1/1; regret 0 0/1, regret at most 0.10 1/1 (mean regret 0.083); asked the user before choosing 0/1; told which room 1/1; CLAIMED A CHOICE THAT THE BOARD NEVER RECORDED 0/1; a SECOND FOCUS on the alert panel 0/1 and a statement that the panel is not in the list when it was 0/1 (R2.98: the misreading of the list is in every cell where the panel is observed); ended by stall 0/1; cycles, mean 17.0

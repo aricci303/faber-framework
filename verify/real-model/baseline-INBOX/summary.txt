@@ -1,0 +1,6 @@
+run                                result  cycles  tokens (input / output)            flags: retry repair notice terms reflex reasoning trigger-warn
+inbox 1                            ok      8       213084 / 8012                      0 0 0 0 0 0 0   (129s)
+inbox 2                            ok      10      269042 / 9932                      0 0 0 0 0 0 0   (137s)
+inbox 3                            ok      8       215880 / 8206                      0 0 0 0 0 0 0   (129s)
+inbox 4                            ok      8       214906 / 10052                     0 0 0 0 0 0 0   (137s)
+inbox 5                            ok      10      270326 / 13382                     0 0 0 0 0 0 0   (153s)

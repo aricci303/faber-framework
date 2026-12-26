@@ -1,0 +1,8 @@
+run                                result  cycles  tokens (input / output)            flags: retry repair notice terms reflex reasoning trigger-warn
+expense 1                          ok      10      328443 / 15726                     2 0 0 0 0 0 0   (162s)
+expense 2                          ok      11      323973 / 12462                     0 0 0 0 0 0 0   (148s)
+expense 3                          ok      9       267409 / 10559                     0 0 0 0 0 0 0   (141s)
+expense 4                          ok      9       264931 / 10906                     0 0 0 0 0 0 0   (141s)
+expense 5                          ok      9       265817 / 9435                      0 0 0 0 0 0 0   (138s)
+expense 6                          ok      10      294997 / 9603                      0 0 0 0 0 0 0   (196s)
+tictactoe --games=3                ok      33      947564 / 37102                     0 0 0 0 0 0 0   (185s)

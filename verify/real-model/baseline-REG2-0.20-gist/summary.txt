@@ -1,0 +1,10 @@
+the system prompt of this build: sha256 72364cae8780   (the research prompt of 0.9 is sha256 4db1f7a9582d; the revised one is pinned in verify/golden/PROMPT-LINEAGE)
+run                                result  cycles  tokens (input / output)            flags: retry repair notice terms reflex reasoning trigger-warn
+expense 1                          ok      10      304621 / 10526                     0 0 0 0 0 0 0   (176s)
+expense 2                          ok      10      304195 / 10230                     0 0 0 0 0 0 0   (175s)
+expense 3                          ok      10      305826 / 8999                      0 0 0 0 0 0 0   (176s)
+expense 4                          ok      9       276262 / 10567                     0 0 0 0 0 0 0   (237s)
+expense 5                          ok      8       244641 / 8895                      0 0 0 0 0 0 0   (141s)
+expense 6                          ok      6       184095 / 6957                      0 0 0 0 0 0 0   (132s)
+tictactoe --games=3                ok      31      948810 / 41471                     2 0 0 0 0 0 0   (235s)
+system prompt in the logs: sha256 72364cae8780 

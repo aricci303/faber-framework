@@ -1,0 +1,28 @@
+802c802
+< action, after INVOKEs only (see WAIT's own shape below), and FOCUS /
+---
+> action (see WAIT's own shape below), and FOCUS /
+843,849c843,850
+< WAIT can be batched in one way only: **as the last action of a batch of
+< INVOKEs**, [INVOKE, ..., WAIT]. It says that, after these operations, you
+< have nothing to do until something new arrives. Their results still
+< reach you, always (operation_completed with its outputs, operation_failed
+< with its reason), but a successful completion does not wake you: you see
+< it together with the next event (or after a timeout), whereas a failure
+< wakes you at once.
+---
+> WAIT can be batched in one way only: **as the last action of a batch**,
+> [INVOKE or FOCUS or STOP_OBSERVING, ..., WAIT]. It says that, after these
+> actions, you have nothing to do until something new arrives. Their results
+> still reach you, always (operation_completed with its outputs,
+> operation_failed with its reason, and for a FOCUS or a STOP_OBSERVING its
+> confirmation, focus_changed), but a successful completion or a confirmation
+> does not wake you: you see it together with the next event (or after a
+> timeout), whereas a failure wakes you at once.
+868,870c869,870
+< before another action, nor be batched with a FOCUS or a STOP_OBSERVING: if
+< another action is genuinely ready, take it instead of WAIT, and if none
+< is, WAIT alone.
+---
+> before another action: if another action is genuinely ready, take it
+> instead of WAIT, and if none is, WAIT alone.

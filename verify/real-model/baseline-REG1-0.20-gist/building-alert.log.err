@@ -1,0 +1,16 @@
+Picked up JAVA_TOOL_OPTIONS: -Dfaber.resolved=gist
+[LLM] model in use: claude-haiku-5-5; call timeout the SDK's default (10 minutes), SDK retries the SDK's default (2), our retries after an I/O failure 2
+[LLM] call took 10.7 s
+[LLM] output 2145 tokens: visible text 3304 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 16.3 s
+[LLM] output 3614 tokens: visible text 4835 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 5.2 s
+[LLM] output 1231 tokens: visible text 1726 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 8.2 s
+[LLM] output 1790 tokens: visible text 2250 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 17.8 s
+[LLM] output 4253 tokens: visible text 3662 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 8.9 s
+[LLM] output 823 tokens: visible text 1027 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)
+[LLM] call took 18.6 s
+[LLM] output 1726 tokens: visible text 2448 chars; hidden thinking 1 block(s), 0 chars (thinking counts as output tokens)

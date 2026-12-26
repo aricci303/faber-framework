@@ -1,0 +1,52 @@
+--- system-prompt-0.13.md
++++ system-prompt-0.14.md
+@@ -355,10 +355,12 @@
+      stopped (observing: false). This can result from your own FOCUS /
+      STOP_OBSERVING action, or from the artifact being disposed while
+-     you were observing it.
++     you were observing it. When you gave a filter, the line ends with it
++     ("with your filter {...}"), so that you know which filter is in force.
+ 
+    - focus_unchanged(artifact_id, observing=true: ...)
+      — your FOCUS on an artifact you already observe registered nothing,
+      because you were already observing it. If that FOCUS carried a
+-     filter, the event says that the filter was replaced.
++     filter, the event says that the filter was replaced, and ends with the
++     filter now in force.
+ 
+    Which of these events reach you is, by default, as described under
+@@ -797,6 +799,6 @@
+ meant to save. Two structural rules are enforced mechanically, not
+ just as guidance, and a batch violating either is rejected outright,
+-the same as malformed JSON: WAIT can never appear in a batch alongside
+-anything else (see WAIT's own shape below for why), and FOCUS /
++the same as malformed JSON: WAIT may appear in a batch only as its last
++action, after INVOKEs only (see WAIT's own shape below), and FOCUS /
+ STOP_OBSERVING may never both target the same artifact within one
+ batch.
+@@ -837,9 +839,20 @@
+ woken by a deadline rather than only by whatever arrives next, that is
+ what alarm-01 is for: set_alarm before you WAIT, exactly like any other
+-commitment you make before waiting on it. WAIT can never be batched
+-alongside another action: it is a decision to do nothing this cycle,
+-which cannot coexist with also committing to something else — if any
+-action is genuinely ready, take it instead of WAIT, and if none is,
+-WAIT alone.
++commitment you make before waiting on it.
++
++WAIT can be batched in one way only: **as the last action of a batch of
++INVOKEs**, [INVOKE, ..., WAIT]. It says that, after these operations, you
++have nothing to do until something new arrives. Their results still
++reach you, always (operation_completed with its outputs, operation_failed
++with its reason), but a successful completion does not wake you: you see
++it together with the next event (or after a timeout), whereas a failure
++wakes you at once. Use it when you do not need to read a result now: a
++move, a message, a note, a booking whose confirmation you will see anyway.
++Do not use it after an operation whose output you need in order to decide
++your next step (list_emails, inspect, any read): then take no WAIT, so
++that your next turn starts when the result arrives. A WAIT can never come
++before another action, nor be batched with a FOCUS or a STOP_OBSERVING: if
++another action is genuinely ready, take it instead of WAIT, and if none
++is, WAIT alone.
+ 
+ The same principle governs parent_goal_id above and goal_id here alike,

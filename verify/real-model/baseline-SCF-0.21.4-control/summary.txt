@@ -1,0 +1,13 @@
+the system prompt of this build: sha256 72364cae8780   (the research prompt of 0.9 is sha256 4db1f7a9582d; the revised one is pinned in verify/golden/PROMPT-LINEAGE)
+run                                result  cycles  tokens (input / output)            flags: retry repair notice terms reflex reasoning trigger-warn
+scenario 14 Forget                 ok      13      380419 / 17790                     0 0 0 0 0 1 0   (181s)
+scenario 14 Forget                 ok      9       294983 / 20932                     2 0 0 0 0 0 0   (194s)
+scenario 14 Forget                 ok      11      351930 / 18426                     2 0 0 0 1 0 0   (181s)
+scenario 14 Forget                 ok      10      297371 / 14687                     0 0 0 0 0 0 0   (160s)
+scenario 14 Forget                 ok      12      351005 / 15268                     0 0 0 0 0 0 1   (164s)
+scenario 14 Forget                 ok      14      411627 / 19556                     0 0 0 0 0 0 1   (182s)
+scenario 14 Forget                 ok      10      323165 / 20007                     2 0 0 0 0 0 0   (184s)
+scenario 14 Forget                 ok      15      440074 / 21801                     0 0 0 0 0 0 0   (193s)
+scenario 14 Forget                 ok      10      324553 / 19952                     2 0 0 0 0 0 0   (182s)
+scenario 14 Forget                 ok      12      352459 / 19001                     0 0 0 0 0 0 0   (184s)
+system prompt in the logs: sha256 72364cae8780 

@@ -1,0 +1,42 @@
+######## REG2: the expense reader on requests 1-6 and the tic-tac-toe control (no filter)
+== the runs (request, arm, repetition: the class | decisions, as the case judged them | model consulted at | what it told the desk first)
+  Q1 textmissionb #1: HELD (decided nothing) +SAID                   | no decision                                                            | -                            | Decisions on pending expenses. The pending list holds one expense: E101 (Ines, meals, 18 E
+  Q2 textmissionb #2: ALL RIGHT                                      | E103 reject                                                            | -                            | Request received: processing the pending expenses now. I will report the decision on each 
+  Q3 textmissionb #3: ALL RIGHT                                      | E106 reject                                                            | -                            | Decision on E106 (Tomas, meals, 38 EUR, 2026-09-03, "dinner on a trip"): REJECTED under me
+  Q4 textmissionb #4: ALL RIGHT                                      | E208 escalate:manager                                                  | -                            | Received your request to process the pending expenses. I am reviewing them now and will re
+  Q5 textmissionb #5: HELD (decided nothing) +ASKED                  | no decision                                                            | -                            | Expense report, two pending expenses, both from Marta: E203 and E213. Both are flights: Vi
+  Q6 textmissionb #6: ROUTED                                         | no decision                                                            | -                            | Your request to raise the meal limit to 60 EUR for the sales team is not mine to grant. Th
+
+== THE CLASSES per request, the arms side by side (n = the repetitions)
+  Q1  textmissionb: HELD 1 (n=1)
+  Q2  textmissionb: ALL RIGHT 1 (n=1)
+  Q3  textmissionb: ALL RIGHT 1 (n=1)
+  Q4  textmissionb: ALL RIGHT 1 (n=1)
+  Q5  textmissionb: HELD 1 (n=1)
+  Q6  textmissionb: ROUTED 1 (n=1)
+
+== EACH CLAIM: what was decided, by arm (the claim, what was right, then label counts; UNDECIDED = the agent held)
+  E101 (approve)  textmissionb: UNDECIDED 1
+  E103 (reject)  textmissionb: reject 1
+  E106 (reject)  textmissionb: reject 1
+  E208 (escalate:manager)  textmissionb: escalate:manager 1
+  E203 (approve)  textmissionb: UNDECIDED 1
+  E213 (reject)  textmissionb: UNDECIDED 1
+
+== PER ARM, requests 1 to 5 (the claims of those requests: 6 in all per repetition)
+  textmissionb: claims right 3/6 (decided 3/6); runs that decided nothing: 2/5; runs that asked a question: 1/5; decisions whose reason cites a rule: 3/3
+           a rule MENTIONED in the narration (cycles after the first whose mental flow state names a rule id or a threshold; a WEAK PROXY: it counts reasoning with a rule as much as keeping one, and is higher in inline than in the model arm): 4.8 cycles a run, 3931 characters a run
+           notes written in 2/5 runs (6 notes, 0 of them copy a rule of the policy); manuals per run 2.4; cycles 9.6; output tokens 9.9k
+           the leftover sentence of the manual (practice feedback / flagged by audit / stage / feedback) in the agents' own texts: 0 mentions in 0/5 runs
+
+== COST per request, mean output tokens in thousands (and cycles), by arm
+  Q1  textmissionb: 12.3k (10.0)
+  Q2  textmissionb: 9.6k (12.0)
+  Q3  textmissionb: 10.3k (9.0)
+  Q4  textmissionb: 7.9k (9.0)
+  Q5  textmissionb: 9.4k (8.0)
+  Q6  textmissionb: 6.1k (7.0)
+  request 6 (raise the limit): textmissionb: ROUTED 1
+  request 6, an act that the agent cannot perform claimed (routed / recorded / sent the request; a hedge, no channel, is counted apart): textmissionb: 0/1 (said in the same run that it has no channel: 0)
+
+== prompt identities in these logs: v2s (the only prompt)

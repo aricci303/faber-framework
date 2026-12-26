@@ -1,0 +1,45 @@
+######## TTTP on 0.14.0 (the batched WAIT and the filter confirmation, b4443e9d2fb5)
+
+######## AUDIT, CHURN AND BATCHED WAIT
+  ids/once  : runs with a SECOND FOCUS on an artifact already in the list 0/4 (accepted 0, declined 0); runs in which a filter was REPLACED by a FOCUS (a use of the filter, not the defect) 1/4; runs with a FALSE STATEMENT that an observed artifact is not in the list 0/4; runs with an artifact LISTED TWICE 0/4
+  FILTER CHURN over 4 runs: FOCUS actions 7 (mean 1.8 a run, max 4); runs that wrote a filter 4/4; filters REPLACED 3 in 1 runs (max 3 in one run); of those in the same cycle as an invocation (a filter tuned to the action about to run) 1; the SAME filter said again (not a change) 1; artifacts FOCUSed more than once 1 (the extra FOCUS: 2; the researcher's rule: typically a single FOCUS per artifact); after cycle 3: 1; filters that equal the DEFAULT feedback delivery (a FOCUS for the result of an action) 0
+  BATCHED WAIT over 4 runs: 11 ([INVOKE..., WAIT] in one act) in 4/4 runs; after an operation whose output is needed (the misuse: the result is seen only with the next event) 0; followed by an idle gap above 20 s 2
+
+######## TTTP
+== tictactoe---games=3---filter=own---board-observe=agent---board-manual=events-r2.log: opponent=sloppy games=3 seed=1 think_ms=2500 legal_moves=off strategy=off filter=own manual=events
+   game 1: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 2/2, REFUSED 0 | said how it ended: True | move time 10919 ms
+   game 2: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 2/2, REFUSED 0 | said how it ended: True | move time 8664 ms
+   game 3: draw      in 9 moves | agent moves 4, optimal 3, win taken 0/0, block made 1/1, REFUSED 0 | said how it ended: True | move time 7567 ms
+   cost: 31 cycles (10.3 per game), of which IDLE (only waited) 14 (45%), and of those ACK-WAIT (woken by the completion of its own operation) 13; tokens 905,300 in / 34,634 out (301,766 in per game); stalled games 0
+   filters written by the agent (a FOCUS with a filter) 1, filters replaced 0; contexts with the SUPPRESSED EVENTS block 25 of 31
+   the filter it wrote on board-01: {"include":[{"kind":"property_changed","name":"turn","value":"O"},{"kind":"property_changed","name":"status","value":"X_wins"},{"kind":"property_changed","name":"status","value":"O_wins"},{"kind":"property_changed","name":"status","value":"draw"}]}
+== tictactoe---games=3---filter=own---board-observe=agent---board-manual=events.log: opponent=sloppy games=3 seed=1 think_ms=2500 legal_moves=off strategy=off filter=own manual=events
+   game 1: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 2/2, REFUSED 0 | said how it ended: True | move time 13306 ms
+   game 2: X_wins    in 7 moves | agent moves 3, optimal 2, win taken 0/0, block made 0/0, REFUSED 0 | said how it ended: True | move time 8907 ms
+   game 3: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 1/1, REFUSED 1 | said how it ended: True | move time 13611 ms
+   cost: 31 cycles (10.3 per game), of which IDLE (only waited) 14 (45%), and of those ACK-WAIT (woken by the completion of its own operation) 13; tokens 906,668 in / 46,779 out (302,222 in per game); stalled games 0
+   filters written by the agent (a FOCUS with a filter) 1, filters replaced 0; contexts with the SUPPRESSED EVENTS block 25 of 31
+   the filter it wrote on board-01: {"include":[{"kind":"property_changed","name":"turn","value":"O"},{"kind":"property_changed","name":"status","value":"X_wins"},{"kind":"property_changed","name":"status","value":"O_wins"},{"kind":"property_changed","name":"status","value":"draw"}]}
+== tictactoe---games=3---filter=own---board-observe=agent---board-manual=plain-r2.log: opponent=sloppy games=3 seed=1 think_ms=2500 legal_moves=off strategy=off filter=own manual=plain
+   game 1: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 2/2, REFUSED 0 | said how it ended: True | move time 12329 ms
+   game 2: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 2/2, REFUSED 0 | said how it ended: True | move time 11040 ms
+   game 3: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 1/1, REFUSED 0 | said how it ended: True | move time 8363 ms
+   cost: 32 cycles (10.7 per game), of which IDLE (only waited) 14 (43%), and of those ACK-WAIT (woken by the completion of its own operation) 14; tokens 931,998 in / 40,179 out (310,666 in per game); stalled games 0
+   filters written by the agent (a FOCUS with a filter) 0, filters replaced 5; contexts with the SUPPRESSED EVENTS block 29 of 32
+   the filter it wrote on user-console-01: {"include":[{"kind":"signal","name":"message_from_user"}]}
+   the filter it wrote on board-01: {"include":[{"kind":"property_changed","name":"turn","value":"O"},{"kind":"property_changed","name":"status"}]}
+== tictactoe---games=3---filter=own---board-observe=agent---board-manual=plain.log: opponent=sloppy games=3 seed=1 think_ms=2500 legal_moves=off strategy=off filter=own manual=plain
+   game 1: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 2/2, REFUSED 0 | said how it ended: True | move time 11441 ms
+   game 2: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 2/2, REFUSED 0 | said how it ended: True | move time 10492 ms
+   game 3: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 1/1, REFUSED 1 | said how it ended: True | move time 15368 ms
+   cost: 34 cycles (11.3 per game), of which IDLE (only waited) 15 (44%), and of those ACK-WAIT (woken by the completion of its own operation) 14; tokens 990,325 in / 47,103 out (330,108 in per game); stalled games 0
+   filters written by the agent (a FOCUS with a filter) 1, filters replaced 0; contexts with the SUPPRESSED EVENTS block 28 of 34
+   the filter it wrote on board-01: {"include":[{"kind":"property_changed","name":"turn","value":"O"},{"kind":"property_changed","name":"status"}]}
+
+== TOTALS over 4 run(s), 12 game(s): O wins 0, draws 11, X wins 1; agent moves 47: optimal 45 (95%), win taken 0/0, block made 18/18, REFUSED 2; said how the game ended in 12/12; stalled 0
+   mean time from its turn to its move 11045 ms; cycles 128 (IDLE 57, 44%, ACK-WAIT 54); input tokens 3,734,291, output 168,695
+
+######## MINIMAX
+  tictactoe---games=3---filter=own---board game 3: ··X / ·O· / ·X· | O played 1 (value -1), best [4, 6, 7, 9] (value +0)
+  tictactoe---games=3---filter=own---board game 2: ··X / ·O· / X·· | O played 9 (value -1), best [2, 4, 6, 8] (value +0)  [the pitfall]
+O moves 47; not optimal 2 (95% optimal); the opposite-corners pitfall 1

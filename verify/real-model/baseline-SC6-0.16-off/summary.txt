@@ -1,0 +1,7 @@
+the system prompt of this build: sha256 593e71d4b554   (the research prompt of 0.9 is sha256 4db1f7a9582d; the revised one is pinned in verify/golden/PROMPT-LINEAGE)
+run                                result  cycles  tokens (input / output)            flags: retry repair notice terms reflex reasoning trigger-warn
+scenario 6                         ok      12      346050 / 13072                     0 0 0 0 0 0 0   (156s)
+scenario 6                         ok      10      317708 / 15210                     2 0 0 0 0 0 0   (166s)
+scenario 6                         ok      11      319339 / 13601                     0 0 0 0 1 0 1   (157s)
+scenario 6                         ok      11      318496 / 13637                     0 0 0 0 0 0 0   (158s)
+system prompt in the logs: sha256 593e71d4b554 

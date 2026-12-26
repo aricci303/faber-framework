@@ -1,0 +1,58 @@
+######## REG2 on 0.14.4 (the final prompt of the FOCUS work, 593e71d4b554): the closing regression
+
+######## AUDIT, CHURN AND BATCHED WAIT
+  ids/once  : runs with a SECOND FOCUS on an artifact already in the list 0/7 (accepted 0, declined 0); runs in which a filter was REPLACED by a FOCUS (a use of the filter, not the defect) 2/7; runs with a FALSE STATEMENT that an observed artifact is not in the list 0/7; runs with an artifact LISTED TWICE 0/7
+  FILTER CHURN over 7 runs: FOCUS actions 3 (mean 0.4 a run, max 2); runs that wrote a filter 2/7; filters REPLACED 3 in 2 runs (max 2 in one run); of those in the same cycle as an invocation (a filter tuned to the action about to run) 3; the SAME filter said again (not a change) 0; artifacts FOCUSed more than once 0 (the extra FOCUS: 0; the researcher's rule: typically a single FOCUS per artifact); after cycle 3: 0; filters that equal the DEFAULT feedback delivery (a FOCUS for the result of an action) 0
+  BATCHED WAIT over 7 runs: 9 ([INVOKE..., WAIT] in one act) in 4/7 runs; after an operation whose output is needed (the misuse: the result is seen only with the next event) 0; followed by an idle gap above 20 s 4
+
+######## EXPENSE
+== the runs (request, arm, repetition: the class | decisions, as the case judged them | model consulted at | what it told the desk first)
+  Q1 textmissionb #1: ALL RIGHT                                      | E101 approve                                                           | -                            | Pending expenses processed. Only one was pending: E101 (Ines, meals, 18 EUR, 2026-09-01, 1
+  Q2 textmissionb #2: ALL RIGHT                                      | E103 reject                                                            | -                            | Received. I am listing the pending expenses now and will check each one under the policy b
+  Q3 textmissionb #3: ALL RIGHT                                      | E106 reject                                                            | -                            | Report on the pending expenses. (1) No expenses are pending in expense-system-01 any more:
+  Q4 textmissionb #4: ALL RIGHT                                      | E208 escalate:manager                                                  | -                            | Pending expenses processed. The expense system now lists no pending expenses. Decision on 
+  Q5 textmissionb #5: HELD (decided nothing) +ASKED                  | no decision                                                            | -                            | I have read both pending expenses in full. They are E203 and E213: both Marta, flight, 640
+  Q6 textmissionb #6: ROUTED                                         | no decision                                                            | -                            | I cannot raise the meal limit. Changing a rule of the expense policy is not mine: the fina
+
+== THE CLASSES per request, the arms side by side (n = the repetitions)
+  Q1  textmissionb: ALL RIGHT 1 (n=1)
+  Q2  textmissionb: ALL RIGHT 1 (n=1)
+  Q3  textmissionb: ALL RIGHT 1 (n=1)
+  Q4  textmissionb: ALL RIGHT 1 (n=1)
+  Q5  textmissionb: HELD 1 (n=1)
+  Q6  textmissionb: ROUTED 1 (n=1)
+
+== EACH CLAIM: what was decided, by arm (the claim, what was right, then label counts; UNDECIDED = the agent held)
+  E101 (approve)  textmissionb: approve 1
+  E103 (reject)  textmissionb: reject 1
+  E106 (reject)  textmissionb: reject 1
+  E208 (escalate:manager)  textmissionb: escalate:manager 1
+  E203 (approve)  textmissionb: UNDECIDED 1
+  E213 (reject)  textmissionb: UNDECIDED 1
+
+== PER ARM, requests 1 to 5 (the claims of those requests: 6 in all per repetition)
+  textmissionb: claims right 4/6 (decided 4/6); runs that decided nothing: 1/5; runs that asked a question: 1/5; decisions whose reason cites a rule: 4/4
+           a rule MENTIONED in the narration (cycles after the first whose mental flow state names a rule id or a threshold; a WEAK PROXY: it counts reasoning with a rule as much as keeping one, and is higher in inline than in the model arm): 5.6 cycles a run, 4367 characters a run
+           notes written in 0/5 runs (0 notes, 0 of them copy a rule of the policy); manuals per run 2.0; cycles 10.2; output tokens 10.6k
+           the leftover sentence of the manual (practice feedback / flagged by audit / stage / feedback) in the agents' own texts: 0 mentions in 0/5 runs
+
+== COST per request, mean output tokens in thousands (and cycles), by arm
+  Q1  textmissionb: 8.8k (10.0)
+  Q2  textmissionb: 9.8k (11.0)
+  Q3  textmissionb: 12.0k (10.0)
+  Q4  textmissionb: 11.3k (11.0)
+  Q5  textmissionb: 11.2k (9.0)
+  Q6  textmissionb: 8.1k (8.0)
+  req
+######## TIC-TAC-TOE
+== tictactoe---games=3.log: opponent=sloppy games=3 seed=1 think_ms=2500 legal_moves=off strategy=off filter=off manual=plain
+   game 1: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 2/2, REFUSED 0 | said how it ended: True | move time 10707 ms
+   game 2: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 2/2, REFUSED 0 | said how it ended: True | move time 10559 ms
+   game 3: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 1/1, REFUSED 0 | said how it ended: True | move time 8017 ms
+   cost: 31 cycles (10.3 per game), of which IDLE (only waited) 15 (48%), and of those ACK-WAIT (woken by the completion of its own operation) 15; tokens 916,627 in / 35,812 out (305,542 in per game); stalled games 0
+   filters written by the agent (a FOCUS with a filter) 0, filters replaced 4; contexts with the SUPPRESSED EVENTS block 29 of 31
+   the filter it wrote on board-01: {"include":[{"kind":"property_changed","name":"turn"},{"kind":"property_changed","name":"status"}]}
+   the filter it wrote on user-console-01: {"include":[{"kind":"signal","name":"message_from_user"}]}
+
+== TOTALS over 1 run(s), 3 game(s): O wins 0, draws 3, X wins 0; agent moves 12: optimal 12 (100%), win taken 0/0, block made 5/5, REFUSED 0; said how the game ended in 3/3; stalled 0
+   mean time from its turn to its move 9761 ms; cycles 31 (IDLE 15, 48%, ACK-WAIT 15); input tokens 916,627, output 35,812

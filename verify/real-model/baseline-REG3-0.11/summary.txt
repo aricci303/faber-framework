@@ -1,0 +1,11 @@
+run                                result  cycles  tokens (input / output)            flags: retry repair notice terms reflex reasoning trigger-warn
+scenario 1                         ok      10      279812 / 12167                     0 0 0 0 0 0 0   (115s)
+scenario 2                         ok      10      283410 / 11062                     0 0 0 0 0 0 0   (206s)
+scenario 3                         ok      10      279683 / 9091                      0 0 0 0 0 0 0   (135s)
+scenario 5                         ok      13      371755 / 22107                     0 0 0 0 0 0 0   (191s)
+scenario 6                         ok      17      480420 / 22599                     0 0 0 0 0 0 0   (258s)
+scenario 7                         ok      13      366896 / 15775                     0 0 0 0 0 0 0   (255s)
+scenario 9                         ok      19      540138 / 23814                     0 0 0 0 0 0 0   (257s)
+scenario 10                        ok      19      545538 / 27914                     0 0 0 0 0 0 0   (209s)
+scenario 11                        ok      17      490992 / 31916                     0 0 0 0 0 0 0   (234s)
+scenario 12                        ok      16      453368 / 22760                     0 0 0 0 0 0 0   (190s)

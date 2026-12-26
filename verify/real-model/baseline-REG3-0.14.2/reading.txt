@@ -1,0 +1,8 @@
+######## REG3 on 0.14.2 (the prompt made general, b9637af43b4a)
+
+######## AUDIT, CHURN AND BATCHED WAIT
+  ids/once  : runs with a SECOND FOCUS on an artifact already in the list 0/10 (accepted 0, declined 0); runs in which a filter was REPLACED by a FOCUS (a use of the filter, not the defect) 5/10; runs with a FALSE STATEMENT that an observed artifact is not in the list 0/10; runs with an artifact LISTED TWICE 0/10
+  FILTER CHURN over 10 runs: FOCUS actions 10 (mean 1.0 a run, max 3); runs that wrote a filter 7/10; filters REPLACED 5 in 5 runs (max 1 in one run); of those in the same cycle as an invocation (a filter tuned to the action about to run) 4; the SAME filter said again (not a change) 0; artifacts FOCUSed more than once 0 (the extra FOCUS: 0; the researcher's rule: typically a single FOCUS per artifact); after cycle 3: 0; filters that equal the DEFAULT feedback delivery (a FOCUS for the result of an action) 0
+  BATCHED WAIT over 10 runs: 6 ([INVOKE..., WAIT] in one act) in 6/10 runs; after an operation whose output is needed (the misuse: the result is seen only with the next event) 1; followed by an idle gap above 20 s 6
+
+######## SCORER READINGS THAT FLIPPED against the original baselines (85 readings; 6 of 10 scenarios identical): scenario 2 (the email arrived before the watch took effect; inbox_count=1 unexplained; quiet-stop), 6 (no read_note), 11 (more informative, not the whole trip), 12 (the agent CHECKED the capacity first, so the failing provision was never called: better than the reading expects)

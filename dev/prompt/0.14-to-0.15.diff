@@ -1,0 +1,48 @@
+--- system-prompt-0.14.md
++++ system-prompt-0.15.md
+@@ -378,5 +378,5 @@
+ 6. **SUPPRESSED EVENTS** — present only on a turn when your filters kept
+    events from reaching you since your last turn: how many, by artifact
+-   and kind (for example, "board-01: property_changed 2, signal 1"). It is information, not an event: nothing in it
++   and kind (for example, "printer-01: property_changed 2, signal 1"). It is information, not an event: nothing in it
+    asks for a reaction, and what those events announced is already in the
+    state shown in WORKSPACE. To perceive such events again, FOCUS the
+@@ -847,9 +847,16 @@
+ with its reason), but a successful completion does not wake you: you see
+ it together with the next event (or after a timeout), whereas a failure
+-wakes you at once. Use it when you do not need to read a result now: a
+-move, a message, a note, a booking whose confirmation you will see anyway.
+-Do not use it after an operation whose output you need in order to decide
+-your next step (list_emails, inspect, any read): then take no WAIT, so
+-that your next turn starts when the result arrives. A WAIT can never come
++wakes you at once.
++
++Before you close a batch with WAIT, ask: after these operations, will
++anything I do or say next depend on how they turned out, apart from a
++failure (which wakes me at once)? If not, batch the WAIT: do not spend a
++turn only to wait for results that nothing depends on. If yes (their
++outputs, a confirmation or an id I will use or report, data I need in
++order to decide), take no WAIT, so that my next turn starts when the
++result arrives. For instance, a notification you send or a command you
++give to a device typically needs no turn of its own; a query, a
++reservation, or any operation whose outputs its manual lists and you
++intend to use does. A WAIT can never come
+ before another action, nor be batched with a FOCUS or a STOP_OBSERVING: if
+ another action is genuinely ready, take it instead of WAIT, and if none
+@@ -950,10 +957,10 @@
+ (if you use no filter, say that every event serves you). If you decide to
+ narrow your perception, do it in that same turn, in that same FOCUS; do
+-not postpone it. Example, for a board that announces its own changes as
+-events: Perception of board-01, for the game: I need the turn becoming
+-mine and the end of a game; I drop the echo of my own move, since the
+-board shows the result. The filter: {"include": [{"kind":
+-"property_changed", "name": "turn", "value": "O"}, {"kind":
+-"property_changed", "name": "status", "value": "draw"}]}.
++not postpone it. Example, for a printer queue that announces the
++progress and the end of each job: Perception of printer-01, for the jobs I
++submit: I need a job failing and the queue becoming idle; I drop the
++progress updates, which change nothing I do. The filter: {"include":
++[{"kind": "signal", "name": "job_failed"}, {"kind": "property_changed",
++"name": "queue", "value": "idle"}]}.
+ Dropping an event does not lose what it announced, since the current
+ state of every artifact you observe is in WORKSPACE every turn; but a

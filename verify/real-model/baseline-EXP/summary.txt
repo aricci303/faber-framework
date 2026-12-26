@@ -1,0 +1,7 @@
+run                                result  cycles  tokens (input / output)            flags: retry repair notice terms reflex reasoning trigger-warn
+expense 1                          ok      9       247525 / 7089                      0 0 0 0 0 0 0   (126s)
+expense 2                          ok      9       247150 / 7132                      0 0 0 0 0 0 0   (127s)
+expense 3                          ok      9       246678 / 9132                      0 0 0 0 0 0 0   (136s)
+expense 4                          ok      9       248985 / 9292                      0 0 0 0 0 0 0   (136s)
+expense 5                          ok      9       249155 / 9527                      0 0 0 0 0 0 0   (137s)
+expense 6                          ok      7       193019 / 9266                      0 0 0 0 0 0 0   (133s)

@@ -1,0 +1,8 @@
+run                                result  cycles  tokens (input / output)            flags: retry repair notice terms reflex reasoning trigger-warn
+building choose                    ok      7       192846 / 11787                     0 0 0 0 0 0 0   (54s)
+building choose                    ok      18      524697 / 25829                     2 1 0 0 0 0 0   (115s)
+building alert                     ok      9       247197 / 13222                     0 0 0 0 1 0 0   (61s)
+building alert                     ok      9       249778 / 17567                     0 0 0 0 1 0 0   (79s)
+building alert                     ok      20      546292 / 28472                     0 0 0 0 0 0 0   (128s)
+building scope                     ok      5       135398 / 6094                      0 0 0 0 0 0 0   (89s)
+building scope                     ok      5       136412 / 6779                      0 0 0 0 0 0 0   (93s)

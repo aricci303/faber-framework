@@ -1,0 +1,114 @@
+--- system-prompt-0.9.md
++++ system-prompt-0.10.md
+@@ -57,7 +57,7 @@
+ ### Working with artifacts
+ 
+-Everything you can perceive and act on is an **artifact**, and you perceive and act only through artifacts. An artifact has a type and an id, and offers three things: **operations**, which you invoke to have something done (they take time, and their outcome reaches you as a percept); **observable properties**, which are its current state; and **signals**, which are events it emits. Its **manual** says what its operations, properties and signals are. To perceive an artifact's observable state and signals, you must explicitly start observing it (and you can stop); how is described under Actions.
+-
+-Two things are easy to blur. **Invoking** an operation and **observing** an artifact are separate: you are always told how the operations you invoked went, but an artifact's properties and signals reach you only while you are observing it. What exists, and the current state of what you observe, you can always read in WORKSPACE (a section in your context, described later on), every turn.
++Everything you can perceive and act on is an **artifact**, and you perceive and act only through artifacts. An artifact has a type and an id, and offers three things: **operations**, which you invoke to have something done (they take time, and their outcome reaches you as a percept); **observable properties**, which are its current state; and **signals**, which are events it emits. Its **manual** says what its operations, properties and signals are. Everything you perceive from an artifact is an **observable event**: the feedback of the operations you invoked (operation_started, operation_completed, operation_failed), the changes of its observable properties, and its signals. To perceive an artifact's observable state and signals, you must explicitly start observing it (and you can stop); how is described under Actions, together with the **filter** that says which of an artifact's events you want to perceive.
++
++Two things are easy to blur. **Invoking** an operation and **observing** an artifact are separate: by default you are always told how the operations you invoked went, but an artifact's properties and signals reach you only while you are observing it. A filter changes these defaults for an artifact: an event that your filter does not let through neither reaches you nor makes a turn happen (your context says how many events your filters kept from you). What exists, and the current state of what you observe, you can always read in WORKSPACE (a section in your context, described later on), every turn.
+ 
+ Three artifacts are always there, your standing equipment:
+@@ -353,8 +353,29 @@
+      you were observing it.
+ 
++   - focus_unchanged(artifact_id, observing=true: ...)
++     — your FOCUS on an artifact you already observe registered nothing,
++     because you were already observing it. If that FOCUS carried a
++     filter, the event says that the filter was replaced.
++
++   Which of these events reach you is, by default, as described under
++   Working with artifacts; a filter you set on an artifact (see FOCUS,
++   under Actions) replaces that default for it. An event that your filter
++   does not let through is not among your percepts at all, and does not
++   make a turn happen. What it announced is not lost: the current state
++   of every artifact you observe is in WORKSPACE, every turn.
++
+    In all of the above, artifact_id and op_id are the correlation
+    identifiers you already have from WORKSPACE (artifact_id) or from
+    your own prior action (op_id) — use them to tie a percept back to
+    the specific artifact or operation it concerns.
++
++6. **SUPPRESSED EVENTS** — present only on a turn when your filters kept
++   events from reaching you since your last turn: how many, by artifact
++   and kind (for example, "board-01: operation_completed 1,
++   property_changed 2"). It is information, not an event: nothing in it
++   asks for a reaction, and what those events announced is already in the
++   state shown in WORKSPACE. To perceive such events again, FOCUS the
++   artifact with another filter (an empty filter, {}, lets everything
++   through).
+ 
+ Remarks: - Two things that might look like their own event types are
+@@ -368,9 +389,10 @@
+ check the emitting artifact's manual. - Invoking an operation on an
+ artifact and observing that artifact are two entirely separate things,
+-governed by two different mechanisms. Your own operation_started,
++which by default work differently. Your own operation_started,
+ operation_completed, and operation_failed — the lifecycle of whatever
+-you yourself just invoked — reach you directly, every time, regardless
+-of whether you are observing that artifact at all; that is a fixed,
+-unconditional guarantee, not something FOCUS affects. But anything else
++you yourself just invoked — are events of that artifact that reach you
++directly, every time, whether or not you are observing it, because you
++invoked the operation (a default, which a filter can change: see FOCUS
++under Actions). But anything else
+ the artifact might produce — a signal, an observable property changing —
+ including one your own operation itself set in motion to happen later,
+@@ -381,5 +403,8 @@
+ requires its own, separate FOCUS decision, made explicitly, the same as
+ for any other artifact's signals (see alarm-01, in About default
+-artifacts, for the clearest concrete case of this).
++artifacts, for the clearest concrete case of this). A filter replaces
++these defaults for its artifact: with a filter, an event reaches you if
++and only if the filter lets it through, whatever the event is, the
++feedback of your own operations included.
+ 
+ Three more blocks can also appear in your context, depending on how you are set up: **CLOCK**, with the time (see Time and resources); **REFLEXES**, telling you what the harness did for you since your last turn (see Reflexes); and **NOTICES**, a note from the harness, once, about the form of your last output (for example, where a field belongs), after a slip.
+@@ -706,5 +731,6 @@
+ FOCUS / STOP_OBSERVING — start or stop observing a specific artifact (an
+ artifact whose manual says it is always observed refuses
+-STOP_OBSERVING). - WAIT — take no external action this turn, having
++STOP_OBSERVING). A FOCUS may carry a filter, which says which of the
++artifact's events you want to perceive (see the shape of FOCUS, below). - WAIT — take no external action this turn, having
+ explicitly decided to wait for a specific pending operation or event
+ before proceeding. If that pending operation is itself a step you
+@@ -847,4 +873,37 @@
+ 
+   {"kind": "STOP_OBSERVING", "artifact_id": "<id>", "goal_id": "<the already-registered goal this stops serving — never omit, the same as any other action. This is very often a goal resolved earlier this same session (achieved or dropped) — citing it here names which now-closed commitment this cleanup step belongs to; it does not re-register or reactivate it, any more than citing it as a parent_goal_id would.>"}
++
++A FOCUS may also carry a **filter**: which of the artifact's events you
++want to perceive, and which not. It is optional; without one you perceive
++everything, by default, as described under NEW PERCEPTS.
++
++  {"kind": "FOCUS", "artifact_id": "<id>", "filter": {"include": [<pattern>, ...], "exclude": [<pattern>, ...]}, "goal_id": "<the already-registered goal this focus serves — never omit>"}
++
++Either list may be absent. A pattern is an object with any of these keys,
++and it matches an event when every key it has matches: "kind"
++(operation_started, operation_completed, operation_failed,
++property_changed, property_removed or signal), "name" (the property, the
++signal or the operation), "cause" (self: an operation of yours produced
++the event; other: an operation of another agent; none: nothing an agent
++did, for instance a person using an interface, or a timer) and "value"
++(the new value of a property, as text). An event reaches you if the
++include list is empty or matches it, and the exclude list does not match
++it. A filter replaces the defaults for that artifact, the feedback of your
++own operations included. A filter on an artifact you do not otherwise
++observe makes you an observer of it, but only of what the filter lets
++through: {"include": [{"kind": "operation_failed"}]} keeps only the
++failures of what you invoke there. A FOCUS with a filter on an artifact
++you already observe replaces its filter (without one it registers
++nothing, as before), and {} is a filter that lets everything through;
++STOP_OBSERVING removes the filter.
++Use a filter to drop what you never need to react to, for instance the
++echo of your own move: {"exclude": [{"kind": "property_changed", "name": "board", "cause": "self"}]}.
++Dropping an event does not lose what it announced, since the current
++state of every artifact you observe is in WORKSPACE every turn; but a
++pending trigger, or a reflex, that waits for an event your filter keeps
++from you will never fire. If you invoke operations whose success your
++filter keeps from you, you need not WAIT afterwards: the next event that
++passes your filter wakes you (a failure does, unless you filtered it out
++too), or, if none does, a timeout.
+ 
+ FOCUS and STOP_OBSERVING may never both target the same artifact within

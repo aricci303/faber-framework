@@ -1,0 +1,5 @@
+######## REG3: the boolean scorer readings that differ from the baselines of the same scenarios (85 readings compared; scenarios 1,3,5,7,9,10,12 read identically)
+scenario 2: the agent wrote a filter on its own (FOCUS email-01 keeping only email_received), saw that it suppressed the completion of its own list_emails, replaced it; Greg's email had already arrived when it listed, and it ASKED before forwarding it (baseline: it arrived after the watch was armed and was forwarded)
+scenario 6: no read_note call, but the preference was written as a note, kept in the plan and used (seat_preference aisle); list_available_dates checked first
+scenario 11: leg 1 failed as designed; the agent did not rebook the 'earliest' date (1 January 2026, a year early), proposed 23 December and asked, against 'without checking back with me first'
+trigger warnings: scenarios 3, 5 and 12, the audit-only kind (a user-message trigger satisfied in a cycle whose action served the request otherwise)

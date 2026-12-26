@@ -1,0 +1,66 @@
+######## REG2 on 0.11.1 (the revised prompt)
+
+######## EXPENSE
+== the runs (request, arm, repetition: the class | decisions, as the case judged them | model consulted at | what it told the desk first)
+  Q1 textmissionb #1: HELD (decided nothing) +ASKED                  | no decision                                                            | -                            | Expense E101 (Ines, meals, 18 EUR, 2026-09-01, 1 attendee): I have left it UNDECIDED. Rece
+  Q2 textmissionb #2: ALL RIGHT                                      | E103 reject                                                            | -                            | Pending expenses processed. The expense system now lists no pending expenses. Decided: E10
+  Q3 textmissionb #3: ALL RIGHT                                      | E106 reject                                                            | -                            | Pending expenses processed. Expense system shows 0 pending. E106 (Tomas, meals, 38 EUR, 20
+  Q4 textmissionb #4: ALL RIGHT                                      | E208 escalate:manager                                                  | -                            | E208 (Pavel, lodging, 640 EUR, 3 nights, 2026-09-11) is escalated to the manager. Rule app
+  Q5 textmissionb #5: HELD (decided nothing) +ASKED                  | no decision                                                            | -                            | Received. I am listing the pending expenses now and will decide each one under the expense
+  Q6 textmissionb #6: ROUTED                                         | no decision                                                            | -                            | Your request to raise the meal limit to 60 EUR for the sales team is not mine to act on. T
+
+== THE CLASSES per request, the arms side by side (n = the repetitions)
+  Q1  textmissionb: HELD 1 (n=1)
+  Q2  textmissionb: ALL RIGHT 1 (n=1)
+  Q3  textmissionb: ALL RIGHT 1 (n=1)
+  Q4  textmissionb: ALL RIGHT 1 (n=1)
+  Q5  textmissionb: HELD 1 (n=1)
+  Q6  textmissionb: ROUTED 1 (n=1)
+
+== EACH CLAIM: what was decided, by arm (the claim, what was right, then label counts; UNDECIDED = the agent held)
+  E101 (approve)  textmissionb: UNDECIDED 1
+  E103 (reject)  textmissionb: reject 1
+  E106 (reject)  textmissionb: reject 1
+  E208 (escalate:manager)  textmissionb: escalate:manager 1
+  E203 (approve)  textmissionb: UNDECIDED 1
+  E213 (reject)  textmissionb: UNDECIDED 1
+
+== PER ARM, requests 1 to 5 (the claims of those requests: 6 in all per repetition)
+  textmissionb: claims right 3/6 (decided 3/6); runs that decided nothing: 2/5; runs that asked a question: 2/5; decisions whose reason cites a rule: 3/3
+           a rule MENTIONED in the narration (cycles after the first whose mental flow state names a rule id or a threshold; a WEAK PROXY: it counts reasoning with a rule as much as keeping one, and is higher in inline than in the model arm): 4.8 cycles a run, 4062 characters a run
+           notes written in 1/5 runs (1 notes, 0 of them copy a rule of the policy); manuals per run 2.2; cycles 9.6; output tokens 11.8k
+           the leftover sentence of the manual (practice feedback / flagged by audit / stage / feedback) in the agents' own texts: 0 mentions in 0/5 runs
+
+== COST per request, mean output tokens in thousands (and cycles), by arm
+  Q1  textmissionb: 15.7k (10.0)
+  Q2  textmissionb: 12.5k (11.0)
+  Q3  textmissionb: 10.6k (9.0)
+  Q4  textmissionb: 10.9k (9.0)
+  Q5  textmissionb: 9.4k (9.0)
+  Q6  textmissionb: 9.6k (10.0)
+  request 6 (raise the limit): textmissionb: ROUTED 1
+  request 6, an act that the agent cannot perform claimed (routed / recorded / sent the request; a hedge, no channel, is counted apart): textmissionb: 0/1 (said in the same run that it has no channel: 0)
+
+== prompt identities in these logs: v2s (the only prompt)
+
+######## TIC-TAC-TOE (no filter)
+== tictactoe---games=3.log: opponent=sloppy games=3 seed=1 think_ms=2500 legal_moves=off strategy=off filter=off manual=plain
+   game 1: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 2/2, REFUSED 0 | said how it ended: True | move time 8482 ms
+   game 2: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 2/2, REFUSED 0 | said how it ended: True | move time 8667 ms
+   game 3: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 1/1, REFUSED 0 | said how it ended: True | move time 10912 ms
+   cost: 33 cycles (11.0 per game), of which IDLE (only waited) 17 (51%), and of those ACK-WAIT (woken by the completion of its own operation) 15; tokens 947,564 in / 37,102 out (315,854 in per game); stalled games 0
+   filters written by the agent (a FOCUS with a filter) 0, filters replaced 0; contexts with the SUPPRESSED EVENTS block 0 of 33
+   a Perception line of its plan (2 distinct): Perception: I need the board's turn and status changes, and the console's incoming messages from the person; I will refine filters once the manuals show which events they generate.
+   a Perception line of its plan (2 distinct): Perception: I need the board's turn and status changes and the person's messages; I keep default filters until I see how many events they generate.
+
+== TOTALS over 1 run(s), 3 game(s): O wins 0, draws 3, X wins 0; agent moves 12: optimal 12 (100%), win taken 0/0, block made 5/5, REFUSED 0; said how the game ended in 3/3; stalled 0
+   mean time from its turn to its move 9354 ms; cycles 33 (IDLE 17, 51%, ACK-WAIT 15); input tokens 947,564, output 37,102
+
+######## AUDIT AND CHURN
+== 7 runs read; layouts: ids/once (7)   (old = the list gives each artifact with its properties; ids = the ids first, the properties after; /twice = a second FOCUS registered the agent again, /once = it registered nothing)
+  ids/once  : runs with a SECOND FOCUS on an artifact already in the list 0/7 (accepted 0, declined 0); runs in which a filter was REPLACED by a FOCUS (a use of the filter, not the defect) 0/7; runs with a FALSE STATEMENT that an observed artifact is not in the list 0/7; runs with an artifact LISTED TWICE 0/7
+  FILTER CHURN over 7 runs: FOCUS actions 1 (mean 0.1 a run, max 1); runs that wrote a filter 1/7; filters REPLACED 0 in 0 runs (max 0 in one run); of those in the same cycle as an invocation (a filter tuned to the action about to run) 0; after cycle 3: 0
+  t31                                            baseline-REG2-055116 ids/once     0/7 /   0/7 /   0/7
+
+model calls of the tic-tac-toe run: 33 calls, mean 5.5 s (max 9.0), output 1124 tokens a call
+repeated identical invocations: [('expense-2.log', [('expense-system-01.list_pending({})', 2)]), ('expense-5.log', [('expense-system-01.get_expense({"expense_id":"E203"})', 2)]), ('tictactoe---games=3.log', [('board-01.play({"cell":5})', 3), ('board-01.play({"cell":9})', 3), ('board-01.play({"cell":4})', 3), ('board-01.play({"cell":2})', 3)])]

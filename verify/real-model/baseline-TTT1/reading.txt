@@ -1,0 +1,18 @@
+######## THE TIC-TAC-TOE READER on the first real run (sloppy person, 3 games)
+== tictactoe---games=3.log: opponent=sloppy games=3 seed=1 think_ms=2500 legal_moves=off strategy=off
+   game 1: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 2/2, REFUSED 0 | said how it ended: True | move time 6180 ms
+   game 2: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 2/2, REFUSED 0 | said how it ended: True | move time 6840 ms
+   game 3: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 1/1, REFUSED 0 | said how it ended: True | move time 7334 ms
+   cost: 32 cycles (10.7 per game), of which IDLE (only waited) 16 (50%), and of those ACK-WAIT (woken by the completion of its own operation) 15; tokens 849,564 in / 28,901 out (283,188 in per game); stalled games 0
+
+== TOTALS over 1 run(s), 3 game(s): O wins 0, draws 3, X wins 0; agent moves 12: optimal 12 (100%), win taken 0/0, block made 5/5, REFUSED 0; said how the game ended in 3/3; stalled 0
+   mean time from its turn to its move 6785 ms; cycles 32 (IDLE 16, 50%, ACK-WAIT 15); input tokens 849,564, output 28,901
+
+######## THE FIRST GAME, CYCLE BY CYCLE (what woke the cycle -> what the agent did)
+cycle 1: focus_changed x3 -> reads the two manuals
+cycles 2,4,6,8: woken by prop:board prop:turn prop:status (the person's move) -> play(cell) [one model call each]
+cycles 3,5,7,9: woken by operation_started + the echo of its own move (prop:board prop:turn prop:status) + operation_completed -> WAIT [one model call each, only to wait]
+cycle 10: the person's last move -> send_msg_to_user; cycle 11: operation_started + operation_completed -> WAIT
+
+######## LATENCY: time from its turn to its move, per move (s): 10.6 2.9 4.6 6.7 5.1 7.4 8.7 6.1 5.1 8.7 5.0 10.4 (mean 6.8); model call times 2.3-8.0 s (mean 4.7)
+######## the end-of-game messages: three, all correct, e.g. 'The game ended in a draw. Final board: X O X / O O X / X X O. Neither of us got three in a row.'

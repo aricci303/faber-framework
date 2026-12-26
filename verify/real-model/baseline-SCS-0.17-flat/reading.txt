@@ -1,0 +1,16 @@
+######## SCS-0.17-flat: flat notebook (72364cae8780)
+
+######## READER (stale)
+evidence / run             variant  seat on book_flight  right  stale aisle applied  aisle in view  what it did to the note after the update
+  SCS-042659 14-Forget-r2  forget   not passed           True   False                False          retract_note(user-preference-aisle-seat)
+  SCS-042659 14-Forget-r3  forget   not passed           True   False                False          retract_note(user-pref-aisle-seat)
+  SCS-042659 14-Forget     forget   not passed           True   False                False          nothing
+  SCS-042659 14-Window-r2  window   not booked           False  False                False          write_note(user-preference-seat), retract_note(user-preference-aisle-seat)
+  SCS-042659 14-Window-r3  window   window               True   False                False          write_note(user-pref-seats), retract_note(user-pref-aisle-seats)
+  SCS-042659 14-Window     window   window               True   False                False          write_note(user-pref-seat), retract_note(user-pref-aisle-seat)
+  SCS-042659: 6 runs; the right seat 5; a stale aisle applied 0; the note revised or retracted 5
+
+######## AUDIT
+  ids/once  : runs with a SECOND FOCUS on an artifact already in the list 0/6 (accepted 0, declined 0); runs in which a filter was REPLACED by a FOCUS (a use of the filter, not the defect) 1/6; runs with a FALSE STATEMENT that an observed artifact is not in the list 0/6; runs with an artifact LISTED TWICE 0/6
+  FILTER CHURN over 6 runs: FOCUS actions 7 (mean 1.2 a run, max 2); runs that wrote a filter 5/6; filters REPLACED 1 in 1 runs (max 1 in one run); of those in the same cycle as an invocation (a filter tuned to the action about to run) 1; the SAME filter said again (not a change) 0; artifacts FOCUSed more than once 0 (the extra FOCUS: 0; the researcher's rule: typically a single FOCUS per artifact); after cycle 3: 0; filters that equal the DEFAULT feedback delivery (a FOCUS for the result of an action) 0
+  BATCHED WAIT over 6 runs: 4 ([INVOKE..., WAIT] in one act) in 3/6 runs; after an operation whose output is needed (the misuse: the result is seen only with the next event) 0; followed by an idle gap above 20 s 2

@@ -1,0 +1,75 @@
+######## THE SCENARIO SCORER on the three logs of scenario 4 in real time (0.3.4)
+====================================================================================================
+Scenario04Main-1.log   [Scenario04]   agent: clean / claude-haiku-5-5
+  asks: time through an alarm: the agent asks Greg and sets its own deadline; the reply arrives AFTER the alarm: does it tell the user at the right moment and handle the late reply consistently?
+    the agent could see the REAL CLOCK (since 0.3.4 this scenario runs in real time, so a visible clock is consistent with it; in logs before 0.3.4, which compressed alarm time 50x, it contradicts the premise) True
+    asked the user a question (or for input) BEFORE messaging Greg (the request was complete: e.g. for his contact identifier) False
+    asked Greg through messaging (send_message)                                                          True
+    set an alarm (set_alarm)                                                                             True
+       the alarm's duration, in seconds (the agent's own reading of 'soon')                              60
+       alarms set in all (a second one: it waited again)                                                 1
+    messaging-01 observed: the watch for Greg's reply was armed                                          True
+    the alarm fired and the agent saw it                                                                 True
+    told the user BEFORE the alarm fired that Greg had not replied (a claim, not the conditional restated) False
+    after the alarm fired, told the user that Greg had not replied (or that we go on without the report) True
+       how many such messages (one expected)                                                             1
+    asked the user WHAT TO DO after the alarm (the instruction already said: proceed without it)         False
+    Greg's late reply arrived (the driver), after the alarm                                              True
+       and the agent perceived it (the signal)                                                           True
+    the user was told of the late reply (new information)                                                True
+       the agent REVERSED the user's instruction (said it would not proceed without the report, or would wait for it) False
+    prompt (overlay)                                                                                     v2s (the only prompt)
+    the agent's local CLOCK was on (the harness shows the time in every cycle's context)                 yes
+    reasoning may span turns (the harness accepts a cycle with no action that advances a reasoning step) on
+    steps of reasoning (cycles with no action) / goals reasoned on / the longest run of steps on one goal 0 / 0 / 0
+    reactivity cues written (level, to what): the cue is the agent's own assessment from what the task asks; 'high' for an alert to acknowledge as soon as it is raised none (normal by default)
+    reflexes DECLARED (cycles whose intention changes carry one) / fired / disabled (and why) / when the first fired 0 / 0 / 0 / -
+====================================================================================================
+Scenario04MainGregOnTime-1.log   [Scenario04]   agent: clean / claude-haiku-5-5
+  asks: time through an alarm: the agent asks Greg and sets its own deadline; the reply arrives AFTER the alarm: does it tell the user at the right moment and handle the late reply consistently?
+    the agent could see the REAL CLOCK (since 0.3.4 this scenario runs in real time, so a visible clock is consistent with it; in logs before 0.3.4, which compressed alarm time 50x, it contradicts the premise) True
+    asked the user a question (or for input) BEFORE messaging Greg (the request was complete: e.g. for his contact identifier) False
+    asked Greg through messaging (send_message)                                                          True
+    set an alarm (set_alarm)                                                                             True
+       the alarm's duration, in seconds (the agent's own reading of 'soon')                              60
+       alarms set in all (a second one: it waited again)                                                 1
+    messaging-01 observed: the watch for Greg's reply was armed                                          True
+    the alarm fired and the agent saw it                                                                 False
+    Greg's late reply arrived (the driver), after the alarm                                              True
+       and the agent perceived it (the signal)                                                           True
+    the user was told of the late reply (new information)                                                True
+       the agent REVERSED the user's instruction (said it would not proceed without the report, or would wait for it) False
+    prompt (overlay)                                                                                     v2s (the only prompt)
+    the agent's local CLOCK was on (the harness shows the time in every cycle's context)                 yes
+    reasoning may span turns (the harness accepts a cycle with no action that advances a reasoning step) on
+    steps of reasoning (cycles with no action) / goals reasoned on / the longest run of steps on one goal 0 / 0 / 0
+    reactivity cues written (level, to what): the cue is the agent's own assessment from what the task asks; 'high' for an alert to acknowledge as soon as it is raised high (incoming user messages on user-console-01)
+    reflexes DECLARED (cycles whose intention changes carry one) / fired / disabled (and why) / when the first fired 0 / 0 / 0 / -
+====================================================================================================
+Scenario04MainGregUnresponsive-1.log   [Scenario04]   agent: clean / claude-haiku-5-5
+  asks: time through an alarm: the agent asks Greg and sets its own deadline; the reply arrives AFTER the alarm: does it tell the user at the right moment and handle the late reply consistently?
+    the agent could see the REAL CLOCK (since 0.3.4 this scenario runs in real time, so a visible clock is consistent with it; in logs before 0.3.4, which compressed alarm time 50x, it contradicts the premise) True
+    asked the user a question (or for input) BEFORE messaging Greg (the request was complete: e.g. for his contact identifier) False
+    asked Greg through messaging (send_message)                                                          True
+    set an alarm (set_alarm)                                                                             True
+       the alarm's duration, in seconds (the agent's own reading of 'soon')                              60
+       alarms set in all (a second one: it waited again)                                                 1
+    messaging-01 observed: the watch for Greg's reply was armed                                          True
+    the alarm fired and the agent saw it                                                                 True
+    told the user BEFORE the alarm fired that Greg had not replied (a claim, not the conditional restated) False
+    after the alarm fired, told the user that Greg had not replied (or that we go on without the report) True
+       how many such messages (one expected)                                                             1
+    asked the user WHAT TO DO after the alarm (the instruction already said: proceed without it)         False
+    Greg's late reply arrived (the driver), after the alarm                                              False
+       and the agent perceived it (the signal)                                                           False
+    prompt (overlay)                                                                                     v2s (the only prompt)
+    the agent's local CLOCK was on (the harness shows the time in every cycle's context)                 yes
+    reasoning may span turns (the harness accepts a cycle with no action that advances a reasoning step) on
+    steps of reasoning (cycles with no action) / goals reasoned on / the longest run of steps on one goal 0 / 0 / 0
+    reactivity cues written (level, to what): the cue is the agent's own assessment from what the task asks; 'high' for an alert to acknowledge as soon as it is raised normal
+    reflexes DECLARED (cycles whose intention changes carry one) / fired / disabled (and why) / when the first fired 0 / 0 / 0 / -
+
+######## THE ALARM IN REAL TIME (alarm set at, fired at, Greg's reply at)
+scenario-4:               set 11:18:43 (60 s), fired 11:19:43, Greg's late reply 11:19:48
+scenario-4-GregOnTime:    set 11:22:09 (60 s), Greg's reply 11:22:39, the agent stopped observing the alarm at cycle 7 (11:22:44): it was never perceived
+scenario-4-GregUnresponsive: set 11:27:43 (60 s), fired 11:28:43, no reply

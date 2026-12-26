@@ -1,0 +1,7 @@
+the system prompt of this build: sha256 593e71d4b554   (the research prompt of 0.9 is sha256 4db1f7a9582d; the revised one is pinned in verify/golden/PROMPT-LINEAGE)
+run                                result  cycles  tokens (input / output)            flags: retry repair notice terms reflex reasoning trigger-warn
+tictactoe --games=3 --filter=own --board-observe=agent --board-manual=events ok      23      679404 / 28872                     0 0 0 0 0 0 0   (200s)
+tictactoe --games=3 --filter=own --board-observe=agent --board-manual=events ok      30      890459 / 34272                     0 0 0 0 0 0 0   (207s)
+tictactoe --games=3 --filter=own --board-observe=agent --board-manual=plain ok      31      917676 / 36579                     0 0 0 0 0 0 0   (218s)
+tictactoe --games=3 --filter=own --board-observe=agent --board-manual=plain ok      31      916954 / 52390                     0 0 0 0 0 0 0   (276s)
+system prompt in the logs: sha256 593e71d4b554 

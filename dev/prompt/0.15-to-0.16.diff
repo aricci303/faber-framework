@@ -1,0 +1,27 @@
+--- system-prompt-0.15.md
++++ system-prompt-0.16.md
+@@ -858,5 +858,12 @@
+ give to a device typically needs no turn of its own; a query, a
+ reservation, or any operation whose outputs its manual lists and you
+-intend to use does. A WAIT can never come
++intend to use does.
++
++A WAIT in a batch does not wait for these results: it says that you do
++not need them now. To wait for a result, take no WAIT, so that your next
++turn starts when it arrives (a completion that a pending trigger of yours
++is waiting for also wakes you, even inside a batch).
++
++A WAIT can never come
+ before another action, nor be batched with a FOCUS or a STOP_OBSERVING: if
+ another action is genuinely ready, take it instead of WAIT, and if none
+@@ -941,5 +948,9 @@
+ value, filter on that value (name and value), not on every change of the
+ property. An include list names what you want to hear and drops the rest;
+-an exclude list drops only what you name.
++an exclude list drops only what you name. Observation starts now: what
++happened before your FOCUS is not delivered to you, so when what you wait
++for may already have happened, read the artifact's current state (its
++properties, or an operation that reports it) before you rely on a future
++event.
+ 
+ **Typically a single FOCUS per artifact is enough; do not repeat it.** A

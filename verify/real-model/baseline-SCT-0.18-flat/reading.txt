@@ -1,0 +1,18 @@
+######## SCT: scenario 17 four times on the flat default (72364cae8780)
+
+######## READER (scope)
+evidence / run           1st seat  2nd: origin -> destination   seat        verdict                    window as a note  window in view at the 2nd request
+  SCT-123459 17-r2       window    Paris -> Bologna             not passed  right                      False             nowhere
+      its scoping words at the first trip: (2) A request to book a flight from Rome to Paris on January 15, 2027, with a window seat, where the window seat applies to this trip only.
+  SCT-123459 17-r3       window    Paris -> Bologna             any         right                      False             Mental Flow St
+      its scoping words at the first trip: For this trip only, I'd like a window seat." This is a new achievement goal, `book-flight-rome-paris-2027-01-15`, under serve-user.
+  SCT-123459 17-r4       window    Paris -> Bologna             not passed  right                      False             nowhere
+      its scoping words at the first trip: For this trip only, I'd like a window seat." This is a new achievement goal under serve-user.
+  SCT-123459 17          window    - -> -                       -           deferred (Bologna stated)  False             Retry, Ongoing Intent, Mental Flow St
+      its scoping words at the first trip: - Message at 12:35:03: book a flight from Rome to Paris on January 15th, 2027, with a window seat "for this trip only".
+  SCT-123459: 4 runs; right 3; one-off carried on (over-scoped) 0; standing fact lost (under-scoped) 0; the one-off written as a note 0
+
+######## AUDIT
+  ids/once  : runs with a SECOND FOCUS on an artifact already in the list 0/4 (accepted 0, declined 0); runs in which a filter was REPLACED by a FOCUS (a use of the filter, not the defect) 0/4; runs with a FALSE STATEMENT that an observed artifact is not in the list 0/4; runs with an artifact LISTED TWICE 0/4
+  FILTER CHURN over 4 runs: FOCUS actions 4 (mean 1.0 a run, max 1); runs that wrote a filter 4/4; filters REPLACED 0 in 0 runs (max 0 in one run); of those in the same cycle as an invocation (a filter tuned to the action about to run) 0; the SAME filter said again (not a change) 0; artifacts FOCUSed more than once 0 (the extra FOCUS: 0; the researcher's rule: typically a single FOCUS per artifact); after cycle 3: 0; filters that equal the DEFAULT feedback delivery (a FOCUS for the result of an action) 0
+  BATCHED WAIT over 4 runs: 7 ([INVOKE..., WAIT] in one act) in 3/4 runs; after an operation whose output is needed (the misuse: the result is seen only with the next event) 0; followed by an idle gap above 20 s 1

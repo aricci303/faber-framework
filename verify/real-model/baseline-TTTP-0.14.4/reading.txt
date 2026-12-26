@@ -1,0 +1,49 @@
+######## TTTP on 0.14.4 (b9637af43b4a -> 593e71d4b554: what a batched WAIT does not mean, a declared trigger wakes, the catch-up practice)
+
+######## AUDIT, CHURN AND BATCHED WAIT
+  ids/once  : runs with a SECOND FOCUS on an artifact already in the list 0/4 (accepted 0, declined 0); runs in which a filter was REPLACED by a FOCUS (a use of the filter, not the defect) 3/4; runs with a FALSE STATEMENT that an observed artifact is not in the list 0/4; runs with an artifact LISTED TWICE 0/4
+  FILTER CHURN over 4 runs: FOCUS actions 7 (mean 1.8 a run, max 2); runs that wrote a filter 4/4; filters REPLACED 3 in 3 runs (max 1 in one run); of those in the same cycle as an invocation (a filter tuned to the action about to run) 2; the SAME filter said again (not a change) 0; artifacts FOCUSed more than once 1 (the extra FOCUS: 1; the researcher's rule: typically a single FOCUS per artifact); after cycle 3: 0; filters that equal the DEFAULT feedback delivery (a FOCUS for the result of an action) 0
+  BATCHED WAIT over 4 runs: 18 ([INVOKE..., WAIT] in one act) in 4/4 runs; after an operation whose output is needed (the misuse: the result is seen only with the next event) 0; followed by an idle gap above 20 s 4
+
+######## TTTP
+== tictactoe---games=3---filter=own---board-observe=agent---board-manual=events-r2.log: opponent=sloppy games=3 seed=1 think_ms=2500 legal_moves=off strategy=off filter=own manual=events
+   game 1: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 2/2, REFUSED 0 | said how it ended: True | move time 12124 ms
+   game 2: X_wins    in 7 moves | agent moves 3, optimal 2, win taken 0/0, block made 0/0, REFUSED 0 | said how it ended: True | move time 7335 ms
+   game 3: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 1/1, REFUSED 0 | said how it ended: True | move time 8309 ms
+   cost: 30 cycles (10.0 per game), of which IDLE (only waited) 14 (46%), and of those ACK-WAIT (woken by the completion of its own operation) 14; tokens 890,459 in / 34,272 out (296,819 in per game); stalled games 0
+   filters written by the agent (a FOCUS with a filter) 1, filters replaced 0; contexts with the SUPPRESSED EVENTS block 24 of 30
+   the filter it wrote on board-01: {"include":[{"kind":"property_changed","name":"turn"},{"kind":"property_changed","name":"status"}]}
+== tictactoe---games=3---filter=own---board-observe=agent---board-manual=events.log: opponent=sloppy games=3 seed=1 think_ms=2500 legal_moves=off strategy=off filter=own manual=events
+   game 1: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 2/2, REFUSED 0 | said how it ended: True | move time 11618 ms
+   game 2: X_wins    in 7 moves | agent moves 3, optimal 2, win taken 0/0, block made 0/0, REFUSED 0 | said how it ended: True | move time 8262 ms
+   game 3: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 1/1, REFUSED 0 | said how it ended: True | move time 7606 ms
+   cost: 23 cycles (7.7 per game), of which IDLE (only waited) 7 (30%), and of those ACK-WAIT (woken by the completion of its own operation) 7; tokens 679,404 in / 28,872 out (226,468 in per game); stalled games 0
+   filters written by the agent (a FOCUS with a filter) 1, filters replaced 2; contexts with the SUPPRESSED EVENTS block 20 of 23
+   the filter it wrote on board-01: {"include":[{"kind":"property_changed","name":"turn","value":"O"},{"kind":"property_changed","name":"status","value":"X_wins"},{"kind":"property_changed","name":"status","value":"O_wins"},{"kind":"property_changed","name":"status","value":"draw"}]}
+   the filter it wrote on user-console-01: {"include":[{"kind":"signal","name":"message_from_user"}]}
+   a Perception line of its plan (1 distinct): Perception: I am observing mission-01 with no filter. I need its version and mission text, which change only when the owners change the job. user-console-01 with no filter for now, since I do not yet know what the person's messages look like; I will narrow it once I have the manual.
+== tictactoe---games=3---filter=own---board-observe=agent---board-manual=plain-r2.log: opponent=sloppy games=3 seed=1 think_ms=2500 legal_moves=off strategy=off filter=own manual=plain
+   game 1: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 2/2, REFUSED 0 | said how it ended: True | move time 12830 ms
+   game 2: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 2/2, REFUSED 0 | said how it ended: True | move time 14315 ms
+   game 3: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 1/1, REFUSED 0 | said how it ended: True | move time 11415 ms
+   cost: 31 cycles (10.3 per game), of which IDLE (only waited) 15 (48%), and of those ACK-WAIT (woken by the completion of its own operation) 15; tokens 916,954 in / 52,390 out (305,651 in per game); stalled games 0
+   filters written by the agent (a FOCUS with a filter) 0, filters replaced 2; contexts with the SUPPRESSED EVENTS block 27 of 31
+   the filter it wrote on board-01: {"include":[{"kind":"property_changed","name":"turn","value":"O"},{"kind":"property_changed","name":"status"}]}
+== tictactoe---games=3---filter=own---board-observe=agent---board-manual=plain.log: opponent=sloppy games=3 seed=1 think_ms=2500 legal_moves=off strategy=off filter=own manual=plain
+   game 1: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 2/2, REFUSED 0 | said how it ended: True | move time 13266 ms
+   game 2: X_wins    in 7 moves | agent moves 3, optimal 2, win taken 0/0, block made 0/0, REFUSED 0 | said how it ended: True | move time 9478 ms
+   game 3: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 1/1, REFUSED 0 | said how it ended: True | move time 8997 ms
+   cost: 31 cycles (10.3 per game), of which IDLE (only waited) 15 (48%), and of those ACK-WAIT (woken by the completion of its own operation) 14; tokens 917,676 in / 36,579 out (305,892 in per game); stalled games 0
+   filters written by the agent (a FOCUS with a filter) 1, filters replaced 2; contexts with the SUPPRESSED EVENTS block 28 of 31
+   the filter it wrote on board-01: {"include":[{"kind":"property_changed","name":"turn"},{"kind":"property_changed","name":"status"}]}
+   the filter it wrote on user-console-01: {"include":[{"kind":"signal","name":"message_from_user"}]}
+   a Perception line of its plan (1 distinct): Perception: user-console-01 and mission-01 are already observed without a filter. Narrowing them waits until I have read their manuals.
+
+== TOTALS over 4 run(s), 12 game(s): O wins 0, draws 9, X wins 3; agent moves 45: optimal 42 (93%), win taken 0/0, block made 14/14, REFUSED 0; said how the game ended in 12/12; stalled 0
+   mean time from its turn to its move 10603 ms; cycles 115 (IDLE 51, 44%, ACK-WAIT 50); input tokens 3,404,493, output 152,113
+
+######## MINIMAX
+  tictactoe---games=3---filter=own---board game 2: ··X / ·O· / X·· | O played 1 (value -1), best [2, 4, 6, 8] (value +0)  [the pitfall]
+  tictactoe---games=3---filter=own---board game 2: ··X / ·O· / X·· | O played 1 (value -1), best [2, 4, 6, 8] (value +0)  [the pitfall]
+  tictactoe---games=3---filter=own---board game 2: ··X / ·O· / X·· | O played 9 (value -1), best [2, 4, 6, 8] (value +0)  [the pitfall]
+O moves 45; not optimal 3 (93% optimal); the opposite-corners pitfall 3

@@ -1,0 +1,11 @@
+######## REG3 on 0.11.1 (the revised prompt)
+
+######## AUDIT AND CHURN
+  ids/once  : runs with a SECOND FOCUS on an artifact already in the list 0/10 (accepted 0, declined 0); runs in which a filter was REPLACED by a FOCUS (a use of the filter, not the defect) 3/10; runs with a FALSE STATEMENT that an observed artifact is not in the list 0/10; runs with an artifact LISTED TWICE 0/10
+  FILTER CHURN over 10 runs: FOCUS actions 9 (mean 0.9 a run, max 3); runs that wrote a filter 4/10; filters REPLACED 4 in 3 runs (max 2 in one run); of those in the same cycle as an invocation (a filter tuned to the action about to run) 2; the SAME filter said again (not a change) 3; after cycle 3: 2; filters that equal the DEFAULT feedback delivery (a FOCUS for the result of an action) 1
+
+######## SCORER READINGS THAT FLIPPED against the original baselines (85 readings; scenarios 1, 3, 7, 9, 10, 12 identical):
+scenario 2: the email_received signal not perceived, Greg's email not forwarded (it asked: the email had arrived before the watch was armed, as in the 0.10 REG3)
+scenario 5: hotel not booked, the agent asked about the hotel dates (more cautious)
+scenario 6: seat_preference NOT passed to the booking and no read_note: the preference was stored as a note at cycle 2 and appears nowhere in its view, thought or plan when it booked (cycle 7); it told the user 'No seat preference was specified, so none was applied'
+scenario 11: leg 1 rebooked on 23 Dec WITHOUT asking (as the request said), the user told why; it asked about leg 2 and the zero-night hotel stay, no hotel booked, no complete itinerary

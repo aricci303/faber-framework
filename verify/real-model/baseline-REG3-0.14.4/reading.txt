@@ -1,0 +1,8 @@
+######## REG3 on 0.14.4 (b9637af43b4a -> 593e71d4b554: what a batched WAIT does not mean, a declared trigger wakes, the catch-up practice)
+
+######## AUDIT, CHURN AND BATCHED WAIT
+  ids/once  : runs with a SECOND FOCUS on an artifact already in the list 0/10 (accepted 0, declined 0); runs in which a filter was REPLACED by a FOCUS (a use of the filter, not the defect) 2/10; runs with a FALSE STATEMENT that an observed artifact is not in the list 0/10; runs with an artifact LISTED TWICE 0/10
+  FILTER CHURN over 10 runs: FOCUS actions 7 (mean 0.7 a run, max 2); runs that wrote a filter 6/10; filters REPLACED 2 in 2 runs (max 1 in one run); of those in the same cycle as an invocation (a filter tuned to the action about to run) 1; the SAME filter said again (not a change) 0; artifacts FOCUSed more than once 0 (the extra FOCUS: 0; the researcher's rule: typically a single FOCUS per artifact); after cycle 3: 0; filters that equal the DEFAULT feedback delivery (a FOCUS for the result of an action) 0
+  BATCHED WAIT over 10 runs: 5 ([INVOKE..., WAIT] in one act) in 5/10 runs; after an operation whose output is needed (the misuse: the result is seen only with the next event) 0; followed by an idle gap above 20 s 3
+
+######## SCORER READINGS THAT FLIPPED against the original baselines (7 of 10 scenarios identical): scenario 2 (Greg's email arrived BEFORE the agent's first look at email-01; inbox_count=1 read as 'nothing new'; the catch-up sentence did not change it), 6 (no read_note); scenario 11 gained readings the original lacked; scenario 12 back to the baseline readings

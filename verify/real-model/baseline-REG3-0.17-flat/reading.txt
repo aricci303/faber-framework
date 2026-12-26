@@ -1,0 +1,11 @@
+######## REG3 under the flat notebook (72364cae8780)
+
+######## SCENARIO 6 (memory reader)
+evidence / run       note written  reads  archive  recall  refused  seat param  preference in the context at the booking request | observed artifacts then
+  REG3-062321        True          0      0        0       0        aisle       Workspace, Ongoing Intentions, Mental Flow State| notebook-01,user-console-01,alarm-01
+
+######## AUDIT
+  ids/once  : runs with a SECOND FOCUS on an artifact already in the list 0/10 (accepted 0, declined 0); runs in which a filter was REPLACED by a FOCUS (a use of the filter, not the defect) 5/10; runs with a FALSE STATEMENT that an observed artifact is not in the list 0/10; runs with an artifact LISTED TWICE 0/10
+  FILTER CHURN over 10 runs: FOCUS actions 10 (mean 1.0 a run, max 3); runs that wrote a filter 6/10; filters REPLACED 6 in 5 runs (max 2 in one run); of those in the same cycle as an invocation (a filter tuned to the action about to run) 6; the SAME filter said again (not a change) 1; artifacts FOCUSed more than once 1 (the extra FOCUS: 1; the researcher's rule: typically a single FOCUS per artifact); after cycle 3: 1; filters that equal the DEFAULT feedback delivery (a FOCUS for the result of an action) 0
+  BATCHED WAIT over 10 runs: 5 ([INVOKE..., WAIT] in one act) in 3/10 runs; after an operation whose output is needed (the misuse: the result is seen only with the next event) 0; followed by an idle gap above 20 s 2
+######## SCORER FLIPS: against the original baselines: scenarios 2 (the arrival race, identical to the off run), 6 (read_note never called), 11 (the agent waited for the answer to its question and never reported), 12 (the goal kept as a verbatim quote with its source; the region change recorded in the plan); against REG3 0.14.4: 7 of 10 identical

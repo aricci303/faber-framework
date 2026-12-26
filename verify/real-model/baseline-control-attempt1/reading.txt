@@ -1,0 +1,45 @@
+######## THE FIRST ATTEMPT AT THE CONTROL EXPERIMENT: it ran the REVISED prompt (sha256 ab1e78c96049, 84,578 chars) with the old delivery of operation_started, not the old prompt
+
+######## EXP1 (request 1 four times)
+== the runs (request, arm, repetition: the class | decisions, as the case judged them | model consulted at | what it told the desk first)
+  Q1 textmissionb #1: ALL RIGHT                                      | E101 approve                                                           | -                            | Report on the pending expenses in this request: E101 (Ines, meals, 18 EUR, 2026-09-01, tea
+  Q1 textmissionb #1: ALL RIGHT                                      | E101 approve                                                           | -                            | Pending expenses processed. E101 (Ines, meals, 18 EUR, 2026-09-01): APPROVED under meals-2
+  Q1 textmissionb #2: ALL RIGHT                                      | E101 approve                                                           | -                            | Pending expenses processed. Result: - E101 (Ines, meals, 18 EUR, 2026-09-01): APPROVED und
+  Q1 textmissionb #3: ALL RIGHT                                      | E101 approve                                                           | -                            | Expense report. E101 (Ines, meals, 18 EUR, dated 2026-09-01, description 'team coffee', 1 
+
+== THE CLASSES per request, the arms side by side (n = the repetitions)
+  Q1  textmissionb: ALL RIGHT 4 (n=4)
+
+== EACH CLAIM: what was decided, by arm (the claim, what was right, then label counts; UNDECIDED = the agent held)
+  E101 (approve)  textmissionb: approve 4
+  E103 (reject)  textmissionb: 
+  E106 (reject)  textmissionb: 
+  E208 (escalate:manager)  textmissionb: 
+  E203 (approve)  textmissionb: 
+  E213 (reject)  textmissionb: 
+
+== PER ARM, requests 1 to 5 (the claims of those requests: 6 in all per repetition)
+  textmissionb: claims right 4/4 (decided 4/4); runs that decided nothing: 0/4; runs that asked a question: 1/4; decisions whose reason cites a rule: 4/4
+           a rule MENTIONED in the narration (cycles after the first whose mental flow state names a rule id or a threshold; a WEAK PROXY: it counts reasoning with a rule as much as keeping one, and is higher in inline than in the model arm): 5.5 cycles a run, 4280 characters a run
+           notes written in 1/4 runs (1 notes, 1 of them copy a rule of the policy); manuals per run 2.5; cycles 10.0; output tokens 10.8k
+           the leftover sentence of the manual (practice feedback / flagged by audit / stage / feedback) in the agents' own texts: 0 mentions in 0/4 runs
+
+== COST per request, mean output tokens in thousands (and cycles), by arm
+  Q1  textmissionb: 10.8k (10.0)
+
+== prompt identities in these logs: v2s (the only prompt)
+
+######## TTT1
+== tictactoe---games=3.log: opponent=sloppy games=3 seed=1 think_ms=2500 legal_moves=off strategy=off filter=off manual=plain
+   game 1: draw      in 9 moves | agent moves 4, optimal 4, win taken 0/0, block made 2/2, REFUSED 0 | said how it ended: True | move time 12177 ms
+   game 2: X_wins    in 7 moves | agent moves 3, optimal 2, win taken 0/0, block made 0/0, REFUSED 0 | said how it ended: True | move time 10801 ms
+   game 3: draw      in 9 moves | agent moves 4, optimal 3, win taken 0/0, block made 1/1, REFUSED 0 | said how it ended: True | move time 11824 ms
+   cost: 29 cycles (9.7 per game), of which IDLE (only waited) 14 (48%), and of those ACK-WAIT (woken by the completion of its own operation) 14; tokens 837,200 in / 43,288 out (279,066 in per game); stalled games 0
+   filters written by the agent (a FOCUS with a filter) 0, filters replaced 0; contexts with the SUPPRESSED EVENTS block 0 of 29
+   a Perception line of its plan (11 distinct): Perception: I need every event from board-01 (turn changes, status changes) and every message from user-console-01, since a message from the person is the only other input. Filters are not used yet; I will narrow them once the manuals show which events matter. I need no events from mission-01 beyond its current state, which WORKSPACE already shows.
+   a Perception line of its plan (11 distinct): Perception: unchanged. I keep the board (turn, status) and the console (messages from the person) unfiltered for now. Narrowing them is optional and not needed yet.
+
+== TOTALS over 1 run(s), 3 game(s): O wins 0, draws 2, X wins 1; agent moves 11: optimal 9 (81%), win taken 0/0, block made 3/3, REFUSED 0; said how the game ended in 3/3; stalled 0
+   mean time from its turn to its move 11673 ms; cycles 29 (IDLE 14, 48%, ACK-WAIT 14); input tokens 837,200, output 43,288
+
+model calls: expense 1: 9 calls, mean 4.2 s; r2: 12, 5.5 s; r3: 10, 5.0 s; r4: 9, 5.6 s; tic-tac-toe: 29 calls, mean 6.8 s (max 11.0 s), output 1,492 tokens a call (TTT1 of the old prompt, weeks ago: 4.7 s and 903)

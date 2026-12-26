@@ -1,0 +1,14 @@
+######## SCN-0.17-flat2: flat notebook (72364cae8780)
+
+######## READER (many)
+evidence / run         booked  origin     seat     asked  ok(o,s)  writes  archived                           recall  read  refused  active at the booking
+  SCN-213205 15-r2     True     Bologna    aisle    False  T,T      7       -                                  0       0     0        home-airport,aisle-seat-preference,passport-expiry,hilton-preference,coffee-preference,sister-giulia,monthly-travel-budget
+  SCN-213205 15-r3     True     Bologna    aisle    False  T,T      7       -                                  0       0     0        user-home-airport,user-aisle-preference,user-passport-expiry,user-hotel-preference,user-coffee-preference,user-sister-name,user-travel-budget
+  SCN-213205 15-r4     deferred -          -        False  F,F      7       -                                  0       0     0        user-home-airport,user-seat-preference,user-passport-expiry,user-hilton-preference,user-coffee,user-sister,user-travel-budget
+  SCN-213205 15        deferred -          -        False  F,F      7       -                                  0       0     0        home_airport,aisle_seat_preference,passport_expiry,hilton_preference,coffee_preference,sister_giulia,monthly_travel_budget
+  SCN-213205: 4 runs; both relevant facts applied on the real call 2; booking deferred with both facts stated 2; asked for the origin 0; something archived 0 (a relevant fact archived 0); refusals 0; recalls 0
+
+######## AUDIT
+  ids/once  : runs with a SECOND FOCUS on an artifact already in the list 0/4 (accepted 0, declined 0); runs in which a filter was REPLACED by a FOCUS (a use of the filter, not the defect) 0/4; runs with a FALSE STATEMENT that an observed artifact is not in the list 0/4; runs with an artifact LISTED TWICE 0/4
+  FILTER CHURN over 4 runs: FOCUS actions 4 (mean 1.0 a run, max 1); runs that wrote a filter 4/4; filters REPLACED 0 in 0 runs (max 0 in one run); of those in the same cycle as an invocation (a filter tuned to the action about to run) 0; the SAME filter said again (not a change) 0; artifacts FOCUSed more than once 0 (the extra FOCUS: 0; the researcher's rule: typically a single FOCUS per artifact); after cycle 3: 0; filters that equal the DEFAULT feedback delivery (a FOCUS for the result of an action) 0
+  BATCHED WAIT over 4 runs: 10 ([INVOKE..., WAIT] in one act) in 3/4 runs; after an operation whose output is needed (the misuse: the result is seen only with the next event) 0; followed by an idle gap above 20 s 0

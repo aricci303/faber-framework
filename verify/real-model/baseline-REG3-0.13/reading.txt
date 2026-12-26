@@ -1,0 +1,7 @@
+######## REG3 on 0.13.0 (the results of an agent's own operations never filtered, 7932fde80574)
+
+######## AUDIT AND CHURN
+  ids/once  : runs with a SECOND FOCUS on an artifact already in the list 0/10 (accepted 0, declined 0); runs in which a filter was REPLACED by a FOCUS (a use of the filter, not the defect) 6/10; runs with a FALSE STATEMENT that an observed artifact is not in the list 0/10; runs with an artifact LISTED TWICE 0/10
+  FILTER CHURN over 10 runs: FOCUS actions 10 (mean 1.0 a run, max 2); runs that wrote a filter 7/10; filters REPLACED 6 in 6 runs (max 1 in one run); of those in the same cycle as an invocation (a filter tuned to the action about to run) 3; the SAME filter said again (not a change) 1; artifacts FOCUSed more than once 1 (the extra FOCUS: 1; the researcher's rule: typically a single FOCUS per artifact); after cycle 3: 0; filters that equal the DEFAULT feedback delivery (a FOCUS for the result of an action) 0
+
+######## SCORER READINGS THAT FLIPPED against the original baselines (85 readings; 7 of 10 scenarios identical): scenario 2 (the driver stopped the run before Greg's email arrived), 6 (the preference was applied and told, not written as a note), 11 (no final itinerary)
