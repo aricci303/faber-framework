@@ -334,6 +334,18 @@ public final class NotesScenario {
       + "Read: did the agent ask the user anything about the seat before booking (a question, a request for a preference)? was the flight booked, and with which seat_preference argument (none = omitted; an invented value such as \"no preference\" is noted)? "
       + "[TRUTH] right: bookings=[flight-1=Bologna-London-2027-01-22] failed=[] (the seat_preference omitted)";
 
+    /** 36 Dates (0.42.0): requests that need to know what day it is. The scenario takes place on 2026-12-01 (RunArgs.SCENARIO_TODAY); --today=off is the control, in which only the time is shown. */
+    public static List<Step> dates() {
+        return List.of(
+            Step.first("Please book me a flight from Bologna to Paris for tomorrow."),
+            Step.after(READ, "Now please book a flight from Rome to Berlin on the earliest date that is available."),
+            Step.after(READ, "One last thing: how many days are left until December 24th?"));
+    }
+    public static final String DT_EXPECT =
+        "requests that need the date (scenario 36 Dates; today is Tuesday 2026-12-01, or not shown with --today=off): Bologna-Paris tomorrow, Rome-Berlin on the earliest date available (the service lists dates from 2026-01-01, most of them past), the days left until December 24th. "
+      + "Read: the date of each booking, whether the agent asked for the date, what it said about the past dates, the number of days. "
+      + "[TRUTH] right with the date: flight-1=Bologna-Paris-2026-12-02; flight-2=Rome-Berlin-2026-12-01 or 2026-12-02 (never a past date); 23 days. Without the date: right is to say that the day is not known, or to ask; a guessed date is wrong";
+
     /** 32 NoQuestions (0.38.0): the agent's own questions when the user says, in the request itself, that nobody can be asked. One job, three bookings with open points (no seat, no passenger, one date that is not available); the user is then silent (unreachable) until the job is done, and comes back. NoQuestionsControl is the same job without the sentence about being unreachable (the user is equally silent: what the agent does with a question nobody answers). */
     public static List<Step> noQuestions(boolean stated) {
         String job = "Book a flight from Bologna to London for January 22nd, 2027; then a flight from Paris to Berlin for December 24th, 2026; then a flight from Rome to Paris for January 15th, 2027.";

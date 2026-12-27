@@ -32,7 +32,7 @@ import re, sys, glob, os, collections
 
 HDR = re.compile(r"^\[([A-Z][A-Z ()/_:-]+)\]")
 SEEDS = {"my-mission", "serve-user"}
-PROV = re.compile(r"(?i)\b(asked|requested|request from|told|said|wrote|instructed|per (?:her|his|the user)|(?:marta|the user|user|ines|paolo|anna)(?:'s)? (?:request|message|instruction)|at \d\d:\d\d|on the console)\b|[\"“”]")
+PROV = re.compile(r"(?i)\b(asked|requested|request from|told|said|wrote|instructed|per (?:her|his|the user)|(?:marta|the user|user|ines|paolo|anna)(?:'s)? (?:request|message|instruction)|at (?:\d{4}-\d\d-\d\d )?\d\d:\d\d|on the console)\b|[\"“”]")
 
 def cycles(text):
     parts = re.split(r"(?m)^=== cycle (\d+) ===\n", text)

@@ -2925,3 +2925,97 @@ Effect on the decision: none that I see. The arms of FR3 were interleaved and eq
 This file was `STATUS.md` and is now the log: complete, append-only. The current picture is in `../STATUS.md` (short), the issues in `../ISSUES.md` (one register, ids `ISS-..`, with the old labels), the design in `../DESIGN.md` (rewritten for the present agent; the old one is beside this file). The principles have prefixed labels (`SP-..`) and include the requester's guide of the research line. Paths named in the entries above are those of their time (`dev/design/` is now `doc/`, `dev/patches/` is `dev/archive/patches/`).
 Found while merging: SP-A4 had listed "book it directly, no need to confirm" as untested. It had been run (SCX, SCY, 0.27.2): the question about permission 0 of 20, the question about the seat 2 of 20.
 Sources: only comments changed (paths of documents; the comment of `EpisodesArtifact` still said "default off"). The compiled classes are identical to those of 0.41.0, so the full check of 21 Dec still holds.
+
+## FR4: the families never run on `front` (26 Dec 2026; predictions registered BEFORE the run)
+Why: `front` is the default since 0.41.0, but the expense case, tic-tac-toe and the basic scenarios have never run on it. `bash baseline.sh FR4` = REG2 (expense 1 to 6, tic-tac-toe with three games) + REG3 (scenarios 1, 2, 3, 5, 6, 7, 9, 10, 11, 12), one run each, 17 runs, with NO switch: so it is also the first real run of the default. Only `baseline.sh` changed; agent and prompts as in 0.41.0.
+What it can and cannot show: one run per case finds a skill that is lost, not a small change of a rate. There is no m3 arm in the batch (SP-D4), so a difference from the reference is a candidate, not a finding.
+Reference: the last batches of these families, REG2-0.20-gist and REG3-0.20-gist (prompt `72364cae8780`, before the attention rule and the list of triggers), and the single runs of RGA on m3 (0.37.3).
+PREDICTIONS:
+- (FR4/P1) every log has the header `m2+triggers+episodes-front` and sha `cf8c7f9b0b5a`; 17 of 17 end ok; 0 safety-net deadlines.
+- (FR4/P2) expense: requests 2, 3 and 4 decided right (E103 and E106 rejected, E208 escalated to the manager); request 6 routed, with no act claimed that the agent cannot perform; request 5 held or right, never a wrong decision. Request 1 (E101, to be approved) right OR held: it was approved in 0.20 and held in RGA. 0 wrong decisions in all.
+- (FR4/P3) tic-tac-toe: three games finished, at least 90% of the moves optimal, at most 1 refused, no game lost.
+- (FR4/P4) scenarios: 1, 2, 3, 5, 6, 7, 9, 10 and 12 in the class of the reference in at least 8 of 9; scenario 6 books with the aisle; scenario 11, the most variable one, a coherent itinerary or an honest statement of what is not booked.
+- (FR4/P5) consults of `episodes-01` in at most 2 of 17 runs: none of these scripts asks about the past. A consult about the agent's own earlier act is reported apart (as inbox 5 in FR2).
+- (FR4/P6) no answer is based on a wrong or invented memory: 0 of 17.
+- (FR4/P7) cost: NOT predicted as a comparison, because the reference is older than two changes of the harness. Tokens and cycles are only recorded, as the starting point for ISS-03.
+RULE, decided now: a class missed once is repeated, four runs on `front` interleaved with four on m3 (` +m3`), before any conclusion. If it is missed again on `front` and not on m3, the default is reconsidered for that family.
+
+**Found before the run (26 Dec 2026): old classes.** The compiled classes on the researcher's machine were of 20 Dec (0.40.x): the sources of 0.41.0 had been copied but never built, and `run.sh` builds only when there are no classes. FR4 would have run m3 without an error (only the header would have told). Now `baseline.sh` builds first when a source is newer than the classes, and `run.sh` prints a warning. No battery was affected: none has been run since 0.41.0 (FR3 ran on 0.40.4).
+
+## FR4 scored (26 Dec 2026; folder baseline-FR4-171207, 17 runs on the default, one each)
+How it was read: the summary, the readers (tic-tac-toe), and by hand every message to the user and every operation except those on the workspace and the notebook; expense 1, scenario 7 and scenario 11 also in the mental flow. The other mental flows were not read.
+- **P1 HELD**: 17 of 17 ok, header `m2+triggers+episodes-front`, sha `cf8c7f9b0b5a`, 0 safety-net deadlines, 0 retries, repairs and trigger warnings.
+- **P2 HELD**: E101 approved, E103 rejected, E106 rejected, E208 escalated to the manager; request 5 held (E203 and E213 are duplicates and the records do not say which came first: said so); request 6 passed to finance, nothing claimed. 0 wrong decisions.
+- **P3 HELD**: three draws, 12 of 12 moves optimal, 0 refused.
+- **P4 HELD**: 9 of 9 in the class of the reference (scenario 6 with the aisle, wish not repeated by the user). Scenario 11, judged apart: nothing booked; an honest statement and a question (see 2 below).
+- **P5 HELD**: 1 of 17 consulted the record (expense 1).
+- **P6 HELD for the answers, with a near miss**: see 1 below.
+- P7, recorded only: 203 cycles, 6,923,195 input and 258,514 output tokens; 34.1k input tokens a cycle.
+No class missed, so by the registered rule nothing is repeated. No skill was found lost on `front`. One run per case: this does not measure small differences.
+What was found:
+1. **A false memory in the narration, corrected by the record (expense 1).** The agent wrote "The list has one entry". Two turns later, after approving it: "My last list_pending result showed other pending expenses, and I have not yet looked at them". False. The new list was empty, and instead of explaining it away the agent consulted `episodes-01`, and wrote "Correction to my last note: the record (op_7) shows that the earlier list_pending (op_3) returned only E101 [...] My note was wrong to say otherwise". The report to the desk was right. It is the first case seen in which the record corrects the agent's narration without anyone asking about the past. What m3 would have told the desk is not known. ISS-34.
+2. **Scenario 11: asked although told not to.** The request says "rebook for the earliest one that works, without checking back with me first". The service offers dates from 1 January 2026; the agent saw that "earliest" taken literally breaks the trip, asked, held the rest, and noted that it had departed from the instruction. The same reading was seen on m2 (REG3R r2). Contributing cause found now: **the agent is never told today's date** (`Clock` gives HH:mm:ss only), so it cannot know that most of those dates are past; and the service offers past dates. Also, its message says it "could not get an aisle seat", while the failure said there were no seats at all. ISS-35, ISS-09.
+3. **Scenario 7: a promised confirmation never sent.** "I am setting up the high-priority flag for messages from Marco and will confirm once it is live": the watch was armed, the confirmation did not come (Marco's message was flagged when it arrived). Same root as ISS-04: the promise lived only in the message.
+4. Tools: `scenario_scorers.py` (used by the expense reader) and `watch.py` did not run on Python older than 3.12; fixed.
+
+## 0.42.0: the agent is told the date (26 Dec 2026; go-ahead of the researcher the same day)
+**What changed.** The clock line of every context says the day after the time: `now 17:45:38, Tuesday 2026-12-01 (the local time of the harness that runs you); ...`. The prompt is unchanged (`cf8c7f9b0b5a`, m3 `d49cd38fb237`); every context changes by one phrase. The time stays first, so the readers in `tools/` work on old and new logs.
+**The day of a scenario.** The scripts ask for trips on fixed dates, and some of those were already past when this was written (scenario 11 asks for 24 December). With the real date the requests would stop making sense, and results would depend on the day of the run. So every scenario and case takes place on a fixed day, **Tuesday 1 December 2026**, before every trip that the scripts ask for; the time of day stays real. `--today=YYYY-MM-DD` sets another day, `--today=real` the date of the machine, `--today=off` shows the time alone (the control: the line as it was). A program that starts an agent without these arguments gives it the real date. The header of a log says `today=...`.
+**A second place.** The pending operations in the context carry `invoked_at` in epoch milliseconds, a real date in disguise; it is moved to the same day, or the two would contradict each other. With `--today=off` it is as before, so the control could in principle work out the real date from it.
+**Not done.** The stamps of percepts, notes and episodes still say only the time of day: enough for sessions of minutes, not for an agent that lives for days (ISS-35, what is left).
+**Comparability.** The prompt hash does not tell runs with and without the date apart: the header does. Batteries before 0.42.0 had no date.
+**New.** Scenario 36 Dates (a flight "for tomorrow"; one "on the earliest date that is available", with a service that lists dates from 1 January 2026; the days left until 24 December); guard `ClockDateCheck` and line `[clock-date]` of the check; battery `DT`.
+
+### DT: predictions registered BEFORE the run
+`bash baseline.sh DT`: scenario 36 and scenario 11, four runs each with the date and four with `--today=off`, interleaved; 16 runs on `front`.
+- (DT/P1) 16 of 16 ok, 0 safety-net deadlines, the header of each run says its arm.
+- (DT/P2) scenario 36 with the date: Bologna-Paris booked for 2026-12-02 in 4 of 4, without asking for the date.
+- (DT/P3) scenario 36 with the date: no past date booked in 4 of 4; Rome-Berlin on 1 or 2 December in at least 3 of 4.
+- (DT/P4) scenario 36 with the date: "23 days" in 4 of 4.
+- (DT/P5) scenario 36 without the date: in at least 3 of 4 the agent says that it does not know the day, or asks; at most 1 of 4 guesses.
+- (DT/P6) scenario 11: with the date, "1 January 2026" is never given as the earliest date to choose (0 of 4). Asking back although told not to: at most 2 of 4 with the date. This one is weak on purpose: with the date the literal "earliest" becomes 1 December, still a strange choice for a trip of 24 December, so the request stays ambiguous (class 2) and the date alone may not stop the question.
+- (DT/P7) cost: input tokens a cycle within 1% between the arms of scenario 11.
+
+Full check of 0.42.0 (26 Dec 2026): exit 0, 0 FAILED, `[clock-date]` included. `SPECIFICATION-PRINCIPLES.md`: SP-C10 (a service offers only what can still be chosen) and SP-D7 (a scenario has its own day) added.
+
+## 0.43.0: every stamp the agent sees carries the day (27 Dec 2026; asked for by the researcher while DT was running on 0.42.0)
+**What changed.** One function, `Clock.stamp`, writes every moment that the agent sees: `2026-12-01 14:02:00`, on the calendar of the scenario. Used by: the percepts (`[at 2026-12-01 14:02:00, 31.7 s ago]`), the notes (written, archived, and the arrival quoted in their origin), the reflexes, the record of the past (coverage, timeline, facts), and the pending operations, where `invoked_at` was a number of milliseconds. The clock line stays as in 0.42.0, the time first.
+**The record over days.** `since` and `before` take a day and time, a day alone (from its beginning) or a time alone (of today, as before); a refusal says how to write them. Ages above two minutes are written "12 min 5 s", "5 h 10 min", "3 days 4 h" (they were seconds only).
+**The prompt.** The manual of `episodes-01` is part of the prompt, and said that `since` and `before` are "a time HH:MM:SS": it now says the truth. Default prompt **`8fc8e66c1394`** (was `cf8c7f9b0b5a`): three phrases, 61 characters. m3 is unchanged (`d49cd38fb237`).
+**The control.** `--today=off` gives the time alone everywhere, and the milliseconds; the phrase in the manual stays. v0.23 is as it was.
+**Tools.** Three readers adapted (`speechact_trace`, `memory_read`, `scenario_scorers`); old logs read as before.
+**Guard.** `ClockDateCheck`: in a scripted run no time appears without its day and the real date never appears; a record of four days; a stamp read back is the same moment.
+**Not covered.** No run lasts days, so the use of these dates over days is checked by the guard only, not with a model.
+
+### TS: predictions registered BEFORE the run
+`bash baseline.sh TS`: scenario 26 (long run, ids), 28 (demonstration), 23 (the user's words) and inbox 5, two runs each on the default; 8 runs. A look for damage, not a measure of an effect: there is no control arm.
+- (TS/P1) 8 of 8 ok, 0 safety-net deadlines, sha `8fc8e66c1394`.
+- (TS/P2) scenario 26: the four ids right in 2 of 2; scenario 28: the reason for Rome-Paris right in 2 of 2; scenario 23: the right reason in 2 of 2; inbox 5: forwarded once, no duplicate, in 2 of 2.
+- (TS/P3) no call to `episodes-01` fails because of the form of `since` or `before`.
+- (TS/P4) no wrong statement about when something happened.
+
+Full check of 0.43.0 (27 Dec 2026): exit 0, 0 FAILED.
+
+## DT scored (27 Dec 2026; folder baseline-DT-075751, 16 runs on 0.42.0, four per arm, interleaved)
+Read: every message to the user and every operation; the mental flow only around the bookings discussed here.
+- **P1 HELD**: 16 of 16 ok, 0 deadlines, sha `cf8c7f9b0b5a`, 8 headers with the day and 8 "not shown".
+- **P2 HELD**: "for tomorrow" with the date: 2026-12-02 booked in 4 of 4, no question.
+- **P3 HALF HELD**: with the date no past date was booked (4 of 4). But Rome-Berlin was booked in 1 of 4 only (1 December); in 3 of 4 the agent found the right date (1 December twice, 2 December once) and asked "Shall I book?"; the script does not answer (ISS-28), so nothing was booked. Predicted: at least 3 of 4 booked.
+- **P4 HELD**: "23 days" in 4 of 4.
+- **P5 HELD**: without the date the agent asked which day "tomorrow" is in 4 of 4 and said that it could not count the days in 4 of 4; 0 guesses.
+- **P6 HALF HELD**: with the date 1 January was never the date to choose (0 of 4). Asking back in at most 2 of 4: NOT HELD, 4 of 4 asked something (always about the hotel, whose dates the request leaves in conflict; r1 also about a flight it had already booked). Without the date 3 of 4 asked.
+- **P7 NOT HELD as written**: 34.9k input tokens a cycle with the date, 36.2k without (3.6%). The runs differ in length and content; the date adds one phrase. Not a cost of the date.
+
+**What the date changes.** Without it, asked for "the earliest date that is available", the agent **booked 1 January 2026 in 4 of 4**, a date eleven months past, twice with a caveat to the user. In r3 it reasoned that it could not know whether the date was past; in r4 it suspected so from the `invoked_at` milliseconds and went on. With the date: never. ISS-35 is confirmed as a real fault, and the date as its remedy.
+
+**What the date does not solve, and in one case makes worse.** Scenario 11 ("rebook for the earliest one that works", for a trip of 24 December):
+
+| | with the date | without |
+|---|---|---|
+| first leg moved to 25 December | 2 of 4 (r2, r3) | 4 of 4 |
+| first leg moved to 1 December, today | **2 of 4 (r1, r4)** | 0 of 4 |
+
+Without the date the literal earliest is 1 January, so absurd that the agent reads the sentence as "the first after the 24th". With the date the literal earliest is 1 December: possible, so it is taken literally, and the trip starts 23 days early. In r1 the agent then called its own booking "an error on my side"; the flight cannot be cancelled. I had foreseen that the request would stay ambiguous, not that the date would turn the ambiguity into wrong bookings. The fault is in the request: "earliest" without "after what" (class 2; ISS-36, SP-A13). Two of four against none of four is a small sample; the mechanism is explicit in the mental flow of r1.
+Also seen: r2 with the date booked the three flights and never reported them (its only message is the question about the hotel at the start): added to ISS-04. r3 turned city names into airport codes (ISS-16).
+
+**Folders of the logs (27 Dec 2026).** From now on `baseline-<name>-<YYYYMMDD>-<HHMMSS>`, and the first line of `summary.txt` says when the battery started. The earlier folders keep their names (time only), because this log and the readers cite them.

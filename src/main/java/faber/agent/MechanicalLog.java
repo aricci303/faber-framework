@@ -59,7 +59,7 @@ public final class MechanicalLog {
         for (PendingOp op : pending.values()) {
             sb.append("  - id: ").append(op.correlationId)
               .append(", target: ").append(op.artifactId).append('.').append(op.operationName)
-              .append(", invoked_at: ").append(op.invokedAtEpochMillis).append('\n');
+              .append(", invoked_at: ").append(Clock.showsDate() ? Clock.stamp(op.invokedAtEpochMillis) : String.valueOf(op.invokedAtEpochMillis)).append('\n');
         }
         return sb.toString().stripTrailing();
     }

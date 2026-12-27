@@ -46,7 +46,7 @@ public class AgentArchitecture {
 		for (Percept p : currentPercepts) if (p.signalName != null && p.artifactId != null && parts.size() < 2) {
 			String ex = p.values == null || p.values.isEmpty() ? "" : String.valueOf(p.values.get(0)).replaceAll("\\s+", " ").trim();
 			if (ex.length() > 80) ex = ex.substring(0, 80) + "…";
-			parts.add("a " + p.signalName + " signal from " + p.artifactId + " arrived (" + Clock.time(p.timestamp) + ")" + (ex.isEmpty() ? "" : ": \"" + ex + "\""));
+			parts.add("a " + p.signalName + " signal from " + p.artifactId + " arrived (" + Clock.stamp(p.timestamp) + ")" + (ex.isEmpty() ? "" : ": \"" + ex + "\""));
 		}
 		if (parts.isEmpty()) return args;
 		JSONObject copy = new JSONObject(args.toString()); copy.put("_source", String.join("; ", parts)); return copy;
@@ -937,7 +937,7 @@ public class AgentArchitecture {
 		if (reports.isEmpty() && replaced.isEmpty()) return;
 		StringBuilder sb = new StringBuilder("[REFLEXES]\n");
 		for (ReflexEngine.Report r : reports) {
-			String when = Clock.time(java.time.Instant.ofEpochMilli(r.atMillis));
+			String when = Clock.stamp(r.atMillis);
 			Intention.PendingTrigger pt = intentionLedger.pendingTriggers().stream().filter(x -> x.goalId.equals(r.goalId) && x.id.equals(r.triggerId)).findFirst().orElse(null); String reason = pt != null && pt.reflex != null ? pt.reflex.reason : "";
 			if (r.fired) {
 				sb.append("- the reflex of goal ").append(r.goalId).append(Triggers.on() ? " (trigger " + r.triggerId + ")" : "").append(" fired at ").append(when).append(" on ").append(r.perceptLine).append(": the harness invoked ").append(r.artifactId).append('.').append(r.operation).append(r.params)

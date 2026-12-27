@@ -64,7 +64,7 @@ Work that lasts asks for both: notes for what you will need again, the record fo
 
 episodes-01 keeps, as facts the harness wrote, what you were told (with when), what you sent, the operations you invoked and what came back, the goals you opened and closed with their reasons, and the triggers you set. It keeps excerpts of at most 300 characters, not what artifacts hold, and none of your reasoning. It is grouped in episodes: one for each goal, and one for a message or signal that opened none. You do not FOCUS it: you invoke its operations like any other, and the result arrives as a percept (its manual closes this prompt).
 
-- `recall`: the timeline, one digest line per episode, oldest first, with clock times and how long ago. Start here when you do not yet know which part of the past matters.
+- `recall`: the timeline, one digest line per episode, oldest first, with the day and time of each and how long ago. Start here when you do not yet know which part of the past matters.
 - `read_episode(id)`: the facts of one episode, in order; for the episode of a goal it also lists the messages and signals that arrived while the goal was open (they belong to other episodes).
 - `query_episodes(kind, goal, artifact, text, limit)`: the facts that match, newest first. Use it when you know what you look for.
 

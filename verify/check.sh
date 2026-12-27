@@ -154,6 +154,11 @@ ef=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8" java -cp "target/verify-classes:t
 ef_h=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8" java -cp "target/classes:$LIBS" faber.run.PromptFingerprint 2>/dev/null | grep -o "sha256 [0-9a-f]*" | head -1 | cut -d' ' -f2); want_ef=$(grep '^episodesfront=' verify/golden/PROMPT-LINEAGE | cut -d= -f2)
 if [ "$ef" = "episodes-front: OK" ] && [ "$ef_h" = "$want_ef" ] && [ -n "$ef_h" ]; then echo "the extension announced in the body of the prompt (-Dfaber.episodes=front; prompt $ef_h): four standing artifacts, the concept and the rules in their sections, no appended section"
 else echo "FAILED: $ef | prompt $ef_h (pinned $want_ef)"; rc=1; fi
+echo -n "[clock-date] "
+cd1=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8" timeout 240 java -cp "target/verify-classes:target/classes:$LIBS" golden.ClockDateCheck 2>&1 | grep "^clock-date:" | head -1)
+cd2=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 -Dfaber.prompt=v0.23" timeout 60 java -cp "target/verify-classes:target/classes:$LIBS" golden.ClockDateCheck legacy 2>&1 | grep "^clock-date:" | head -1)
+if [ "$cd1" = "clock-date: OK" ] && [ "$cd2" = "clock-date: OK" ]; then echo "the clock line says the day (0.42.0): the real one, or the scenario's (2026-12-01, --today=...), in the header and in every context of a scripted run; every stamp has its day (0.43.0: percepts, notes, reflexes, pending operations, the record of the past, over several days too); --today=off and v0.23 show the time alone"
+else echo "FAILED: $cd1 | v0.23: $cd2"; rc=1; fi
 echo -n "[episodes-default] "
 dd_h=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8" java -cp "target/classes:$LIBS" faber.run.PromptFingerprint 2>/dev/null | grep -o "sha256 [0-9a-f]*" | head -1 | cut -d' ' -f2)
 do_h=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 -Dfaber.episodes=off" java -cp "target/classes:$LIBS" faber.run.PromptFingerprint 2>/dev/null | grep -o "sha256 [0-9a-f]*" | head -1 | cut -d' ' -f2)

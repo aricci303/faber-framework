@@ -67,7 +67,7 @@ public final class NotebookArtifact extends Artifact {
     private static final class Note { String content, gist = "", writtenAt, origin = "", archivedAt; boolean archived; }
     private final Map<String, Note> flatNotes = new LinkedHashMap<>();
 
-    private static String hms() { return java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss").withZone(java.time.ZoneId.systemDefault()).format(java.time.Instant.now()); }
+    private static String stamp() { return faber.agent.Clock.stamp(java.time.Instant.now()); }
 
     private int activeChars() { int n = 0; for (Note x : flatNotes.values()) if (!x.archived) n += x.content.length(); return n; }
 
@@ -97,7 +97,7 @@ public final class NotebookArtifact extends Artifact {
                 Note old = flatNotes.get(key);
                 int used = activeChars() - (old != null && !old.archived ? old.content.length() : 0) + content.length();
                 if (used > budget()) throw new IllegalArgumentException("the active notes would use " + used + " of " + budget() + " characters (this note is " + content.length() + "): archive_note(key, gist) or retract_note(key) something first");
-                Note n = new Note(); n.content = content; n.gist = gist.isEmpty() ? (old != null ? old.gist : "") : gist; n.writtenAt = hms(); n.origin = params.optString("_source", "");
+                Note n = new Note(); n.content = content; n.gist = gist.isEmpty() ? (old != null ? old.gist : "") : gist; n.writtenAt = stamp(); n.origin = params.optString("_source", "");
                 flatNotes.put(key, n);
                 break;
             }
@@ -108,7 +108,7 @@ public final class NotebookArtifact extends Artifact {
                 String gist = params.optString("gist", "").trim(); if (gist.isEmpty()) gist = n.gist;
                 if (gist.isEmpty()) throw new IllegalArgumentException("an archived note keeps a one-line gist in view as the cue to recall it: give gist (at most " + GIST_MAX + " characters)");
                 if (gist.length() > GIST_MAX) throw new IllegalArgumentException("the gist is one line of at most " + GIST_MAX + " characters (yours has " + gist.length() + ")");
-                n.gist = gist; n.archived = true; n.archivedAt = hms();
+                n.gist = gist; n.archived = true; n.archivedAt = stamp();
                 break;
             }
             case "recall_note": {

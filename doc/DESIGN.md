@@ -1,4 +1,4 @@
-# Design of the current agent (0.41.0)
+# Design of the current agent (0.43.0)
 
 What the agent is today and which decisions stand behind it. How each decision was reached is in `history/DESIGN-until-0.41.md` and `history/STATUS-LOG.md`; the version in brackets says when.
 
@@ -12,7 +12,7 @@ Two rules decide what goes where:
 
 ## 2. The cycle
 
-*sense, plan, act, settle.* At each turn the harness builds the **context** (what exists and what the agent observes, its notes, its ongoing intentions, its last mental flow state, the new percepts, the clock). The model answers with its new mental flow state, the changes to its intentions, and its actions.
+*sense, plan, act, settle.* At each turn the harness builds the **context** (what exists and what the agent observes, its notes, its ongoing intentions, its last mental flow state, the new percepts, the clock with the time and, since 0.42.0, the date). The model answers with its new mental flow state, the changes to its intentions, and its actions.
 
 **What starts the next turn** (attention rule, 0.28.0). After a step of reasoning, at once. Otherwise when something new arrives that concerns the agent: a message, a signal or property it observes, the end or the failure of one of its operations, an event named by a trigger, or the end of a timed wait. A safety wake-up after 30 s remains.
 
@@ -51,7 +51,7 @@ An **artifact** has a type and an id, and offers *operations*, *observable prope
 faber.agent         the cycle, the ledgers, the parsing of the model's answer, triggers, reflexes, the prompt, the client
 faber.environment   Artifact, Workspace, Manual, and the standard artifacts
 faber.run           how a scenario is run: arguments, driver, when a run stops
-faber.features      scenarios 1 to 35, their small worlds, and the probes that pace the scripted user by events
+faber.features      scenarios 1 to 36, their small worlds, and the probes that pace the scripted user by events
 faber.cases         inbox, building, expense
 faber.example       the counter, tic-tac-toe
 faber.worlds        a world used by more than one scenario or case
@@ -60,6 +60,8 @@ faber.worlds        a world used by more than one scenario or case
 **The prompt** is `system-prompt-triggers.md` (m3), and `SystemPrompt.java` adds the text of the record of the past when it is loaded. Its hash is in the header of every log and pinned in `verify/golden/PROMPT-LINEAGE`.
 
 **Switches.** `-Dfaber.episodes=off` gives m3, the control. The others exist only to run earlier versions and are to be removed: `faber.prompt=v0.23`, `faber.attention=off` (m1), `faber.triggers=single` (m2), and, with v0.23 only, `faber.notebook`, `faber.closereason`, `faber.idle`, `faber.timedwait`. `faber.resolved=ids` belongs to the check against the research build.
+
+**The day.** Every moment the agent sees is written by `Clock.stamp`, with its day (`2026-12-01 14:02:00`). An agent sees the real date. Scenarios and cases take place on a fixed day, 1 December 2026, because their scripts ask for trips on fixed dates; the time of day is real. `--today=DATE|real|off`.
 
 ## 6. How a change is checked
 

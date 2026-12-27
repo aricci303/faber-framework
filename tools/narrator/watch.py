@@ -125,7 +125,7 @@ class Watcher:
                 self.p("mission" if (tgt.startswith("mission-01") or tgt.startswith("domain-model-01") or tgt.startswith("policy-01")) else "bad" if m.group(1) == "failed" else "dim", f"   ← {tgt} {'FAILED ' if m.group(1) == 'failed' else ''}{self.short(body, n)}")
             else:
                 mr = re.match(r"^- artifact_obs_prop_removed\(([\w-]+), ([\w ]+), (.*)", pc, re.S)
-                if mr: self.p("mission", f"   TOLD: {mr.group(1)} property {mr.group(2)} REMOVED (last content: {self.short(re.sub(r'\)\s*\[at [^\]]*\]\s*$', '', mr.group(3)).strip(), 120)})"); continue
+                if mr: self.p("mission", f"   TOLD: {mr.group(1)} property {mr.group(2)} REMOVED (last content: " + self.short(re.sub(r'\)\s*\[at [^\]]*\]\s*$', '', mr.group(3)).strip(), 120) + ")"); continue
                 mp = re.match(r"^- artifact_obs_prop_updated\(([\w-]+), ([\w ]+), (.*)", pc, re.S)
                 if mp:
                     body = re.sub(r"\)\s*\[at [^\]]*\]\s*$", "", mp.group(3)).strip()

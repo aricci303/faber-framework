@@ -1,14 +1,12 @@
 package faber.environment;
 
-import java.time.Instant;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import faber.agent.Clock;
 import org.json.JSONObject;
 
 /**
@@ -21,7 +19,7 @@ import org.json.JSONObject;
  * Episodes: a stretch of activity tied to a goal is one episode (its goal opened, what was invoked for it, what came back, its closing); a message from a person, or a signal that no goal claims, is an episode
  * of its own. An episode has an id (ep1, ep2, ...) in the order of its first fact.
  *
- * What the agent does with it (ordinary operations, ending in the usual percept): recall() is the TIMELINE, one digest per episode, oldest first, each with its clock time and age; read_episode(id) the facts of one
+ * What the agent does with it (ordinary operations, ending in the usual percept): recall() is the TIMELINE, one digest per episode, oldest first, each with its day and time and its age; read_episode(id) the facts of one
  * episode in order; query_episodes(...) a filtered list of facts. The property `coverage` is always in view (quiet: no percept): the time it covers, the number of episodes, what it keeps and what it does not.
  *
  * What it does not keep: the content that artifacts hold (ask the artifact), the model's own reasoning, plan revisions. The result of an operation is kept as a bounded excerpt (EXCERPT characters) with the
@@ -45,8 +43,6 @@ public final class EpisodesArtifact extends Artifact {
     /** The extension announced in the body of the prompt (the standing equipment, a subsection on memory, a subsection of rules) instead of appended at its end: the default. */
     public static boolean front() { return "front".equals(mode()); }
 
-    private static final DateTimeFormatter HMS = DateTimeFormatter.ofPattern("HH:mm:ss").withZone(ZoneId.systemDefault());
-    private static String hms(long ms) { return HMS.format(Instant.ofEpochMilli(ms)); }
     private static String cap(String s, int n) { if (s == null) return ""; s = s.replace('\n', ' ').strip(); return s.length() <= n ? s : s.substring(0, n - 1) + "…"; }
 
     /** One fact. */
@@ -126,7 +122,7 @@ public final class EpisodesArtifact extends Artifact {
     /** The property in view: what the record covers and what it does not, so that the absence of an entry is evidence only inside the coverage. */
     public synchronized String coverage() {
         if (facts.isEmpty()) return "nothing recorded yet; from now on this record keeps what you were told, what you sent, what you invoked and what came back, the goals you opened and closed and the triggers you set; it does not keep the content that artifacts hold (ask the artifact); recall() gives the timeline";
-        return "from " + hms(facts.get(0).ms) + " to " + hms(facts.get(facts.size() - 1).ms) + ": " + episodeCount + " episodes, " + facts.size() + " facts (told, sent, invoked and result, goals opened and closed, triggers, signals); "
+        return "from " + Clock.stamp(facts.get(0).ms) + " to " + Clock.stamp(facts.get(facts.size() - 1).ms) + ": " + episodeCount + " episodes, " + facts.size() + " facts (told, sent, invoked and result, goals opened and closed, triggers, signals); "
              + "not kept: the content that artifacts hold (ask the artifact), your own reasoning; recall() gives the timeline";
     }
 
@@ -137,7 +133,7 @@ public final class EpisodesArtifact extends Artifact {
 
     /** One fact as a short clause of a digest. */
     private String clause(Fact f, boolean withTime) {
-        String t = withTime ? hms(f.ms) + " " : "";
+        String t = withTime ? Clock.stamp(f.ms) + " " : "";
         switch (f.kind) {
             case "told": return t + "the user told you " + quote(cap(f.text, DIGEST_PART));
             case "percept": return t + "signal " + f.artifact + ": " + cap(f.text, DIGEST_PART);
@@ -180,7 +176,7 @@ public final class EpisodesArtifact extends Artifact {
 
     private String digest(String episode, long now) {
         List<Fact> fs = factsOf(episode); if (fs.isEmpty()) return null;
-        StringBuilder sb = new StringBuilder(hms(fs.get(0).ms)).append(" [").append(episode);
+        StringBuilder sb = new StringBuilder(Clock.stamp(fs.get(0).ms)).append(" [").append(episode);
         String goal = fs.get(0).goal; if (goal != null) sb.append(" goal ").append(goal);
         sb.append("] ");
         List<String> parts = new ArrayList<>();
@@ -190,17 +186,11 @@ public final class EpisodesArtifact extends Artifact {
             List<String> cut = new ArrayList<>(parts.subList(0, MAX_DIGEST_FACTS - 2)); cut.add("… " + (parts.size() - MAX_DIGEST_FACTS) + " more facts, read_episode(" + episode + ") …"); cut.addAll(parts.subList(parts.size() - 2, parts.size())); parts = cut;
         }
         sb.append(String.join("; ", parts));
-        long age = Math.max(0, (now - fs.get(fs.size() - 1).ms) / 1000);
-        sb.append(" (last fact ").append(age).append(" s ago)");
+        sb.append(" (last fact ").append(Clock.age(now - fs.get(fs.size() - 1).ms)).append(" ago)");
         return sb.toString();
     }
 
     private List<String> episodeIdsInOrder() { List<String> ids = new ArrayList<>(); for (Fact f : facts) if (!ids.contains(f.ep)) ids.add(f.ep); return ids; }
-
-    private static long parseTime(String hmsText, long nowMs) {
-        java.time.LocalTime lt = java.time.LocalTime.parse(hmsText.strip());
-        return java.time.LocalDate.ofInstant(Instant.ofEpochMilli(nowMs), ZoneId.systemDefault()).atTime(lt).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
-    }
 
     // ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
     // The agent's operations
@@ -211,7 +201,7 @@ public final class EpisodesArtifact extends Artifact {
         switch (operationName) {
             case "recall": {
                 int last = params.has("last") ? Math.max(1, params.getInt("last")) : DEFAULT_LAST;
-                long since = params.has("since") ? parseTime(params.getString("since"), now) : Long.MIN_VALUE, before = params.has("before") ? parseTime(params.getString("before"), now) : Long.MAX_VALUE;
+                long since = params.has("since") ? Clock.parseStamp(params.getString("since"), now) : Long.MIN_VALUE, before = params.has("before") ? Clock.parseStamp(params.getString("before"), now) : Long.MAX_VALUE;
                 List<String> lines = new ArrayList<>(); int older = 0;
                 for (String ep : episodeIdsInOrder()) {
                     List<Fact> fs = factsOf(ep); long start = fs.get(0).ms;
@@ -265,7 +255,7 @@ public final class EpisodesArtifact extends Artifact {
     }
 
     private String factLine(Fact f, long now) {
-        StringBuilder sb = new StringBuilder(hms(f.ms)).append(" [").append(f.ep).append("] ").append(f.kind);
+        StringBuilder sb = new StringBuilder(Clock.stamp(f.ms)).append(" [").append(f.ep).append("] ").append(f.kind);
         if (f.goal != null) sb.append(" goal=").append(f.goal);
         if (f.corr != null) sb.append(" op=").append(f.corr);
         if (f.artifact != null) sb.append(" artifact=").append(f.artifact);
@@ -274,7 +264,7 @@ public final class EpisodesArtifact extends Artifact {
         if (f.status != null) sb.append(" ").append(f.status);
         if (f.kind.equals("result")) sb.append(f.ok ? " completed" : " failed");
         if (f.text != null && !f.text.isBlank()) sb.append(": ").append(f.text);
-        sb.append(" (").append(Math.max(0, (now - f.ms) / 1000)).append(" s ago)");
+        sb.append(" (").append(Clock.age(now - f.ms)).append(" ago)");
         return sb.toString();
     }
 
@@ -287,7 +277,7 @@ public final class EpisodesArtifact extends Artifact {
     public static Manual manual() {
         List<Manual.Operation> ops = new ArrayList<>();
         ops.add(new Manual.Operation("recall(last, since, before)",
-                "the timeline of what happened, oldest first: one digest line per episode, with its clock time and how long ago its last fact was. Defaults to the most recent " + DEFAULT_LAST + " episodes; last=N changes that, since and before (a time HH:MM:SS) bound the range. If earlier episodes are not shown, the result says how to ask for them. All arguments are optional",
+                "the timeline of what happened, oldest first: one digest line per episode, with its day and time and how long ago its last fact was. Defaults to the most recent " + DEFAULT_LAST + " episodes; last=N changes that, since and before bound the range (a day and time, YYYY-MM-DD HH:MM:SS; a time alone is of today). If earlier episodes are not shown, the result says how to ask for them. All arguments are optional",
                 List.of(new Manual.Param("timeline", "the digests, and the coverage of the record"))));
         ops.add(new Manual.Operation("read_episode(id)",
                 "the facts of one episode, in order, each with its time, the operation id, the artifact and the excerpt of the arguments or of what came back; for the episode of a goal it adds the messages and signals that arrived while the goal was open; fails if the id is unknown",

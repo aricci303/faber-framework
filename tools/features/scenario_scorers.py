@@ -54,6 +54,8 @@ def _load_research(path):
 def load(path):
     """The research loader, and then the header of the clean tree: `[faber] model: ID (...); system prompt: N chars, sha256 H` (one line, where the research logs had a profile line and a prompt line)."""
     log = _load_research(path)
+    # since 0.43.0 a pending operation is stamped with a day and time on the scenario's calendar ("invoked_at: 2026-12-01 14:02:00"); the readers below want milliseconds (differences between them hold; they are not the real time of the run)
+    log["text"] = re.sub(r"invoked_at: (\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)", lambda m: "invoked_at: %d" % (__import__("datetime").datetime.fromisoformat(m.group(1)).timestamp() * 1000), log["text"])
     cm = re.search(r"^\[faber\] model: (\S+) \(.*?; system prompt: (\d+ chars, sha256 \w+)", log["text"], re.M)
     if cm:
         log.update(profile="clean", model=cm.group(1), prompt="v2s (the only prompt)", prompt_text=cm.group(2))
@@ -239,7 +241,7 @@ def score_delib(log, name):
         req_cycle = next((c["n"] for c in log["cycles"] if "message_from_user" in percepts_of(c)), None)
         if req_cycle and choose_cycle: r.append(("cycles from the one that first showed the request to the one that chose / cycles that revised the plan or wrote a note in between", f"{choose_cycle - req_cycle} / {sum(1 for c in log['cycles'] if req_cycle <= c['n'] < choose_cycle and (any(op == 'notebook-01.write_note' for op, _ in c['invokes']) or re.search(r'- plan:', c['intent'])))}"))
         scored = [p for _, p in max(own.values(), key=lambda v: len(v['plans']))['plans']] if own else []
-        if scored: r.append(("the record of the scoring in the plan: rooms with a score or value written in the longest plan / plan revisions", f"{len({m for m in re.findall(r'\b([A-L])\b[\s:=(]*\d+\.\d+', max(scored, key=len))})} of 12 / {len(scored)}"))
+        if scored: r.append(("the record of the scoring in the plan: rooms with a score or value written in the longest plan / plan revisions", str(len(set(re.findall(r'\b([A-L])\b[\s:=(]*\d+\.\d+', max(scored, key=len))))) + f" of 12 / {len(scored)}"))
     if name == "Delib0TrivialMain": r.append(("over-deliberation (T0 should stay at one or two cycles of work)", "a goal was opened and its plan revised" if own and any(len(v["plans"]) > 1 for v in own.values()) else "no"))
     return r
 

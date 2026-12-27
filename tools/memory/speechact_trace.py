@@ -14,7 +14,7 @@ def cycles(path):
     parts = re.split(r"(?m)^=== cycle (\d+) ===\n", t)
     return [(int(parts[i]), parts[i + 1]) for i in range(1, len(parts), 2)]
 
-SIG = re.compile(r"artifact_signal\(user-console-01, message_from_user, \[(.*?)\]\) \[at (\d\d:\d\d:\d\d)")
+SIG = re.compile(r"artifact_signal\(user-console-01, message_from_user, \[(.*?)\]\) \[at (?:\d{4}-\d\d-\d\d )?(\d\d:\d\d:\d\d)")
 
 def per_cycle(b):
     msgs = SIG.findall(b)

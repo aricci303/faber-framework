@@ -30,7 +30,7 @@ Scope: (A) user requests and tasks, (B) the interaction protocol between agent a
 
 **SP-A7. Refer to things by the names and ids that the tools return.** "flight-1" is unambiguous; "the first flight" needs a rule for "first" (booked first, or departing first?). *Hypothesis:* no scenario compares the two.
 
-**SP-A8. Dates and numbers in absolute form, one convention.** "15 January 2027", not "next Friday", unless the scenario is about relative dates (then the clock is part of the specification). *Design choice.*
+**SP-A8. Dates and numbers in absolute form, one convention.** "15 January 2027", not "next Friday", unless the scenario is about relative dates (then the clock is part of the specification). Relative dates need an agent that knows the day: ours does since 0.42.0. *Design choice.*
 
 **SP-A9. For a standing request, say from when.** "Forward any PDF that Greg sends you" does not say whether those already in the inbox count. *Observed (earlier prompt):* with "this includes any such email that is already in the inbox" it was forwarded in 6 of 6 runs, against 3 of 6 without.
 
@@ -39,6 +39,8 @@ Scope: (A) user requests and tasks, (B) the interaction protocol between agent a
 **SP-A11. Say when it is done and what to report.** The closing condition ("let me know once it is all booked") and the content of the report (what was decided, assumed, left open). *Observed (earlier prompt), indirectly:* the agent closes the goal on the requester's condition and reports its assumptions when there is room for them.
 
 **SP-A12. Leave out your guesses.** A value you only assume (a date, a method) becomes part of the goal as if you had required it. Contingencies you did not specify are the agent's own, and belong in its plan. *Design choice*, from the separation of goal and plan (`DESIGN.md`, section 3).
+
+**SP-A13. A superlative needs a reference.** "The earliest", "the closest", "the cheapest": of what, and starting from when? *Observed:* a trip of 24 December, to be rebooked "for the earliest one that works": in 2 of 4 runs the flight was moved to that same day, 1 December, 23 days early and with no way to cancel (scenario 11, DT). "The closest available date before December 24th" gave the intended date in 6 of 6 (OT). Say "the first available date after the one I asked for".
 
 ## B. The interaction protocol: what a good conversation with the agent looks like
 
@@ -78,6 +80,8 @@ The agent knows a tool only through its manual and its replies. A "good" tool is
 
 **SP-C9. When a call surprises you, read the manual first, then decide.** Sometimes the manual has a gap (SP-C2, the seat). Sometimes it does not: *observed*, inbox 5 (FR2): the agent passed `recipients` as a bare string and the first forwards failed, although the manual says "a list of email addresses, even when there is only one". The agent recovered, checked its record and reported no duplicates. This is not a specification fault: without this check every slip would be blamed on the manual.
 
+**SP-C10. A service offers only what can still be chosen.** *Observed:* the flight service lists dates from 1 January 2026, in December. Asked for "the earliest date that works", the agent read it as 1 January, saw that it made no sense, and asked, although told not to (scenario 11, FR4 and REG3R r2). Two gaps met here: the service offers past dates, and the agent was not told the day (ISS-35).
+
 ## D. Writing scenarios so that they test the agent
 
 **SP-D1. State, before the run, what is right: a `[TRUTH]` line computed from the world, not from the agent's reply.** The scoring is against the world (bookings, forwards) and then against the words.
@@ -86,6 +90,7 @@ The agent knows a tool only through its manual and its replies. A "good" tool is
 **SP-D4. A test needs a stimulus and a control in the same batch.** *Observed:* in SW neither arm asked about the seat (0 of 20), so the test says nothing about the effect of the sentence: "uninformative", not "no effect". *Observed (our own mistake):* after FR3 we wrote that the new wording of scenario 15 had removed the "Shall I book?" of FR2. It cannot be concluded: the same question disappeared in scenario 17 too, whose wording had not changed, and no arm of FR3 had the old wording.
 **SP-D5. The wording of a scenario is a specification too.** Before attributing a behaviour to the agent, read its stated reason in the log, then reread the scenario with its eyes (SP-A1, SP-A5: a "distractor" can be a real condition for the agent). After a change of wording, old and new numbers are not comparable unless both are run together (SP-D4).
 **SP-D6. Register predictions before running; never edit them afterwards; own errors go into the record** (already the practice).
+**SP-D7. A scenario has its own day.** If the script names dates, the scenario takes place on a fixed day before them, and says so in the header: the real date makes a request stale, and the result depend on the day of the run (0.42.0: scenario 11 asked for 24 December, and it was the 26th). *Design choice.*
 
 ## E. Open questions (to be worked out)
 
@@ -107,6 +112,7 @@ The agent knows a tool only through its manual and its replies. A "good" tool is
 | SP-A3, SP-D4 | scenario 33 r5; scenario 35 (seat wish) | OO, SW |
 | SP-A4 | scenario 14 (no need to confirm); 34 (delegated date); 32 (nobody to ask); 17 (asking for a yes) | SCX, SCY, OT, NQ, FR2, FR3 |
 | SP-A9 to SP-A11 | the inbox rule, the trip with a hotel | requester's guide (R2.11, R2.13, R2.16, R2.17) |
+| SP-A13 | scenario 11, "the earliest one that works"; scenario 34, "the closest date before" | DT, OT |
 | SP-A5, SP-C3 | scenario 15, a budget and no price | FR2/FR3 logs |
 | SP-B1 | scenario 28, two open questions | EVT, EV2, FX |
 | SP-B2 | scenario 29, the yes that came too early | RGB, FX |
@@ -116,4 +122,5 @@ The agent knows a tool only through its manual and its replies. A "good" tool is
 | SP-B6 | scenarios 6, 15; scenario 31 r1 | FR2, FR3, EV2 |
 | SP-C2 | scenario 33 r6 and scenario 24, invented seat value | OO, RGB |
 | SP-C7 | scenario 26, ids over a long run | EPQ, EPE, M4 |
+| SP-C10, SP-D7 | scenario 11, "the earliest date" | REG3R, FR4 |
 | SP-C9 | inbox 5, `recipients` | FR2 |
