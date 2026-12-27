@@ -22,8 +22,7 @@ One row per issue, with an id that is never reused. The evidence is in `history/
 | ISS-06 | Offers of things the tool cannot do (change a seat, a return leg) | mixed | 3 of 6 (OO), 2 of 6 (OT), 6 of 20 (SW) | battery with and without a "does not do" sentence in the manual (SP-C5) | |
 | ISS-09 | Asks for a yes, or for a detail, instead of acting on a clear request | mixed | varies between batches: 5 of 10, then 0 of 10 with the same build (SCF); 4 of 8 (FR2), 0 of 16 (FR3); 1 of 5 (scenario 13); scenario 11 (FR4) asked although told not to, see ISS-35 | say in the request who decides (SP-A4); avoid conditions nobody can check (SP-A5) | G2, L11 |
 | ISS-35 | The agent was shown the time of day but never the date, so it could not tell that a date is past | 1; and 2 for the service that offers past dates | code (`Clock`); scenario 11 (FR4, and REG3R r2) read "the earliest date" as 1 January 2026 | **confirmed and remedied (DT): "the earliest date" booked as 1 January 2026 in 4 of 4 without the date, 0 of 4 with it.** In every stamp since 0.43.0 (TS: no damage; the form of `since`/`before` not exercised). Left: no run with a model that lasts days | |
-| ISS-36 | "The earliest date" taken literally: the trip of 24 December moved to today | 2 | scenario 11 with the date: 2 of 4 (DT); without the date 0 of 4, because the literal date was absurd | requests of scenarios 10 and 11 corrected in 0.43.1 (SP-A13); TRIP to run | |
-| ISS-12 | The agent forgets or denies its own operations once a goal is closed | 1 or 3 | without the record: a booking denied in 5 of 15 (SCR), one of two bookings omitted (RGB, scenario 19). **Reopened by TS: with the record on `front`, five emails forwarded and reported, then "I have not forwarded or changed anything" (inbox 5, 1 of 2)**. The plan of the mission was out of date, and the line of closed goals does not say what was done | candidates: the outcome in the line of closed goals also when achieved; closing a goal brings the plan of the goal above it up to date | L16 |
+| ISS-12 | The agent forgets or denies its own operations once a goal is closed | 1 or 3 | without the record: a booking denied in 5 of 15 (SCR), one of two bookings omitted (RGB, scenario 19). **Reopened by TS: with the record on `front`, five emails forwarded and reported, then "I have not forwarded or changed anything" (inbox 5, 1 of 2)**. The plan of the mission was out of date, and the line of closed goals does not say what was done; when something was changed it even suggests something false ("achieved: ... on December 24th", flown on the 25th; TRIP). The agent makes neither move by itself: 0 of 113 achieved goals say what came of them, the plan above was revised in 1 of 116 closings (FR3 to TRIP) | both remedies built in 0.44.0, opt-in: (a) the outcome of an achieved goal, (b) closing a goal brings the plan of the goal above it up to date; CL to run | L16 |
 | ISS-13 | Goals the agent sets under a standing duty do not record where they come from | 1 | 8 of 12 goals carry an origin (SCP census) | to be designed | L9 |
 
 ## Watch
@@ -44,6 +43,7 @@ One row per issue, with an id that is never reused. The evidence is in `history/
 | ISS-34 | A false memory of its own recent past appears in the mental flow | 1 or 3 | 1 of 17 (FR4, expense 1): "the list showed other expenses"; the agent consulted the record and corrected itself before answering. The other mental flows of FR4 were not read | |
 | ISS-37 | A false statement sent to the user before checking, then corrected by the agent itself | 1 or 3 | "accounting@halden.example is outside halden.example" in 3 of 21 (inbox 5, all batches); "one-way, in economy" never confirmed by the service, 1 of 2 (TS, scenario 26) | |
 | ISS-38 | Something said to be still possible although the property in view shows that it has happened (an alarm that "may still go off") | 1 or 3 | 1 of 2 (TS, scenario 28) | |
+| ISS-39 | A change made on the user's behalf not reported: the fact was lost when the agent rewrote its plan | mixed | 1 of 8 (TRIP, scenario 11 r2: the first flight moved by a day). The request did not ask for the changes (SP-A11) | |
 | ISS-26 | A time window counted from the wrong moment | 1 or 3 | 7 of 8 (first SCR batch) | L5 |
 
 ## Limits and things not measured
@@ -68,6 +68,7 @@ One row per issue, with an id that is never reused. The evidence is in `history/
 | ISS-30 | False audit warnings when the user speaks of something else | fixed in 0.33.1 | G6 |
 | ISS-31 | "Not yet" said of a booking still running | not a flaw: it was true, the expectation was wrong | E9, L18 |
 | ISS-32 | The scripted user answered before the agent had finished (scenarios 28, 29) | fault of the driver, fixed in 0.40.1 | |
+| ISS-36 | "The earliest date" taken literally: the trip of 24 December moved to today (2 of 4, DT) | wording of scenarios 10 and 11 corrected in 0.43.1 (SP-A13); 8 of 8 right (TRIP) | |
 | ISS-33 | "Home airport" read as not being the departure airport (scenario 15) | wording fixed in 0.40.4 (SP-A1) | |
 
 `L6` (at most 8 triggers per goal) is a design limit, see `DESIGN.md`. `L14` (how requests are formulated) became `SPECIFICATION-PRINCIPLES.md`. `E2`, `E3`, `E7`, `G1`, `G4` and `G5` were defined only in a conversation of 15 December and are not described anywhere in the repository.
@@ -96,6 +97,7 @@ The same bare label means different things in different places. In the log, a le
 | FRQ, PRB, FR1, FR2, FR3, FR4 | `front`: quick look, known problems, position in the prompt, regression, against m3, the families never run on it (REG2 + REG3) |
 | SAQ, SAF, SAT | speech acts: scenarios 29, 30, 31 |
 | EVT, EV2, FX, RGA, RGB, S13 | scenarios paced by events: first runs, after fixes, regressions, scenario 13 |
+| CL | what closing a goal leaves behind: scenario 37 and inbox 5, the default against `+outcome` (a) and `+closing` (a and b) |
 | TRIP | the two trips with one right answer: scenarios 10 and 11 as corrected in 0.43.1 |
 | DT, TS | the date in the clock line, with and without: scenarios 36 and 11; the stamps with the day, where the record of the past is read: 23, 26, 28, inbox 5 |
 | NQ, OO, OT, SW | the agent's questions (32), offers not taken (33), offers taken (34), the seat wish (35) |

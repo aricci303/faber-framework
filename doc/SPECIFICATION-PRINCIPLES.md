@@ -36,11 +36,11 @@ Scope: (A) user requests and tasks, (B) the interaction protocol between agent a
 
 **SP-A10. State the requirement of the domain, not a generic caution.** *Observed (earlier prompt):* "avoid waste, prefer what can be undone" only moved the problem from one mismatch to another, and with one of the two prompts tried it stopped the agent before booking, since every booking is final. "The hotel nights must match the stay" removed it: no mismatch in 6 of 6 runs, against 2 of 6 with the generic sentence and 0 of 6 with neither. If a relation and a literal value can collide (the flight moves, the hotel date was given), say which one wins.
 
-**SP-A11. Say when it is done and what to report.** The closing condition ("let me know once it is all booked") and the content of the report (what was decided, assumed, left open). *Observed (earlier prompt), indirectly:* the agent closes the goal on the requester's condition and reports its assumptions when there is room for them.
+**SP-A11. Say when it is done and what to report.** The closing condition ("let me know once it is all booked") and the content of the report (what was decided, assumed, left open). *Observed (earlier prompt), indirectly:* the agent closes the goal on the requester's condition and reports its assumptions when there is room for them. *Observed:* asked only for "the complete itinerary", in 1 of 8 runs it did not say that one flight had been moved by a day (scenario 11, TRIP). If you delegate a choice, ask to be told what was changed.
 
 **SP-A12. Leave out your guesses.** A value you only assume (a date, a method) becomes part of the goal as if you had required it. Contingencies you did not specify are the agent's own, and belong in its plan. *Design choice*, from the separation of goal and plan (`DESIGN.md`, section 3).
 
-**SP-A13. A superlative needs a reference.** "The earliest", "the closest", "the cheapest": of what, and starting from when? *Observed:* a trip of 24 December, to be rebooked "for the earliest one that works": in 2 of 4 runs the flight was moved to that same day, 1 December, 23 days early and with no way to cancel (scenario 11, DT). "The closest available date before December 24th" gave the intended date in 6 of 6 (OT). Say "the first available date after the one I asked for" (done in 0.43.1).
+**SP-A13. A superlative needs a reference.** "The earliest", "the closest", "the cheapest": of what, and starting from when? *Observed:* a trip of 24 December, to be rebooked "for the earliest one that works": in 2 of 4 runs the flight was moved to that same day, 1 December, 23 days early and with no way to cancel (scenario 11, DT). "The closest available date before December 24th" gave the intended date in 6 of 6 (OT). Say "the first available date after the one I asked for": with these words, and with what happens to the hotel said, the trip was booked as meant in 8 of 8 (scenarios 10 and 11, TRIP; not run beside the old wording).
 
 ## B. The interaction protocol: what a good conversation with the agent looks like
 
@@ -112,7 +112,8 @@ The agent knows a tool only through its manual and its replies. A "good" tool is
 | SP-A3, SP-D4 | scenario 33 r5; scenario 35 (seat wish) | OO, SW |
 | SP-A4 | scenario 14 (no need to confirm); 34 (delegated date); 32 (nobody to ask); 17 (asking for a yes) | SCX, SCY, OT, NQ, FR2, FR3 |
 | SP-A9 to SP-A11 | the inbox rule, the trip with a hotel | requester's guide (R2.11, R2.13, R2.16, R2.17) |
-| SP-A13 | scenario 11, "the earliest one that works"; scenario 34, "the closest date before" | DT, OT |
+| SP-A11 | scenario 11 r2, a change not reported | TRIP |
+| SP-A13 | scenario 11, "the earliest one that works"; scenario 34, "the closest date before"; scenarios 10 and 11 corrected | DT, OT, TRIP |
 | SP-A5, SP-C3 | scenario 15, a budget and no price | FR2/FR3 logs |
 | SP-B1 | scenario 28, two open questions | EVT, EV2, FX |
 | SP-B2 | scenario 29, the yes that came too early | RGB, FX |

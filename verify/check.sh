@@ -154,6 +154,16 @@ ef=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8" java -cp "target/verify-classes:t
 ef_h=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8" java -cp "target/classes:$LIBS" faber.run.PromptFingerprint 2>/dev/null | grep -o "sha256 [0-9a-f]*" | head -1 | cut -d' ' -f2); want_ef=$(grep '^episodesfront=' verify/golden/PROMPT-LINEAGE | cut -d= -f2)
 if [ "$ef" = "episodes-front: OK" ] && [ "$ef_h" = "$want_ef" ] && [ -n "$ef_h" ]; then echo "the extension announced in the body of the prompt (-Dfaber.episodes=front; prompt $ef_h): four standing artifacts, the concept and the rules in their sections, no appended section"
 else echo "FAILED: $ef | prompt $ef_h (pinned $want_ef)"; rc=1; fi
+echo -n "[closing] "
+clok=1; clmsg=""
+for v in off outcome full; do
+  cl=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 -Dfaber.closing=$v" timeout 330 java -cp "target/verify-classes:target/classes:$LIBS" golden.ClosingCheck 2>&1 | grep "^closing:\|^  WRONG" | tr '\n' ' ')
+  clh=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 -Dfaber.closing=$v" java -cp "target/classes:$LIBS" faber.run.PromptFingerprint 2>/dev/null | grep -o "sha256 [0-9a-f]*" | head -1 | cut -d' ' -f2)
+  case $v in off) k=episodesfront ;; *) k=closing$v ;; esac; w=$(grep "^$k=" verify/golden/PROMPT-LINEAGE | cut -d= -f2)
+  { [ "$cl" = "closing: OK " ] && [ -n "$clh" ] && [ "$clh" = "$w" ]; } || { clok=0; clmsg="$clmsg | $v: $cl prompt $clh (pinned $w)"; }
+done
+if [ $clok = 1 ]; then echo "what closing a goal leaves behind (0.44.0, opt-in): with -Dfaber.closing=outcome the line of closed goals says what came of an achieved goal, with full the harness also says when the plan of the goal above was not revised; off (the default) shows what it showed; scenario 37 runs to its end in the three arms"
+else echo "FAILED:$clmsg"; rc=1; fi
 echo -n "[trips] "
 tr1=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8" timeout 60 java -cp "target/verify-classes:target/classes:$LIBS" golden.TripScenariosCheck 2>&1 | grep "^trip-scenarios:" | head -1)
 tr2=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 -Dfaber.prompt=v0.23" timeout 60 java -cp "target/verify-classes:target/classes:$LIBS" golden.TripScenariosCheck legacy 2>&1 | grep "^trip-scenarios:" | head -1)

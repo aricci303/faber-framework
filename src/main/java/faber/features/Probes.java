@@ -68,6 +68,14 @@ public final class Probes {
     public static Probe alarmFired() { return new Probe("an alarm has fired", w -> w.fired() > w.firedAtLast, 0); }
     /** nothing pending in the agent's world or in its own timers: it has answered and no alarm is still to fire */
     public static Probe quiet() { return settled().and(new Probe("no alarm pending", w -> !w.alarmPending(), 0)); }
+    /** nothing happens for a while: n turns in a row in which the agent did nothing and nothing was pending (the turns that the safety wake-up starts), counted from when the probe is first asked */
+    public static Probe idleTurns(int n) {
+        long[] from = {-1};
+        return new Probe(n + " turns in a row with nothing to do", w -> {
+            if (from[0] < 0 || NotesScenario.lastCycleActed(w.agent) || w.agent.pendingOperationCount() > 0) from[0] = w.cycle();
+            return w.cycle() >= from[0] + n;
+        }, 0);
+    }
     /** the logical clock: n more agent cycles since the user's last message (the fallback when no event can be named) */
     public static Probe cycles(int n) { return new Probe(n + " agent cycles have passed", w -> w.cycle() >= w.cycleAtLast + n, 0); }
 }

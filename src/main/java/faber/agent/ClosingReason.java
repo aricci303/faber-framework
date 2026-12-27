@@ -10,9 +10,10 @@ public final class ClosingReason {
     public static boolean on() { return Milestone.legacy() ? "on".equals(System.getProperty("faber.closereason")) : !"off".equals(System.getProperty("faber.closereason")); }
     public static final int CAP = 200;
     /** A reason as it is shown: one line, capped. */
-    public static String clean(String r) {
+    public static String clean(String r) { return clean(r, CAP); }
+    static String clean(String r, int cap) {
         if (r == null) return null;
         String s = r.replaceAll("\\s+", " ").trim(); if (s.isEmpty()) return null;
-        return s.length() > CAP ? s.substring(0, CAP - 1).trim() + "\u2026" : s;
+        return s.length() > cap ? s.substring(0, cap - 1).trim() + "\u2026" : s;
     }
 }

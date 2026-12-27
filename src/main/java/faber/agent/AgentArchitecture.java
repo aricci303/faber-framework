@@ -502,11 +502,15 @@ public class AgentArchitecture {
 			for (PlanResult.TriggerSpec ts : g.allTriggers()) { intentionLedger.registerTrigger(g.goalId, ts); if (epi != null && !ts.withdraw) epi.trigger(System.currentTimeMillis(), g.goalId, ts.id == null ? "main" : ts.id, "registered", ts.condition); }
 			if (epi != null && g.status != null && g.status != GoalStatus.ONGOING && intentionLedger.isActive(g.goalId)) epi.goalClosed(System.currentTimeMillis(), g.goalId, g.status.toJsonValue(), g.reason);          // the plain pending_trigger is the id "main"; with the list, each entry by its id
 			if (ClosingReason.on() && g.status != null && intentionLedger.isActive(g.goalId)) {          // a closing: recorded with its reason, once
-				closedLastTurn.add(new String[]{g.goalId, g.status.toJsonValue(), g.reason});
+				closedLastTurn.add(new String[]{g.goalId, g.status.toJsonValue(), g.reason, null});
 				if (g.reason != null) closingReasons.put(g.goalId, g.reason);
 			}
 			intentionLedger.resolveGoal(g.goalId, g.status);
 			intentionLedger.setReactivity(g.goalId, g.reactivity);
+		}
+		if (Closing.above()) for (String[] c : closedLastTurn) {          // 0.44.0: a fact, not a judgement: the goal above is still active and its plan was not touched in the turn of the closing
+			String up = goalLedger.parentOf(c[0]);
+			if (up != null && intentionLedger.isActive(up) && currentPlanResult.getIntentionChanges().stream().noneMatch(e -> up.equals(e.goalId) && e.plan != null)) c[3] = up;
 		}
 	}
 
@@ -654,7 +658,7 @@ public class AgentArchitecture {
 		String resolved = ResolvedLine.render(resolvedEntries, ResolvedLine.gistOn(), ResolvedLine.perGoal(), ResolvedLine.budget());
 		if (ClosingReason.on() && !closedLastTurn.isEmpty()) {          // the closing as a fact of the mind, in the turn after it happens
 			StringBuilder cl = new StringBuilder();
-			for (String[] c : closedLastTurn) { if (cl.length() > 0) cl.append("; "); cl.append(c[0]).append(" (").append(c[1]).append(c[2] != null ? ": " + c[2] : "").append(")"); }
+			for (String[] c : closedLastTurn) { if (cl.length() > 0) cl.append("; "); cl.append(c[0]).append(" (").append(c[1]).append(c[2] != null ? ": " + c[2] : "").append(")"); if (c[3] != null) cl.append(", in service of ").append(c[3]).append(", whose plan was not revised in that turn"); }
 			active += "\n\nClosed in your last turn: " + cl;
 		}
 		if (!resolved.isEmpty()) {
@@ -745,6 +749,7 @@ public class AgentArchitecture {
 				sb.append("- goal id: " + g.goalId);
 				if (g.status != null) {
 					sb.append("\n - status: " + g.status.toJsonValue());
+					if (Closing.outcome() && g.reason != null) sb.append("\n - " + (g.status == GoalStatus.ACHIEVED ? "outcome" : "reason") + ": " + g.reason);
 				}
 				if (g.goalDescription != null) {
 					sb.append("\n - goal_description: " + g.goalDescription);

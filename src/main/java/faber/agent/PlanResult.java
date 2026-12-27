@@ -286,6 +286,7 @@ public final class PlanResult {
                 if (g.has("reasoning") && !g.isNull("reasoning")) reasoning = ReasoningSpec.parse(g.get("reasoning"));
                 if (g.has("reactivity") && !g.isNull("reactivity")) reactivity = ReactivitySpec.parse(g.get("reactivity"));
             String reason = ClosingReason.on() && status != null ? ClosingReason.clean(optStr(g, "reason")) : null;          // only read with the switch on: otherwise the field is ignored, as any unknown field always was
+            if (Closing.outcome() && status == GoalStatus.ACHIEVED) { String o = ClosingReason.clean(optStr(g, "outcome"), Closing.CAP); if (o != null) reason = o; }          // 0.44.0: what came of an achieved goal takes the place that the reason has for a dropped one
             return new IntentionEntry(goalId, goalDescription, plan, status, trigger, parentGoalId, goalKind, reasoning, reactivity, reason, list);
         }
     }

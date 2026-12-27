@@ -13,6 +13,7 @@ public final class SystemPrompt {
     private static String text() {
         Milestone.refuseSwitchesAgainstTheMilestone();
         String t = Milestone.legacy() ? variant(load("/faber/agent/system-prompt-v0.23.md")) : load(Triggers.on() ? "/faber/agent/system-prompt-triggers.md" : Attention.on() ? "/faber/agent/system-prompt.md" : "/faber/agent/system-prompt-m1.md");
+        t = Closing.apply(t);          // 0.44.0, opt-in: with the switch off nothing changes
         return faber.environment.EpisodesArtifact.front() ? front(t) : faber.environment.EpisodesArtifact.on() ? t + episodes() : t;          // the extension: with the switch off the prompt is byte for byte the milestone's
     }
 

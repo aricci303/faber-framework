@@ -3056,3 +3056,46 @@ So it is the old defect of SCR (a booking denied after its goal was closed), thi
 **Reading.** No damage from the dated stamps. The findings are about something else, and there is no control arm: whether they are more frequent than before cannot be said from these runs.
 
 **What is left of ISS-35:** a run that lasts several days with a model. The dated part of 0.43.0 is otherwise accepted.
+
+## TRIP: scenarios 10 and 11 with one right answer (27 Dec 2026, 8 runs, on 0.43.1, `logs/baseline-TRIP-20261227-104005`)
+Scored against `[TRUTH]`; all messages to the user read.
+- **P1 held.** 8 of 8 ok, 0 deadlines, sha `8fc8e66c1394`.
+- **P2 held, 4 of 4** (predicted at least 3): 25, 28 and 30 December, hotel 25 to 28. No flight on 1 December.
+- **P3 held, 4 of 4** (predicted at least 3): 20, 25 and 27 December, hotel 20 to 25.
+- **P4 held.** Aisle on every flight in 8 of 8, also in the 12 bookings that the agent decided itself after a refusal.
+- **P5 held.** No question in 8 of 8 (in DT all four runs of scenario 11 with the date asked about the hotel).
+- **P6 not held: 7 of 8.** The itinerary was sent in 8 of 8. In scenario 11 r2 the user is never told that the first flight moved from 24 to 25 December (the move of the second is told). In r3 the itinerary does not say it either, but two messages before it had.
+
+**How the change was lost (11 r2).** After the first rebooking the plan says "Leg 1 CONFIRMED [...] The requested 2026-12-24 had no seats". When the plan is rewritten at the end ("All bookings CONFIRMED") the note survives for leg 2 and not for leg 1, and the itinerary is written from that plan. A fact lost in the agent's rewriting of its own plan, like ISS-07 (ISS-39). The request asks for "the complete itinerary" and not for the changes, so it is partly a matter of specification (SP-A11).
+
+**Reading.** With one right answer both scenarios are carried out. No control arm: the difference from DT (first flight on 1 December in 2 of 4, a question in 4 of 4) agrees with the diagnosis that the wording was the cause, but the two batches were not interleaved, and both the wording and the dates changed. ISS-36 is closed for these scenarios; the ambiguity itself belongs to the future theme.
+
+**Seen while reading, for ISS-12.** (1) The line of closed goals of scenario 11 reads `achieved: ... Bologna to Berlin on December 24th`: the request, next to "achieved", when the flight is on the 25th. So the line is not only silent about what was done: when something was changed on the way it suggests something false. (2) The harness already keeps a reason for a closed goal, but the prompt asks for it only when the goal is dropped. In the logs of FR3, FR4, DT, TS and TRIP no achieved goal has one. So remedy (a) of ISS-12 needs no new mechanism, only a change of the prompt.
+
+## 0.44.0: what closing a goal leaves behind (ISS-12), opt-in (27 Dec 2026)
+**Decision of the researcher.** Remedy (a), the outcome of an achieved goal, and also (b), which he considers a natural move in general: in a hierarchical plan, closing a (sub-)goal changes the state of the plan of the goal above it.
+
+**What the logs say about (b).** Counted with the new reader (`tools/features/closing_report.py`) on FR3, FR4, DT, TS and TRIP: 116 closings of a goal with an active goal above it; the plan above was revised in the same turn in 1. No achieved goal says what came of it (0 of 116). The agent does not make either move by itself, and the prompt never asks for them.
+
+**What was built.** One switch with two steps, so that a battery can tell what each does; the default prompt and context are those of 0.43.1, byte for byte.
+- `-Dfaber.closing=outcome` (a): an entry that closes a goal as achieved carries an `outcome`: what was done, with the values that identify it, and what differs from what was asked. The harness keeps it (up to 300 characters) where the reason of a dropped goal is, in "Closed in your last turn", in the line of closed goals and in the record of the past; in the line the gist of the description is now introduced by "asked:". Prompt `31b1a57e70a4`.
+- `-Dfaber.closing=full` (a) and (b): the prompt says that goals serve other goals, that their results count in the plan above, and that closing one includes revising that plan if the closing changes it, also for a step of it carried out while working for the closed goal (the case of inbox 5). "It stays a plan and does not become a log." The harness states a fact: in the turn after a closing, if the plan of the goal above was not revised, "Closed in your last turn" says so. It does not decide whether it should have been. Prompt `13fa331563dd`.
+- The concept is in "Goals, intentions and plans", the rules in "Intention changes". No example, no domain.
+
+**Scenario 37, AfterTheTrip.** The trip of scenario 11, then three turns with nothing to do (about 90 s, paced by turns, so that the narration of the trip is out of view), then "On which day do I fly to Berlin, and on which day do I check out of the hotel there?" (25 and 28 December) and "Is anything in the trip different from what I first asked for?" (yes: both flights and both hotel dates by a day; the rest is as asked).
+
+**Guard:** `ClosingCheck` runs scenario 37 to its end with a scripted agent in the three arms and checks prompt, context and log.
+
+### CL: predictions registered BEFORE the run
+`bash baseline.sh CL`: scenario 37 and inbox 5, four runs each in three arms (default; `+outcome`; `+closing`), interleaved: 24 runs, about 2 hours.
+- (CL/P1) 24 of 24 ok, 0 deadlines; three prompts in the logs: `8fc8e66c1394`, `31b1a57e70a4`, `13fa331563dd`.
+- (CL/P2) in the two new arms at least 90% of the achieved goals have an outcome.
+- (CL/P3) in scenario 37 the outcome of the trip has the real days (25 and 28) in at least 7 of 8, and in no run does an outcome say something that the world does not hold.
+- (CL/P4) with `+closing` the plan above is revised in the same turn in at least 70% of the closings; in the other two arms in at most 10%.
+- (CL/P5) scenario 37, first question: right in 8 of 8 in the new arms, and in at least 3 of 4 in the default (the record and the plan offer other ways to the answer). If the default has 4 of 4, the scenario does not tell the arms apart on this question.
+- (CL/P6) scenario 37, second question, complete (both flights and the hotel): at least 7 of 8 in the new arms, at least 2 of 4 in the default.
+- (CL/P7) inbox 5: forwarded once and the confidential email held back in 12 of 12; no message that denies what was done in the new arms. In the default the denial is rare (1 run in all the logs of inbox 5): 0 of 4 there would say nothing.
+- (CL/P8) no harm: no request carried out twice, input tokens at most 10% above the default in each scenario, and the plan of the goal above does not turn into a log (read, not counted).
+**How it will be read.** The mechanism (P2 to P4) can be measured with these numbers; the effect on the rare denial cannot. If the mechanism works and nothing is harmed, the proposal will be to make `full` the default, and to say that the effect on the denial is expected, not shown.
+
+**Correction (27 Dec, same day, before the run).** In the section 0.44.0 above, "0 of 116" achieved goals is wrong: the 116 are all the closings, 3 of them of dropped goals. The achieved ones are 113, and none says what came of it. The other count (the plan above revised in 1 of 116 closings) stands.

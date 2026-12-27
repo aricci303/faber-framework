@@ -40,7 +40,7 @@ public final class ResolvedLine {
         for (int k = 0; k < n; k++) {
             if (k > 0) sb.append("; ");
             sb.append(head(entries.get(k)));
-            if (gists[k] != null) sb.append(": ").append(gists[k]);
+            if (gists[k] != null) sb.append(Closing.outcome() ? ", asked: " : ": ").append(gists[k]);
         }
         return sb.toString();
     }

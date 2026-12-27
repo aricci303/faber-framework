@@ -37,7 +37,7 @@ bash build.sh                              # compile into target/classes
 bash verify/check.sh                       # the full check, no model call (about 27 minutes)
 export ANTHROPIC_API_KEY=...
 bash run.sh inbox 2                        # a case: inbox 1-5, change, building choose|alert|scope, expense 1-6, tictactoe
-bash run.sh scenario 28 EpisodicDemo       # a feature scenario, 1 to 36, with its variant if it has one
+bash run.sh scenario 28 EpisodicDemo       # a feature scenario, 1 to 37, with its variant if it has one
 bash baseline.sh FR3                       # a battery of runs; logs and summary in logs/baseline-<name>-<date>-<time>/
 ```
 
