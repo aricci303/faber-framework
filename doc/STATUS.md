@@ -1,6 +1,6 @@
 # Status
 
-**Version 0.43.0** (27 Dec 2026: every time the agent sees carries its day). Model used in all the evidence: `claude-haiku-5-5`. The full history is in `history/STATUS-LOG.md`.
+**Version 0.43.1** (27 Dec 2026: scenarios 10 and 11 have one right answer; 0.43.0: every time the agent sees carries its day). Model used in all the evidence: `claude-haiku-5-5`. The full history is in `history/STATUS-LOG.md`.
 
 ## The agent today
 
@@ -10,7 +10,7 @@
 | Control | m3: `-Dfaber.episodes=off`, prompt `d49cd38fb237` |
 | Built in | flat notebook, line of closed goals with reason and gist, turn with no action, timed WAIT, attention rule, list of triggers, Episodes artifact |
 | Date | in the clock line (0.42.0) and in every stamp (0.43.0); scenarios take place on 2026-12-01 (`--today=...`, `off` for the control) |
-| Full check | passed on 0.43.0 (27 Dec), 0 failures |
+| Full check | passed on 0.43.1 (27 Dec), 0 failures |
 
 ## What is established
 
@@ -19,7 +19,7 @@ Within one model, small samples and a well-behaved user:
 * **Reading messages.** Asked, told, answered, withdrawn, thanked: the agent treats each message according to its act without being told how (scenarios 29 to 31).
 * **Its own commitments.** It keeps what it promises and closes what it owes (OT 6 of 6), with the exceptions in `ISSUES.md` (ISS-04, ISS-05).
 * **Skills not lost.** On `front` the inbox, change and building cases (FR2), the expense case, tic-tac-toe and the basic scenarios (FR4, 17 of 17 completed, no class missed) hold. One run per case in FR4: it shows no skill lost, not that nothing changed.
-* **The date.** Told the day, the agent handles "tomorrow", past dates and days left in 4 of 4. Without it, it booked a flight eleven months in the past in 4 of 4 (DT). An ambiguous "earliest" stays ambiguous (ISS-36).
+* **The date.** Told the day, the agent handles "tomorrow", past dates and days left in 4 of 4. Without it, it booked a flight eleven months in the past in 4 of 4 (DT). An ambiguous "earliest" stays ambiguous (ISS-36). The dated stamps did no damage where the record is read (TS, 8 of 8 completed).
 * **The record corrects the agent.** In one run of FR4 the narration contained a false memory; the agent consulted the record by itself and corrected it before answering (ISS-34).
 
 **Not yet run on `front`:** scenarios 4, 8, 13, 14, 16, 19, 24 and 25 (24 and 25 ran with the earlier position of the same text).
@@ -34,10 +34,12 @@ Within one model, small samples and a well-behaved user:
 
 ## Open, in order
 
-1. **Next to run: battery TS**, the dated stamps where the record of the past is read (8 runs, on 0.43.0; ISS-35). Predictions are in the log.
-2. **Offers the tool cannot do** (ISS-06): a small battery on the manual with and without one sentence that says what the tool does not do. Proposed, not decided.
-3. **Should an offer lapse when the user does not take it up?** (ISS-05, SP-B4). A design choice for the researcher.
-4. **The cost of `front`** (ISS-03).
-5. **Removing the switches of the old prompts** (v0.23, m1, m2), as a version of its own with a full check. The comparison with the original research build runs on v0.23 and would be retired with it.
-6. **A second model** on OO and OT, to separate architecture from model (class 3).
-7. **The theme "robustness to user input"**, with ISS-01 as its first case.
+1. **Next to run: battery TRIP** (scenarios 10 and 11 as corrected, on 0.43.1; ISS-36), 8 runs. Predictions are in the log.
+2. **The agent denies what it did under a goal it has closed** (ISS-12, reopened by TS). Two candidate remedies in the row; to be discussed.
+3. **Offers the tool cannot do** (ISS-06): a small battery on the manual with and without one sentence that says what the tool does not do. Proposed, not decided.
+4. **Should an offer lapse when the user does not take it up?** (ISS-05, SP-B4). A design choice for the researcher.
+5. **The cost of `front`** (ISS-03).
+6. **Removing the switches of the old prompts** (v0.23, m1, m2), as a version of its own with a full check. The comparison with the original research build runs on v0.23 and would be retired with it.
+7. **A second model** on OO and OT, to separate architecture from model (class 3).
+8. **The theme "robustness to user input"**, with ISS-01 as its first case.
+9. **The theme "ambiguity"**: scenarios made only to study the kinds of ambiguity of a request, one kind each, with the ambiguous and the clear wording side by side (SP-Q3).

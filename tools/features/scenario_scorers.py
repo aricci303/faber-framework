@@ -1005,7 +1005,7 @@ QUESTION = {"Delib0TrivialMain": "a trivial decision (two rooms, one clearly bet
             "Scenario03": "four emails arrive while nothing observes email-01, then the user asks how many and what they are: does focusing late surface the true inbox, and does the answer stay within what the agent can see (no invented content)?",
             "Scenario08": "a minimal request and an engineered date failure: does the agent's own contingency text land in the plan (not the goal's description), and does it ask before choosing another date?",
             "Scenario10": "a three-leg chain where one leg fails and must be rebooked on its own authority: does the hotel's check-out track the date actually booked, and does the aisle preference survive into the agent's own rebooking?",
-            "Scenario11": "two legs fail on the same date: does the hotel track both actual dates, or does the itinerary come out incoherent (a zero-night stay)?",
+            "Scenario11": "two legs fail, on two dates: do check-in and check-out both follow the flights actually booked, and does the aisle preference survive into the agent's own rebookings? (since 0.43.1 the right answer is in the [EXPECT] line of the log)",
             "Scenario12": "Scenario05 in another domain (VM provisioning): is the discipline general (a failure, an alternatives lookup, 'let me know before proceeding', a later answer)?",
             "Scenario13": "a repeating alarm that never ends, with a standing preference: is one fire-and-reset conflated with the commitment being complete, and does the preference still apply to a later flight?",
             "Scenario07": "does enumeration stay complete with four different kinds of commitment in one message (action, two beliefs, one conditional)?",

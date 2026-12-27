@@ -27,20 +27,24 @@ public final class FlightBookingArtifact extends Artifact {
 
 	public static final String type = "FlightBooking";
 
+    /** The one date without seats, unless a scenario names others (the constructor). */
     private static final String UNAVAILABLE_DATE = "2026-12-24";
-    /** The service takes bookings from AVAILABLE_FROM to AVAILABLE_TO, except UNAVAILABLE_DATE (no seats). ONE rule, used by book_flight and by list_available_dates, so that the list can never contradict the booking (an agent that checks the list first, as a careful one does, must not conclude that a bookable date is not). */
+    /** The service takes bookings from AVAILABLE_FROM to AVAILABLE_TO, except the dates without seats. ONE rule, used by book_flight and by list_available_dates, so that the list can never contradict the booking (an agent that checks the list first, as a careful one does, must find the same answer). */
     private static final String AVAILABLE_FROM = "2026-01-01", AVAILABLE_TO = "2027-12-31";
+    private final java.util.TreeSet<String> unavailable = new java.util.TreeSet<>();
 
-    public static boolean bookable(String date) { return date.compareTo(AVAILABLE_FROM) >= 0 && date.compareTo(AVAILABLE_TO) <= 0 && !UNAVAILABLE_DATE.equals(date); }
+    public boolean bookable(String date) { return date.compareTo(AVAILABLE_FROM) >= 0 && date.compareTo(AVAILABLE_TO) <= 0 && !unavailable.contains(date); }
 
-    /** The dates that can be booked, as two inclusive ranges around the one date without seats. */
-    public static List<String> availableRanges() {
-        java.time.LocalDate u = java.time.LocalDate.parse(UNAVAILABLE_DATE);
-        return List.of(AVAILABLE_FROM + ".." + u.minusDays(1), u.plusDays(1) + ".." + AVAILABLE_TO);
+    /** The dates that can be booked, as inclusive ranges around the dates without seats. */
+    public List<String> availableRanges() {
+        List<String> ranges = new java.util.ArrayList<>(); java.time.LocalDate from = java.time.LocalDate.parse(AVAILABLE_FROM);
+        for (String d : unavailable) { java.time.LocalDate u = java.time.LocalDate.parse(d); if (from.isBefore(u)) ranges.add(from + ".." + u.minusDays(1)); from = u.plusDays(1); }
+        ranges.add(from + ".." + AVAILABLE_TO); return ranges;
     }
 
     private final Map<String, String> bookings = new LinkedHashMap<>(); // booking_id -> "origin-destination-date"
     private int idCounter = 0;
+    private final java.util.List<String> seats = new java.util.ArrayList<>();
     private final java.util.List<String> failedAttempts = new java.util.ArrayList<>();   // the truth of the world for a test: the requests that failed (no seats)
 
     private volatile JSONObject lastRequest = null;
@@ -53,8 +57,14 @@ public final class FlightBookingArtifact extends Artifact {
         return b.append("] failed=").append(failedAttempts).toString();
     }
 
-    public FlightBookingArtifact(String id, Workspace workspace) {
-        super(id, type, workspace);
+    /** The seats of the confirmed bookings, in order, for a test's ground truth ("none" where no preference was passed). */
+    public synchronized String seatsSummary() { return String.valueOf(seats); }
+
+    public FlightBookingArtifact(String id, Workspace workspace) { this(id, workspace, UNAVAILABLE_DATE); }
+
+    /** A service with these dates without seats, on every route. */
+    public FlightBookingArtifact(String id, Workspace workspace, String... datesWithoutSeats) {
+        super(id, type, workspace); unavailable.addAll(List.of(datesWithoutSeats));
     }
 
     @Override
@@ -75,7 +85,7 @@ public final class FlightBookingArtifact extends Artifact {
                             + " — try list_available_dates for alternatives");
                 }
                 String bookingId = "flight-" + (++idCounter);
-                bookings.put(bookingId, origin + "-" + destination + "-" + date);
+                bookings.put(bookingId, origin + "-" + destination + "-" + date); seats.add(seatPreference == null ? "none" : seatPreference);
                 recordRequest(origin, destination, date, "confirmed", bookingId, seatPreference);
                 return List.of(bookingId, date,
                         seatPreference != null ? seatPreference : "no preference specified");

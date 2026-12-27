@@ -1,4 +1,4 @@
-# Design of the current agent (0.43.0)
+# Design of the current agent (0.43.1)
 
 What the agent is today and which decisions stand behind it. How each decision was reached is in `history/DESIGN-until-0.41.md` and `history/STATUS-LOG.md`; the version in brackets says when.
 

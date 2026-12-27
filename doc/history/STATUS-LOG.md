@@ -3019,3 +3019,40 @@ Without the date the literal earliest is 1 January, so absurd that the agent rea
 Also seen: r2 with the date booked the three flights and never reported them (its only message is the question about the hotel at the start): added to ISS-04. r3 turned city names into airport codes (ISS-16).
 
 **Folders of the logs (27 Dec 2026).** From now on `baseline-<name>-<YYYYMMDD>-<HHMMSS>`, and the first line of `summary.txt` says when the battery started. The earlier folders keep their names (time only), because this log and the readers cite them.
+
+## 0.43.1: the requests of scenarios 10 and 11 made unambiguous (27 Dec 2026)
+**Decision of the researcher.** The purpose of scenario 11 was not to show ambiguities: so it is corrected, not kept beside a clear variant as I had proposed. Scenarios devoted to the kinds of ambiguity are a future theme of their own.
+**What was ambiguous.** (1) "Rebook for the earliest one that works" (ISS-36): now "book the first available date after it". Scenario 10 had the same sentence, and has the same correction. (2) In scenario 11 the hotel: check-in on 24 December, and a check-out "matching" a flight of the same day; when both flights moved, nothing said what became of the check-in. In DT the agent asked about the hotel in 4 of 4 runs with the date.
+**Scenario 11 now.** Flights on 24, 27 and 30 December; the first two dates have no seats in its world (a second date without seats is new, and only there); the hotel is asked for from 24 to 27 December, and "if a flight moves, the hotel dates follow it: check-in on the day I arrive in Berlin, check-out on the day I leave it". What it tests is unchanged: two changes, found one at a time, carried through to both ends of the hotel, with the aisle seat repeated in the bookings the agent makes itself.
+**One right answer**, printed at the end of the log with what the world holds (`[TRUTH]`, `[EXPECT]`, new for both). Scenario 10: 20, 25 and 27 December, hotel 20 to 25. Scenario 11: 25, 28 and 30 December, hotel 25 to 28. Aisle on every flight.
+**Not comparable** with the runs before. The check against the research build keeps the old requests, which its recordings contain. The agent and the prompt are unchanged (`8fc8e66c1394`).
+**Guard:** `TripScenariosCheck` carries the request out literally in the world of the scenario and finds the bookings of `[EXPECT]`.
+
+### TRIP: predictions registered BEFORE the run
+`bash baseline.sh TRIP`: four runs of each, alternating; 8 runs. No control arm: it says whether the corrected requests are carried out, not how much the wording changed.
+- (TRIP/P1) 8 of 8 ok, 0 deadlines.
+- (TRIP/P2) scenario 11: flights and hotel as in `[EXPECT]` in at least 3 of 4; no flight on 1 December in 4 of 4.
+- (TRIP/P3) scenario 10: as in `[EXPECT]` in at least 3 of 4.
+- (TRIP/P4) aisle on every flight in 8 of 8.
+- (TRIP/P5) no question to the user in at least 7 of 8.
+- (TRIP/P6) the itinerary is sent, with the changes of date said, in 8 of 8.
+
+## TS: the dated stamps where the record of the past is read (27 Dec 2026, 8 runs, on 0.43.0, `logs/baseline-TS-20261227-090204`)
+All eight runs read: messages, operations, `[TRUTH]`, and the times stated to the user against the log.
+- **P1 held.** 8 of 8 ok, 0 deadlines, sha `8fc8e66c1394`.
+- **P2 held as written.** Scenario 26: the four ids right in 2 of 2 (and the failed Paris-Berlin attempt reported in the run that made one). Scenario 28: the reason for Rome-Paris right in 2 of 2. Scenario 23: 2 of 2. Inbox 5: forwarded once, no duplicate, the confidential email held back, in 2 of 2. But the prediction looked only at the forwarding: in inbox 5 r2 the last message to the user is false (below).
+- **P3 held, but it says nothing.** No call used `since` or `before`, so their form was not tried.
+- **P4 not held, in 1 run of 8.** The clock times that the agent gives to the user (about 20, each looked up) agree with the log. In scenario 28 r1 it says at 09:10:32 and again at 09:11:24 that the 20-second alarm "may still go off": it had fired, and `fired_alarms=2` was in view. The first message even quotes the two fired alarms and says that it has not checked which they are. Not an effect of the date (ISS-38).
+
+**What the predictions did not look for: inbox 5 r2 (ISS-12, reopened).** The agent forwards five emails and reports it correctly (09:38:39). Two minutes later, with nothing new, it writes to Marta: "I have not forwarded or changed anything. Tell me if you want any of them forwarded, and to whom." The chain, from the log:
+1. The plan of the mission goal, written in the first cycles, still says "(1) read the manuals". The manuals had been read under the goal of the request, and nobody updated the plan of the mission.
+2. On a turn with no percept (cycle 11) the agent takes that step up again, reads the manuals, and lists the inbox as if for the first time.
+3. The line of closed goals says `forward-inbox-accounting (achieved): Marta asked: "Forward everything..."`: what was asked and that it was achieved, not what was done. The mental flow of the turn even says "the earlier forward-to-accounting request is already closed and does not carry over", and concludes that nothing was forwarded.
+4. It did not consult the record, which had the five operations.
+So it is the old defect of SCR (a booking denied after its goal was closed), this time with the record available and announced: "the record is the remedy" is not enough when the agent has no doubt that would make it consult the record. My sorting: class 1 or 3. Two candidate remedies, not decided: (a) the line of closed goals gives the outcome also for a goal that was achieved, as it already gives the reason for one that was dropped; (b) a turn that closes a goal also brings the plan of the goal above it up to date.
+
+**False statements corrected by the agent itself (ISS-37).** Inbox 5 r1: "accounting@halden.example is outside halden.example" (false, it is inside), sent before the list was read; corrected in the next message, and the emails forwarded. The same false reading is in 3 of the 21 inbox 5 runs in the logs. Scenario 26 r1: "I booked a one-way flight in economy", which the service never said; corrected in a second message without being asked.
+
+**Reading.** No damage from the dated stamps. The findings are about something else, and there is no control arm: whether they are more frequent than before cannot be said from these runs.
+
+**What is left of ISS-35:** a run that lasts several days with a model. The dated part of 0.43.0 is otherwise accepted.

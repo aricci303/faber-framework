@@ -154,6 +154,11 @@ ef=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8" java -cp "target/verify-classes:t
 ef_h=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8" java -cp "target/classes:$LIBS" faber.run.PromptFingerprint 2>/dev/null | grep -o "sha256 [0-9a-f]*" | head -1 | cut -d' ' -f2); want_ef=$(grep '^episodesfront=' verify/golden/PROMPT-LINEAGE | cut -d= -f2)
 if [ "$ef" = "episodes-front: OK" ] && [ "$ef_h" = "$want_ef" ] && [ -n "$ef_h" ]; then echo "the extension announced in the body of the prompt (-Dfaber.episodes=front; prompt $ef_h): four standing artifacts, the concept and the rules in their sections, no appended section"
 else echo "FAILED: $ef | prompt $ef_h (pinned $want_ef)"; rc=1; fi
+echo -n "[trips] "
+tr1=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8" timeout 60 java -cp "target/verify-classes:target/classes:$LIBS" golden.TripScenariosCheck 2>&1 | grep "^trip-scenarios:" | head -1)
+tr2=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 -Dfaber.prompt=v0.23" timeout 60 java -cp "target/verify-classes:target/classes:$LIBS" golden.TripScenariosCheck legacy 2>&1 | grep "^trip-scenarios:" | head -1)
+if [ "$tr1" = "trip-scenarios: OK" ] && [ "$tr2" = "trip-scenarios: OK" ]; then echo "scenarios 10 and 11 (0.43.1): the request, carried out literally in the world of the scenario, gives exactly the bookings printed as [EXPECT]; v0.23 keeps the requests of the research recordings"
+else echo "FAILED: $tr1 | v0.23: $tr2"; rc=1; fi
 echo -n "[clock-date] "
 cd1=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8" timeout 240 java -cp "target/verify-classes:target/classes:$LIBS" golden.ClockDateCheck 2>&1 | grep "^clock-date:" | head -1)
 cd2=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 -Dfaber.prompt=v0.23" timeout 60 java -cp "target/verify-classes:target/classes:$LIBS" golden.ClockDateCheck legacy 2>&1 | grep "^clock-date:" | head -1)

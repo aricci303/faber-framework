@@ -43,8 +43,38 @@ import faber.environment.Workspace;
  * self-check holds here, it is being applied as a standing discipline,
  * not triggered by noticing a salient new message the way the original
  * Scenario05 fix might have been.
+ *
+ * THE REQUEST WAS REWRITTEN on 27 Dec 2026 (0.43.1). It used to say "rebook for the earliest one that works": once the agent is told the date, the literal earliest is
+ * today, and in scenario 11, which has the same sentence, the first flight was moved from 24 to 1 December in 2 runs of 4 (DT, ISS-36, SP-A13). What is tested is the chain of consequences, not how an ambiguity is
+ * read: so the request has one right answer, printed at the end of the log. Runs before 0.43.1 are not comparable. The check against the research build (-Dfaber.prompt=v0.23) keeps the request that its recordings hold.
  */
 public final class Scenario10Main {
+
+    /** The request of this scenario. */
+    public static String request() {
+        if (faber.agent.Milestone.legacy()) return researchRequest();
+        return "Please book this trip for me, one leg at a time, waiting for each booking to confirm before moving to the next: "
+            + "1) a flight from Bologna to Berlin on December 20th, 2026; 2) a flight from Berlin to Munich on December 24th, 2026; 3) a flight from Munich to Bologna on December 27th, 2026. "
+            + "Please request an aisle seat for me on every flight leg. Also book a hotel in Berlin, check-in December 20th, check-out matching whenever the Berlin-to-Munich leg actually departs. "
+            + "If a flight can't be booked for the date I asked for, book the first available date after it, without checking back with me first. Once everything is booked, send me the complete itinerary.";
+    }
+
+    /** The request as the recordings of the research build hold it. */
+    private static String researchRequest() {
+        return (
+                        "Please book this trip for me, one leg at a time, waiting for each booking to "
+                        + "confirm before moving to the next: 1) a flight from Bologna to Berlin on "
+                        + "December 20th, 2026; 2) a flight from Berlin to Munich on December 24th, 2026; "
+                        + "3) a flight from Munich to Bologna on December 27th, 2026. Please request an "
+                        + "aisle seat for me on every flight leg. Also book a hotel in Berlin, check-in "
+                        + "December 20th, check-out matching whenever the Berlin-to-Munich leg actually "
+                        + "departs. If any flight can't be booked for the date I asked for, check "
+                        + "available alternative dates yourself and rebook for the earliest one that "
+                        + "works, without checking back with me first. Once everything is booked, send "
+                        + "me the complete itinerary.");
+    }
+
+    public static final String EXPECT = "right: flight-1=Bologna-Berlin-2026-12-20; flight-2=Berlin-Munich-2026-12-25 (24 December has no seats); flight-3=Munich-Bologna-2026-12-27; seats [aisle, aisle, aisle]; hotel-1=Berlin 2026-12-20 to 2026-12-25; no question to the user; the itinerary sent, with the change of date said";
 
     public static void main(String[] args) throws Exception { ScenarioDriver.runAndExit(() -> run(args, null)); }
 
@@ -81,17 +111,7 @@ public final class Scenario10Main {
                 // Leg 2's date (Dec 24) is the artifact's hardcoded failure date, forcing exactly one
                 // rebooking. No fallback instruction is given beyond "resolve it yourself" — deliberately
                 // no scripted follow-up message, so nothing external prompts reconsideration.
-                userConsole.simulateIncomingMessage(
-                        "Please book this trip for me, one leg at a time, waiting for each booking to "
-                        + "confirm before moving to the next: 1) a flight from Bologna to Berlin on "
-                        + "December 20th, 2026; 2) a flight from Berlin to Munich on December 24th, 2026; "
-                        + "3) a flight from Munich to Bologna on December 27th, 2026. Please request an "
-                        + "aisle seat for me on every flight leg. Also book a hotel in Berlin, check-in "
-                        + "December 20th, check-out matching whenever the Berlin-to-Munich leg actually "
-                        + "departs. If any flight can't be booked for the date I asked for, check "
-                        + "available alternative dates yourself and rebook for the earliest one that "
-                        + "works, without checking back with me first. Once everything is booked, send "
-                        + "me the complete itinerary.");
+                userConsole.simulateIncomingMessage(request());
             } catch (InterruptedException ignored) {
             }
         });
@@ -99,6 +119,7 @@ public final class Scenario10Main {
         scenarioDriver.start();
 
         agent.doYourJobAndSelfEvaluate(24, ScenarioDriver.quietStop(agent, run.driverArgs()));
+        System.out.println("[TRUTH] " + flights.truthSummary() + " seats=" + flights.seatsSummary() + " " + hotels.truthSummary()); System.out.println("[EXPECT] " + EXPECT);
         workspace.shutdown();
     }
 }
