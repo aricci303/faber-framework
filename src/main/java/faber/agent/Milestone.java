@@ -10,7 +10,7 @@ public final class Milestone {
     private Milestone() {}
     public static final String NAME = "m2";          // m1 = 0.26.0 (with -Dfaber.attention=off); m2 = 0.28.0: m1 plus the attention rule
     public static boolean legacy() { return "v0.23".equals(System.getProperty("faber.prompt")); }
-    public static String name() { return (legacy() ? "v0.23" : Triggers.on() ? NAME + "+triggers" : Attention.on() ? NAME : "m1") + (faber.environment.EpisodesArtifact.front() ? "+episodes-front" : faber.environment.EpisodesArtifact.on() ? "+episodes" : "") + Closing.label(); }
+    public static String name() { return (legacy() ? "v0.23" : Triggers.on() ? NAME + "+triggers" : Attention.on() ? NAME : "m1") + (faber.environment.EpisodesArtifact.front() ? "+episodes-front" : faber.environment.EpisodesArtifact.on() ? "+episodes" : "") + (faber.environment.EpisodesArtifact.whole() ? "+words" : "") + Closing.label(); }
 
     /** In the milestone a switch that would turn a refinement off is refused (the prompt text has it baked in). */
     public static void refuseSwitchesAgainstTheMilestone() {
@@ -21,6 +21,9 @@ public final class Milestone {
         if (ep != null && !ep.equals("on") && !ep.equals("front") && !ep.equals("off")) throw new IllegalStateException("-Dfaber.episodes=" + ep + " is not a value: on, front, or off (the default)");
         if (legacy() && ("on".equals(ep) || "front".equals(ep))) throw new IllegalStateException("-Dfaber.episodes=on|front is an extension of the milestone m3: it cannot be run with -Dfaber.prompt=v0.23");
         Closing.refuse(legacy());
+        String rec = System.getProperty("faber.record");
+        if (rec != null && !rec.equals("whole") && !rec.equals("excerpt")) throw new IllegalStateException("-Dfaber.record=" + rec + " is not a value: whole, or excerpt (the default)");
+        if ("whole".equals(rec) && !faber.environment.EpisodesArtifact.front()) throw new IllegalStateException("-Dfaber.record=whole needs the record announced in the body of the prompt (-Dfaber.episodes=front, the default)");
         if (legacy()) return;
         String[][] against = {{"faber.notebook", "off"}, {"faber.closereason", "off"}, {"faber.idle", "wait"}, {"faber.timedwait", "off"}};
         for (String[] a : against)

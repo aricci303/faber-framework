@@ -11,7 +11,7 @@
 #   bash run.sh building CELL [more arguments]   the building-support assistant; CELL is choose, alert or scope
 #   bash run.sh example [more arguments]     the counter example
 #   bash run.sh tictactoe [arguments]        tic-tac-toe: the agent plays O against a scripted person, on a shared board (--games=3 --opponent=sloppy ...)
-#   bash run.sh scenario N [variant] [more arguments]   feature scenario N (1 to 37; 14 to 28 are the stress tests of the notes and of provenance: see NotesScenario), e.g.  scenario 5 NoInitialPlan
+#   bash run.sh scenario N [variant] [more arguments]   feature scenario N (1 to 38; 14 to 28 are the stress tests of the notes and of provenance: see NotesScenario), e.g.  scenario 5 NoInitialPlan
 # more arguments (all optional): --model=ID --max-seconds=N --quiet-stop=off --quiet-cycles=N --quiet-seconds=N
 set -e; cd "$(dirname "$0")"
 usage() { sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
@@ -25,7 +25,7 @@ case "${1:-}" in
            req=$2; shift 2; main=faber.cases.expense.ExpenseApprover; name=expense-$req; set -- --request=$req "$@" ;;
   building) case "${2:-}" in choose|alert|scope) ;; *) echo "building takes a cell: choose, alert or scope" >&2; usage ;; esac
             cell=$2; shift 2; main=faber.cases.building.BuildingSupport; name=building-$cell; set -- --cell=$cell "$@" ;;
-  scenario) case "${2:-}" in [0-9]|0[0-9]|1[0-9]|2[0-9]|3[0-7]) ;; *) echo "scenario takes a number from 1 to 37, and optionally a variant (04: GregOnTime GregUnresponsive; 05: AmbiguousSeedKind NoInitialPlan; 14, which needs one: Window Forget; 19: B; 20: Withdraw; 21: Parallel; 22: Yes No None; 23: UserWords; 24: WhyClosed; 25: NeverDone; 26: LongRun; 27: EarlyLate; 28: EpisodicDemo; 29: SpeechActs; 30: SpeechActsFull; 31: SpeechActsTurns; 32: NoQuestions NoQuestionsControl; 33: OwnOffers; 34: OwnOffersTaken; 35: SeatWishStated SeatWishControl; 36: Dates; 37: AfterTheTrip)" >&2; usage ;; esac
+  scenario) case "${2:-}" in [0-9]|0[0-9]|1[0-9]|2[0-9]|3[0-8]) ;; *) echo "scenario takes a number from 1 to 38, and optionally a variant (04: GregOnTime GregUnresponsive; 05: AmbiguousSeedKind NoInitialPlan; 14, which needs one: Window Forget; 19: B; 20: Withdraw; 21: Parallel; 22: Yes No None; 23: UserWords; 24: WhyClosed; 25: NeverDone; 26: LongRun; 27: EarlyLate; 28: EpisodicDemo; 29: SpeechActs; 30: SpeechActsFull; 31: SpeechActsTurns; 32: NoQuestions NoQuestionsControl; 33: OwnOffers; 34: OwnOffersTaken; 35: SeatWishStated SeatWishControl; 36: Dates; 37: AfterTheTrip; 38: PartsOfAStay)" >&2; usage ;; esac
             num=$(printf %02d "$((10#$2))"); shift 2; variant=""; case "${1:-}" in ""|--*) ;; *) variant=$1; shift ;; esac
             main=faber.features.Scenario${num}Main${variant}; name=scenario-$num$variant
             [ -f target/classes/$(echo $main | tr . /).class ] || { echo "no such scenario: $main" >&2; usage; } ;;

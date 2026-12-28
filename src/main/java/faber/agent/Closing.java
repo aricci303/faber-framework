@@ -16,8 +16,13 @@ public final class Closing {
     public static boolean above() { return value().equals("full"); }
     /** For the header of the log. */
     public static String label() { return above() ? "+closing" : outcome() ? "+outcome" : ""; }
-    /** An outcome names values (ids, dates), so it may be longer than the reason of a dropped goal. */
-    public static final int CAP = 300;
+    /** How much of an outcome is kept, and how much of it is in view in every turn. (0.44.0 cut it at 300 characters, less than the outcome of a real task: the agent read its own cut text as missing evidence, CL.) */
+    public static final int CAP = 4000, SHOWN = 800;
+    /** The outcome or reason as the lines in view show it. */
+    static String shown(String r) {
+        if (r == null || r.length() <= SHOWN) return r;
+        return r.substring(0, SHOWN).trim() + "\u2026 [cut here: " + r.length() + " characters in all" + (faber.environment.EpisodesArtifact.whole() ? "; the record of the past has them" : "") + "]";
+    }
 
     static void refuse(boolean legacy) {
         String v = value();
@@ -52,10 +57,11 @@ Goals serve other goals: a large goal is pursued through the smaller ones you br
     private static final String RULE_OUTCOME = """
 
 When you close a goal as "achieved", add an "outcome" to the same entry, in
-a short phrase of your own: what was actually done, with the values that
-identify it (an id, a date, a quantity), and what differs from what was
-asked, if anything does. State only what has been confirmed to you. The
-harness keeps it in the same two places as a reason, beside the status;
+a few short phrases of your own: first what differs from what was asked, if
+anything does, and why; then what was actually done, with the values that
+identify it (an id, a date, a quantity). It is for you, in a later turn, not
+for the person: no account of the steps or of the messages you sent. State
+only what has been confirmed to you. The harness keeps it in the same two places as a reason, beside the status;
 what follows it there, after "asked:", is the beginning of the goal's
 description, which says what was requested and not what happened.
 """;
@@ -69,7 +75,8 @@ taken out, what the result changes in the steps that remain is written in,
 and what comes next, if anything, is clear. This includes a step of that
 plan that you happened to carry out while working for the goal you are
 closing. It stays a plan and does not become a log: only what the goal
-above still needs. If you closed a goal and did not revise the plan of the
+above still needs, and no list of the goals you have closed, which is in
+view elsewhere. If you closed a goal and did not revise the plan of the
 goal above, "Closed in your last turn" says so, as a fact: check whether
 that plan still describes what is left to do.
 """;

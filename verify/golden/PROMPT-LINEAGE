@@ -23,5 +23,9 @@ episodesfront=8fc8e66c1394
 # 0.41.0: `front` is the DEFAULT strategy (decision of 20 Dec 2026): with no switch the prompt is episodesfront= above (header m2+triggers+episodes-front); -Dfaber.episodes=off gives triggers= (m3) byte for byte, the control; the earlier prompts (-Dfaber.prompt=v0.23, -Dfaber.attention=off, -Dfaber.triggers=single) default to no episodes. No prompt text changed.
 # 0.43.0: every stamp the agent sees carries the day. The manual of episodes-01 (part of the prompt when the record is on) says so, and how to write since and before; one line of the rules says "with the day and time of each". episodesfront= was cf8c7f9b0b5a (0.33.0 to 0.42.0), episodes= was 4daa9d324708. m3 (triggers=) and the earlier prompts are unchanged.
 # 0.44.0: what closing a goal leaves behind, opt-in (-Dfaber.closing=outcome | full; Closing.java): on top of episodesfront=, which stays the default. outcome: an achieved goal says what came of it; full: also the plan of the goal above is revised at the closing.
-closingoutcome=31b1a57e70a4
-closingfull=13fa331563dd
+closingoutcome=9d8f20a5f608
+closingfull=705fcebf61b5
+# 0.45.0: words kept whole in the record of the past, opt-in (-Dfaber.record=whole; ISS-40): on top of episodesfront=, which stays the default; alone and with the two steps of faber.closing, whose text was revised (they were 31b1a57e70a4 and 13fa331563dd in 0.44.0).
+words=08a37a9a9916
+wordsoutcome=0015145825f3
+wordsclosing=dbb3197327b4

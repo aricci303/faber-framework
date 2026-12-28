@@ -184,3 +184,7 @@ Everything after 0.33.1 changed scenarios, drivers and reading tools, **not the 
 2. **The answer from view.** If it matters, the candidate remedies are a sentence in the prompt about answering "why" from one's own earlier statement, or a harness fact marking a past statement as the agent's own; neither is built; the cost-benefit is open.
 3. **Across models.** All results are claude-haiku-5-5. Which of the remaining failures follow the model is untested (the class (3) of `ISSUES.md`); a run of the main batteries with a second model would show it.
 4. **Persistence and zoom** (section 7, questions 3 and 4) stay as decided: per session, no compaction; the interface leaves room.
+
+## Addition of 27 Dec 2026 (0.45.0, opt-in): words whole, returns as excerpts
+
+The cap of 300 characters was decided for what operations return, and the code applied it to every fact. In CL (scenario 37) this lost the end of the user's request, and no answer to "is anything different from what I first asked for?" was complete (ISS-40). With `-Dfaber.record=whole` the record keeps whole what was said to the agent and what it said or wrote itself (nothing else keeps these); what an artifact returned stays an excerpt (the artifact can be asked again). A cut in what is *shown* always says that it is one and where the whole text is. The story of a goal begins with the messages and signals in view when it was opened. To be decided after CL2.

@@ -18,7 +18,7 @@ public final class ResolvedLine {
     public static int budget() { return Integer.getInteger("faber.resolved.budget", 1500); }
 
     /** "id (status)" or, with a reason of the closing, "id (status: reason)". */
-    private static String head(String[] e) { return e[0] + " (" + e[1] + (e.length > 3 && e[3] != null ? ": " + e[3] : "") + ")"; }
+    private static String head(String[] e) { return e[0] + " (" + e[1] + (e.length > 3 && e[3] != null ? ": " + (Closing.outcome() ? Closing.shown(e[3]) : e[3]) : "") + ")"; }
 
     /** @param entries {goalId, final status, description (may be null), and optionally the reason of the closing (may be null)} in registration order */
     public static String render(List<String[]> entries, boolean gist, int perGoal, int budget) {

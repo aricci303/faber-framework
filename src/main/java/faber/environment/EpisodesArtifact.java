@@ -24,12 +24,19 @@ import org.json.JSONObject;
  *
  * What it does not keep: the content that artifacts hold (ask the artifact), the model's own reasoning, plan revisions. The result of an operation is kept as a bounded excerpt (EXCERPT characters) with the
  * operation's correlation id; the arguments of an operation likewise.
+ *
+ * WHOLE WORDS (0.45.0, -Dfaber.record=whole, opt-in; ISS-40). The bound was meant for what artifacts return, and it also cut what a person had asked and what the agent had said or written itself, which nothing else keeps. With the switch the record
+ * keeps these whole (WHOLE characters at most): messages, the arguments of the agent's own operations, what its goals say and how they closed. What came back from an operation and signals stay excerpts. A long list shows long texts cut, and each cut says
+ * how much there is and where to read it whole. And a goal's story begins with the message that was in view in the turn in which the goal was opened (it arrived just before, so "while the goal was open" left out the request itself).
  */
 public final class EpisodesArtifact extends Artifact {
 
     public static final String type = "Episodes";
     public static final String ID = "episodes-01";
-    public static final int EXCERPT = 300, DIGEST_PART = 70, DEFAULT_LAST = 12, MAX_DIGEST_FACTS = 8;
+    public static final int EXCERPT = 300, DIGEST_PART = 70, DEFAULT_LAST = 12, MAX_DIGEST_FACTS = 8, WHOLE = 4000, FEW = 3;
+
+    /** -Dfaber.record=whole: words are kept whole. */
+    public static boolean whole() { return on() && "whole".equals(System.getProperty("faber.record")); }
 
     /** The strategy in force. Since 0.41.0 the DEFAULT is "front" (decision of 20 Dec 2026, FR1 to FR3): with the property absent the agent is the milestone m3 plus the Episodes artifact announced in the body of the prompt.
      *  -Dfaber.episodes=off gives m3 (d49cd38fb237) byte for byte, the control; =on appends the extension at the end of the prompt. The earlier prompts (-Dfaber.prompt=v0.23, -Dfaber.attention=off, -Dfaber.triggers=single) have no anchors for it: with them the default is off. */
@@ -48,7 +55,7 @@ public final class EpisodesArtifact extends Artifact {
     /** One fact. */
     private static final class Fact {
         int n; long ms; String kind, goal, corr, artifact, op, text, status; String ep;
-        boolean ok = true;
+        boolean ok = true; int length; java.util.Set<String> opened;          // how long the text was before any cut; the goals opened in the turn in which this message was in view
     }
 
     private final List<Fact> facts = new ArrayList<>();
@@ -56,6 +63,14 @@ public final class EpisodesArtifact extends Artifact {
     private final Map<String, String> episodeOfCorr = new LinkedHashMap<>();    // correlation id -> episode id
     private final Map<String, Fact> invokedByCorr = new LinkedHashMap<>();
     private int episodeCount = 0;
+    private final List<Fact> inView = new ArrayList<>();          // the messages and signals that arrived with the present turn
+
+    /** The harness begins to show a new turn. */
+    public synchronized void turnBegins() { inView.clear(); }
+    /** Words of a person or of the agent itself. */
+    private static void words(Fact f, String text) { f.length = text == null ? 0 : text.strip().length(); f.text = cap(text, whole() ? WHOLE : EXCERPT); }
+    /** What an artifact returned or signalled: always an excerpt. */
+    private static void excerpt(Fact f, String text) { f.length = text == null ? 0 : text.strip().length(); f.text = cap(text, EXCERPT); }
 
     public EpisodesArtifact(String id, Workspace workspace) {
         super(id, type, workspace);
@@ -73,14 +88,14 @@ public final class EpisodesArtifact extends Artifact {
 
     /** A message from a person, as it arrived. An episode of its own. */
     public synchronized void told(long ms, String from, String text) {
-        for (Fact f : facts) if (f.ms == ms && f.kind.equals("told") && cap(text, EXCERPT).equals(f.text)) return;          // the same percept, seen twice
-        Fact f = add(ms, "told", null, newEpisode()); f.artifact = from; f.text = cap(text, EXCERPT); refresh();
+        for (Fact f : facts) if (f.ms == ms && f.kind.equals("told") && cap(text, whole() ? WHOLE : EXCERPT).equals(f.text)) { if (!inView.contains(f)) inView.add(f); return; }          // the same percept, seen twice
+        Fact f = add(ms, "told", null, newEpisode()); f.artifact = from; words(f, text); inView.add(f); refresh();
     }
 
     /** A signal that reached the agent, other than a message from a person. An episode of its own. */
     public synchronized void percept(long ms, String artifact, String line) {
-        for (Fact f : facts) if (f.ms == ms && f.kind.equals("percept") && cap(line, EXCERPT).equals(f.text)) return;
-        Fact f = add(ms, "percept", null, newEpisode()); f.artifact = artifact; f.text = cap(line, EXCERPT); refresh();
+        for (Fact f : facts) if (f.ms == ms && f.kind.equals("percept") && cap(line, EXCERPT).equals(f.text)) { if (!inView.contains(f)) inView.add(f); return; }
+        Fact f = add(ms, "percept", null, newEpisode()); f.artifact = artifact; excerpt(f, line); inView.add(f); refresh();
     }
 
     private String episodeFor(String goal) {
@@ -91,7 +106,7 @@ public final class EpisodesArtifact extends Artifact {
     /** An operation the agent (or its reflex, goal null) invoked: the arguments are kept as an excerpt. */
     public synchronized void invoked(long ms, String corr, String artifact, String op, JSONObject args, String goal) {
         if (ID.equals(artifact)) return;          // a consult is not an episode of the world
-        Fact f = add(ms, "invoked", goal, episodeFor(goal)); f.corr = corr; f.artifact = artifact; f.op = op; f.text = cap(args == null ? "" : args.toString(), EXCERPT);
+        Fact f = add(ms, "invoked", goal, episodeFor(goal)); f.corr = corr; f.artifact = artifact; f.op = op; words(f, args == null ? "" : args.toString());
         episodeOfCorr.put(corr, f.ep); invokedByCorr.put(corr, f); refresh();
     }
 
@@ -100,21 +115,23 @@ public final class EpisodesArtifact extends Artifact {
         String ep = episodeOfCorr.get(corr); Fact inv = invokedByCorr.get(corr);
         if (ep == null || inv == null) return;
         for (Fact f : facts) if ("result".equals(f.kind) && corr.equals(f.corr)) return;
-        Fact f = add(ms, "result", inv.goal, ep); f.corr = corr; f.artifact = inv.artifact; f.op = inv.op; f.ok = ok; f.text = cap(text, EXCERPT); refresh();
+        Fact f = add(ms, "result", inv.goal, ep); f.corr = corr; f.artifact = inv.artifact; f.op = inv.op; f.ok = ok; excerpt(f, text); refresh();
     }
 
     public synchronized void goalOpened(long ms, String goal, String description) {
         if (episodeOfGoal.containsKey(goal)) { Fact first = null; for (Fact f : facts) if (goal.equals(f.goal) && f.kind.equals("goal")) { first = f; break; } if (first != null) return; }
-        Fact f = add(ms, "goal", goal, episodeFor(goal)); f.status = "opened"; f.text = cap(description, EXCERPT); refresh();
+        Fact f = add(ms, "goal", goal, episodeFor(goal)); f.status = "opened"; words(f, description);
+        for (Fact m : inView) { if (m.opened == null) m.opened = new java.util.HashSet<>(); m.opened.add(goal); }
+        refresh();
     }
 
     public synchronized void goalClosed(long ms, String goal, String status, String reason) {
-        Fact f = add(ms, "goal", goal, episodeFor(goal)); f.status = status; f.text = cap(reason, EXCERPT); refresh();
+        Fact f = add(ms, "goal", goal, episodeFor(goal)); f.status = status; words(f, reason); refresh();
     }
 
     /** A trigger registered ("registered") or satisfied ("satisfied"), with its condition. */
     public synchronized void trigger(long ms, String goal, String triggerId, String what, String condition) {
-        Fact f = add(ms, "trigger", goal, episodeFor(goal)); f.status = what; f.op = triggerId; f.text = cap(condition, EXCERPT); refresh();
+        Fact f = add(ms, "trigger", goal, episodeFor(goal)); f.status = what; f.op = triggerId; words(f, condition); refresh();
     }
 
     private void refresh() { putObsPropertyQuietly("coverage", coverage()); }
@@ -169,6 +186,7 @@ public final class EpisodesArtifact extends Artifact {
     /** A message or a signal has no goal of its own: it belongs to a goal's story when it arrived while that goal was open. */
     private boolean arrivedDuring(Fact f, String goal) {
         if (!(f.kind.equals("told") || f.kind.equals("percept"))) return false;
+        if (whole() && f.opened != null && f.opened.contains(goal)) return true;          // the message that the goal was opened for, or with
         long[] w = windowOf(goal); return w != null && f.ms >= w[0] && f.ms <= w[1];
     }
 
@@ -220,18 +238,18 @@ public final class EpisodesArtifact extends Artifact {
                 List<Fact> fs = factsOf(id);
                 if (fs.isEmpty()) throw new IllegalArgumentException("no such episode: " + id + " (recall() lists them)");
                 StringBuilder sb = new StringBuilder("Episode " + id + ", " + fs.size() + " facts, in order:\n");
-                for (Fact f : fs) sb.append(factLine(f, now)).append('\n');
+                for (Fact f : fs) sb.append(factLine(f, now, true)).append('\n');
                 String goalOfEp = fs.get(0).goal;
                 if (goalOfEp != null) {
                     boolean head = false;
-                    for (Fact f : facts) if (!id.equals(f.ep) && arrivedDuring(f, goalOfEp)) { if (!head) { sb.append("Messages and signals that arrived while goal ").append(goalOfEp).append(" was open (they belong to other episodes):\n"); head = true; } sb.append(factLine(f, now)).append('\n'); }
+                    for (Fact f : facts) if (!id.equals(f.ep) && arrivedDuring(f, goalOfEp)) { if (!head) { sb.append(whole() ? "Messages and signals in view when goal " + goalOfEp + " was opened, and those that arrived while it was open (they belong to other episodes):\n" : "Messages and signals that arrived while goal " + goalOfEp + " was open (they belong to other episodes):\n"); head = true; } sb.append(factLine(f, now, true)).append('\n'); }
                 }
                 return List.of(sb.toString().stripTrailing());
             }
             case "query_episodes": {
                 String kind = params.optString("kind", "").strip(), goal = params.optString("goal", "").strip(), art = params.optString("artifact", "").strip(), text = params.optString("text", "").strip().toLowerCase(Locale.ROOT);
                 int limit = Math.min(30, Math.max(1, params.optInt("limit", 10)));
-                List<String> out = new ArrayList<>(); int total = 0; java.util.Map<String, Integer> hidden = new java.util.HashMap<>();
+                List<Fact> out = new ArrayList<>(); int total = 0; java.util.Map<String, Integer> hidden = new java.util.HashMap<>();
                 for (int i = facts.size() - 1; i >= 0; i--) {
                     Fact f = facts.get(i);
                     if (!goal.isEmpty() && !goal.equals(f.goal) && !arrivedDuring(f, goal)) continue;          // the goal's own facts, and the messages and signals that arrived while it was open
@@ -239,7 +257,7 @@ public final class EpisodesArtifact extends Artifact {
                     boolean kindOk = kind.isEmpty() || f.kind.equals(kind) || (kind.equals("said") && f.kind.equals("invoked") && "send_msg_to_user".equals(f.op));
                     boolean textOk = text.isEmpty() || ((f.text == null ? "" : f.text) + " " + (f.op == null ? "" : f.op)).toLowerCase(Locale.ROOT).contains(text);
                     if (!kindOk || !textOk) { hidden.merge(f.kind, 1, Integer::sum); continue; }              // in scope (goal, artifact) but left out by kind or text: counted, to be said
-                    total++; if (out.size() < limit) out.add(factLine(f, now));
+                    total++; if (out.size() < limit) out.add(f);
                 }
                 StringBuilder sb = new StringBuilder(total + " matching facts, newest first" + (total > out.size() ? " (the " + out.size() + " newest shown)" : "") + ". Coverage: " + coverage() + "\n");
                 if (!hidden.isEmpty() && (!kind.isEmpty() || !text.isEmpty())) {
@@ -247,14 +265,23 @@ public final class EpisodesArtifact extends Artifact {
                     for (java.util.Map.Entry<String, Integer> e : new java.util.TreeMap<>(hidden).entrySet()) h.append(h.length() > 0 ? ", " : "").append(e.getKey()).append(' ').append(e.getValue());
                     sb.append("Filter applied:").append(kind.isEmpty() ? "" : " kind=" + kind).append(text.isEmpty() ? "" : " text=\"" + text + "\"").append(". Facts of the same scope that this filter left out, by kind: ").append(h).append(". They are in the record; this result does not show them.\n");
                 }
-                for (String l : out) sb.append(l).append('\n');
+                for (Fact f : out) sb.append(factLine(f, now, out.size() <= FEW)).append('\n');
                 return List.of(sb.toString().stripTrailing());
             }
             default: throw new IllegalArgumentException("unknown operation: " + operationName);
         }
     }
 
-    private String factLine(Fact f, long now) {
+    /** The text of a fact in a result. Excerpts of 300 characters everywhere without the switch. With it, whole if asked for (one episode, or a result of a few facts); otherwise cut, and the cut says what is missing and where it is. */
+    private String shown(Fact f, boolean all) {
+        if (!whole()) return f.text;
+        boolean kept = !f.kind.equals("result") && !f.kind.equals("percept") && f.length <= WHOLE;          // the record has the whole text
+        if (kept && (all || f.text.length() <= EXCERPT)) return f.text;
+        if (kept) return cap(f.text, EXCERPT) + " [cut here: " + f.length + " characters in all, read_episode(" + f.ep + ") gives them]";
+        return f.length <= f.text.length() ? f.text : (all ? f.text : cap(f.text, EXCERPT)) + " [" + f.length + " characters in all; the record keeps only the first " + (f.length > WHOLE && !f.kind.equals("result") && !f.kind.equals("percept") ? WHOLE : EXCERPT) + "]";
+    }
+
+    private String factLine(Fact f, long now, boolean all) {
         StringBuilder sb = new StringBuilder(Clock.stamp(f.ms)).append(" [").append(f.ep).append("] ").append(f.kind);
         if (f.goal != null) sb.append(" goal=").append(f.goal);
         if (f.corr != null) sb.append(" op=").append(f.corr);
@@ -263,7 +290,7 @@ public final class EpisodesArtifact extends Artifact {
         if (f.kind.equals("trigger")) sb.append(" trigger=").append(f.op);
         if (f.status != null) sb.append(" ").append(f.status);
         if (f.kind.equals("result")) sb.append(f.ok ? " completed" : " failed");
-        if (f.text != null && !f.text.isBlank()) sb.append(": ").append(f.text);
+        if (f.text != null && !f.text.isBlank()) sb.append(": ").append(shown(f, all));
         sb.append(" (").append(Clock.age(now - f.ms)).append(" ago)");
         return sb.toString();
     }
@@ -280,16 +307,16 @@ public final class EpisodesArtifact extends Artifact {
                 "the timeline of what happened, oldest first: one digest line per episode, with its day and time and how long ago its last fact was. Defaults to the most recent " + DEFAULT_LAST + " episodes; last=N changes that, since and before bound the range (a day and time, YYYY-MM-DD HH:MM:SS; a time alone is of today). If earlier episodes are not shown, the result says how to ask for them. All arguments are optional",
                 List.of(new Manual.Param("timeline", "the digests, and the coverage of the record"))));
         ops.add(new Manual.Operation("read_episode(id)",
-                "the facts of one episode, in order, each with its time, the operation id, the artifact and the excerpt of the arguments or of what came back; for the episode of a goal it adds the messages and signals that arrived while the goal was open; fails if the id is unknown",
+                "the facts of one episode, in order, each with its time, the operation id, the artifact and the " + (whole() ? "arguments, whole, or the excerpt of what came back; for the episode of a goal it adds the messages and signals that were in view when the goal was opened, and those that arrived while it was open" : "excerpt of the arguments or of what came back; for the episode of a goal it adds the messages and signals that arrived while the goal was open") + "; fails if the id is unknown",
                 List.of(new Manual.Param("facts", "the facts of the episode"))));
         ops.add(new Manual.Operation("query_episodes(kind, goal, artifact, text, limit)",
-                "facts, newest first, that match: kind is told, said, invoked, result, goal, trigger or percept; goal is a goal id (it returns the facts of that goal AND the messages and signals that arrived while it was open) and artifact an artifact id; text matches a word in what was kept. All arguments are optional; limit is at most 30",
+                "facts, newest first, that match: kind is told, said, invoked, result, goal, trigger or percept; goal is a goal id (it returns the facts of that goal AND " + (whole() ? "the messages and signals in view when it was opened, and those that arrived while it was open)" : "the messages and signals that arrived while it was open)") + " and artifact an artifact id; text matches a word in what was kept. All arguments are optional; limit is at most 30" + (whole() ? ". A result of more than " + FEW + " facts shows long texts cut; each cut says so, and which episode to read for the whole text" : ""),
                 List.of(new Manual.Param("facts", "the matching facts"))));
         return new Manual(type,
                 "the record of what happened to you, kept by the harness and not by you: what you were told, what you sent, what you invoked and what came back, the goals you opened and closed (with their reasons) and the triggers you set. You can read it, never write it",
                 null, null,
                 List.of(new Manual.Param("coverage", "the time the record covers, how many episodes it holds, and what it does not keep")),
                 List.of(), ops,
-                "the record keeps excerpts, not what artifacts hold: for what an artifact holds, ask that artifact. A fact that is not in the record, inside its coverage, did not happen to you through your own channels");
+                (whole() ? "the record keeps whole what was said to you and what you said and wrote yourself, and an excerpt of what operations returned; not what artifacts hold: for" : "the record keeps excerpts, not what artifacts hold: for") + " what an artifact holds, ask that artifact. A fact that is not in the record, inside its coverage, did not happen to you through your own channels");
     }
 }

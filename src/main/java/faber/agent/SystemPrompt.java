@@ -36,7 +36,7 @@ public final class SystemPrompt {
         t = once(t, "### Your seed goal, and where what you need comes from\n", MEMORY_CONCEPT + "### Your seed goal, and where what you need comes from\n");
         t = once(t, "- **Your own record**: your mental flow state, your intentions, your notebook\n  (a fresh instance of you starts with an empty notebook).",
                 "- **Your own record**: your mental flow state, your intentions, your notebook, and the record of what happened to you (episodes-01)\n  (a fresh instance of you starts with an empty notebook and an empty record).");
-        t = once(t, "### Intention changes: recording what you pursue\n", MEMORY_RULES + "### Intention changes: recording what you pursue\n");
+        t = once(t, "### Intention changes: recording what you pursue\n", (faber.environment.EpisodesArtifact.whole() ? once(once(MEMORY_RULES, "It keeps excerpts of at most 300 characters, not what artifacts hold, and none of your reasoning.", WHOLE_WORDS), "it also lists the messages and signals that arrived while the goal was open (", "it also lists the messages and signals that were in view when the goal was opened, and those that arrived while it was open (") : MEMORY_RULES) + "### Intention changes: recording what you pursue\n");
         t = once(t, "The three artifacts you are always spawned with — workspace-01,\nalarm-01, notebook-01 — work differently", "The four artifacts you are always spawned with — workspace-01,\nalarm-01, notebook-01, episodes-01 — work differently");
         t = once(t, "says so, and you cannot stop observing it). The three:", "says so, and you cannot stop observing it). The four:");
         t = once(t, "everything else — not as a place to log what you are currently doing.\n",
@@ -72,6 +72,8 @@ episodes-01 keeps, as facts the harness wrote, what you were told (with when), w
 Two cautions. A result narrowed by kind or text shows only what matched, and says which facts of the same scope it left out: a result with no message from the person in it, because you asked for the kind said (your own messages), does not mean there was none; ask for the other kind, or read the episode. And what you were told and what you did are different facts: to answer why something was or was not done, read the words of the person and the closing of the goal, not only what you sent.
 
 """;
+
+    private static final String WHOLE_WORDS = "It keeps whole what was said to you and what you said or wrote yourself: messages, the arguments of your operations, what your goals say and how they closed. Of what came back from an operation it keeps the first 300 characters; it does not keep what artifacts hold, nor your reasoning. A long list shows long texts cut: the cut is only in what is shown, it says so, and says which episode to read for the whole text.";
 
     /** The extension (-Dfaber.episodes=on): one general rule and the manual of the record, appended; nothing of the milestone prompt changes. Draft wording (design note, section 6). */
     private static String episodes() {

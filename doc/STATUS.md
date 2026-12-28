@@ -1,6 +1,6 @@
 # Status
 
-**Version 0.44.0** (27 Dec 2026: what closing a goal leaves behind, opt-in; the default agent is that of 0.43.0). Model used in all the evidence: `claude-haiku-5-5`. The full history is in `history/STATUS-LOG.md`.
+**Version 0.45.0** (27 Dec 2026: words kept whole in the record, and what closing a goal leaves behind, both opt-in; the default agent is that of 0.43.0). Model used in all the evidence: `claude-haiku-5-5`. The full history is in `history/STATUS-LOG.md`.
 
 ## The agent today
 
@@ -10,8 +10,8 @@
 | Control | m3: `-Dfaber.episodes=off`, prompt `d49cd38fb237` |
 | Built in | flat notebook, line of closed goals with reason and gist, turn with no action, timed WAIT, attention rule, list of triggers, Episodes artifact |
 | Date | in the clock line (0.42.0) and in every stamp (0.43.0); scenarios take place on 2026-12-01 (`--today=...`, `off` for the control) |
-| Opt-in, to be tested | `-Dfaber.closing=outcome` (an achieved goal says what came of it, `31b1a57e70a4`), `=full` (also the plan of the goal above is revised, `13fa331563dd`) |
-| Full check | passed on 0.44.0 (27 Dec), 0 failures |
+| Opt-in, to be tested | `-Dfaber.record=whole` (words whole in the record, `08a37a9a9916`); `-Dfaber.closing=outcome` (an achieved goal says what came of it) and `=full` (also the plan of the goal above is revised), first form tested in CL; with whole words `0015145825f3` and `dbb3197327b4` |
+| Full check | passed on 0.45.0 (27 Dec), 0 failures |
 
 ## What is established
 
@@ -23,6 +23,7 @@ Within one model, small samples and a well-behaved user:
 * **The date.** Told the day, the agent handles "tomorrow", past dates and days left in 4 of 4. Without it, it booked a flight eleven months in the past in 4 of 4 (DT). The dated stamps did no damage where the record is read (TS, 8 of 8 completed).
 * **A chain of consequences.** With an unambiguous request the agent books a trip of three flights and a hotel, finds other dates by itself, moves the hotel with the flights and keeps the seat wish, with no question, in 8 of 8 (TRIP). In 1 of 8 it did not tell the user about one of the changes (ISS-39).
 * **The record corrects the agent.** In one run of FR4 the narration contained a false memory; the agent consulted the record by itself and corrected it before answering (ISS-34).
+* **A closed goal can mislead.** The line of closed goals shows what was asked, not what was done; in 1 of 4 runs the agent answered from it with the wrong days. With the outcome beside it: 0 of 8 (CL).
 
 **Not yet run on `front`:** scenarios 4, 8, 13, 14, 16, 19, 24 and 25 (24 and 25 ran with the earlier position of the same text).
 
@@ -36,7 +37,7 @@ Within one model, small samples and a well-behaved user:
 
 ## Open, in order
 
-1. **Next to run: battery CL** (24 runs): the two remedies for the agent that denies what it did under a goal it has closed (ISS-12). Predictions are in the log. Then decide whether `full` becomes the default.
+1. **Next to run: battery CL2** (32 runs): what the agent can read back of its past was cut too short (CL; ISS-40, ISS-12). Predictions are in the log. Then decide whether `-Dfaber.record=whole` and `-Dfaber.closing=full` become the default.
 2. **Offers the tool cannot do** (ISS-06): a small battery on the manual with and without one sentence that says what the tool does not do. Proposed, not decided.
 3. **Should an offer lapse when the user does not take it up?** (ISS-05, SP-B4). A design choice for the researcher.
 4. **The cost of `front`** (ISS-03).

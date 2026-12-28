@@ -658,7 +658,7 @@ public class AgentArchitecture {
 		String resolved = ResolvedLine.render(resolvedEntries, ResolvedLine.gistOn(), ResolvedLine.perGoal(), ResolvedLine.budget());
 		if (ClosingReason.on() && !closedLastTurn.isEmpty()) {          // the closing as a fact of the mind, in the turn after it happens
 			StringBuilder cl = new StringBuilder();
-			for (String[] c : closedLastTurn) { if (cl.length() > 0) cl.append("; "); cl.append(c[0]).append(" (").append(c[1]).append(c[2] != null ? ": " + c[2] : "").append(")"); if (c[3] != null) cl.append(", in service of ").append(c[3]).append(", whose plan was not revised in that turn"); }
+			for (String[] c : closedLastTurn) { if (cl.length() > 0) cl.append("; "); cl.append(c[0]).append(" (").append(c[1]).append(c[2] != null ? ": " + (Closing.outcome() ? Closing.shown(c[2]) : c[2]) : "").append(")"); if (c[3] != null) cl.append(", in service of ").append(c[3]).append(", whose plan was not revised in that turn"); }
 			active += "\n\nClosed in your last turn: " + cl;
 		}
 		if (!resolved.isEmpty()) {
@@ -698,6 +698,7 @@ public class AgentArchitecture {
 		sb.append(currentClockBlock).append('\n');
 		if (!currentReflexBlock.isEmpty()) sb.append(currentReflexBlock).append('\n');
 		if (!currentNoticeBlock.isEmpty()) sb.append(currentNoticeBlock).append('\n');
+		{ var ep = episodes(); if (ep != null) ep.turnBegins(); }
 		sb.append("[NEW PERCEPTS]\n");
 		if (percepts.isEmpty()) {
 			sb.append("(none)\n");

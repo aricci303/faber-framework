@@ -164,6 +164,17 @@ for v in off outcome full; do
 done
 if [ $clok = 1 ]; then echo "what closing a goal leaves behind (0.44.0, opt-in): with -Dfaber.closing=outcome the line of closed goals says what came of an achieved goal, with full the harness also says when the plan of the goal above was not revised; off (the default) shows what it showed; scenario 37 runs to its end in the three arms"
 else echo "FAILED:$clmsg"; rc=1; fi
+echo -n "[whole-words] "
+wwok=1; wwmsg=""
+for v in "excerpt" "whole -Dfaber.closing=full"; do
+  ww=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 -Dfaber.record=$v" timeout 450 java -cp "target/verify-classes:target/classes:$LIBS" golden.WholeWordsCheck 2>&1 | grep "^whole-words:\|^  WRONG" | tr '\n' ' '); [ "$ww" = "whole-words: OK " ] || { wwok=0; wwmsg="$wwmsg | $v: $ww"; }
+done
+for v in "words=-Dfaber.record=whole" "wordsoutcome=-Dfaber.record=whole -Dfaber.closing=outcome" "wordsclosing=-Dfaber.record=whole -Dfaber.closing=full" "episodesfront=-Dfaber.record=excerpt"; do
+  k=${v%%=*}; wh=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 ${v#*=}" java -cp "target/classes:$LIBS" faber.run.PromptFingerprint 2>/dev/null | grep -o "sha256 [0-9a-f]*" | head -1 | cut -d' ' -f2); w=$(grep "^$k=" verify/golden/PROMPT-LINEAGE | cut -d= -f2)
+  { [ -n "$wh" ] && [ "$wh" = "$w" ]; } || { wwok=0; wwmsg="$wwmsg | $k: prompt $wh (pinned $w)"; }
+done
+if [ $wwok = 1 ]; then echo "words kept whole in the record (0.45.0, opt-in, -Dfaber.record=whole): what was said to the agent and what it wrote itself, whole; what operations returned, an excerpt; a cut in a list says where the rest is; the request belongs to the goal it opened; without the switch nothing changes; scenario 38 runs to its end"
+else echo "FAILED:$wwmsg"; rc=1; fi
 echo -n "[trips] "
 tr1=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8" timeout 60 java -cp "target/verify-classes:target/classes:$LIBS" golden.TripScenariosCheck 2>&1 | grep "^trip-scenarios:" | head -1)
 tr2=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 -Dfaber.prompt=v0.23" timeout 60 java -cp "target/verify-classes:target/classes:$LIBS" golden.TripScenariosCheck legacy 2>&1 | grep "^trip-scenarios:" | head -1)

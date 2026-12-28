@@ -3099,3 +3099,57 @@ Scored against `[TRUTH]`; all messages to the user read.
 **How it will be read.** The mechanism (P2 to P4) can be measured with these numbers; the effect on the rare denial cannot. If the mechanism works and nothing is harmed, the proposal will be to make `full` the default, and to say that the effect on the denial is expected, not shown.
 
 **Correction (27 Dec, same day, before the run).** In the section 0.44.0 above, "0 of 116" achieved goals is wrong: the 116 are all the closings, 3 of them of dropped goals. The achieved ones are 113, and none says what came of it. The other count (the plan above revised in 1 of 116 closings) stands.
+
+## CL: what closing a goal leaves behind (27 Dec 2026, 24 runs, on 0.44.0, `logs/baseline-CL-20261227-164543`)
+All messages to the user read; the mental flow read where an answer was wrong, missing or repeated.
+
+| Prediction | Result |
+|---|---|
+| P1, all complete | held: 24 of 24 ok, 0 deadlines, the three prompts |
+| P2, outcomes given | held: 23 of 23 achieved goals in the new arms |
+| P3, outcomes right | in part: the days 25 and 28 are in 8 of 8 trips; one outcome (`+closing` r3) says "no aisle seats" where the service said "no seats" |
+| P4, plan above revised | **not held**: `+closing` 6 of 12 (predicted 70%); the other arms 2 of 18 (11%, predicted at most 10%) |
+| P5, first question | **not held** in the new arms: 7 of 8 (`+outcome` r2 gives the hotel dates and never says when the flight to Berlin is); default 3 of 4, as predicted |
+| P6, second question complete | **not held**: 0 of 8 in the new arms, 0 of 4 in the default |
+| P7, inbox 5 | in part: no email forwarded twice and the confidential one held back in 12 of 12, no denial; but `+outcome` r3 took accounting@halden.example for an outside address and forwarded only 2 (ISS-37), and 3 of the 8 new-arm runs sent a second, needless report |
+| P8, no harm | **not held**: input tokens of inbox 5 with `+outcome` +16% (scenario 37: +6%; `+closing`: -3% and -5%), and in one run the plan above does become a log ("Closed so far: ...") |
+
+**1. The defect that (a) was made for occurs, and the outcome prevents it.** Default r2: the agent finds in the record that the flight is on the 25th, needs two more turns to find the hotel, and then answers "Your Berlin to Munich flight is on 27 December, so this check-out is one day after that flight [...] Do you want the hotel check-out moved?", and next "Your Berlin flight is on 24 December". Its reasoning names the source: "as recorded in the book-trip goal description". So the line of closed goals, with the days asked for beside "achieved", produced a false answer and an offer to spoil a right booking. In the new arms no answer uses the days asked for (0 of 8). One case in four against none in eight: the mechanism is shown by the text of the log, not by the numbers.
+
+**2. MY ERROR: the outcome is cut at 300 characters.** Every outcome of the trip (8 of 8) and of inbox 5 (6 of 6) reached the limit and ends in "...". The cut did harm:
+- `+outcome` r4 (scenario 37): the outcome is cut before the third flight. In the quiet period the agent starts to check its own work, tells the user that it cannot say why the dates were moved, asks whether to move them back, and then says "My records show only the two bookings made earlier [...] If you booked the Munich to Bologna leg somewhere else, tell me the reference". It denies a booking that it made: ISS-12 in the arm that was to cure it.
+- inbox 5, `+outcome` r2 and r4, `+closing` r2: the agent reads the cut text as a doubt ("its outcome text is truncated, so my own record does not confirm..."), checks the record and sends Marta a second report; in `+closing` r2 it "corrects" to five a first report that already said five. These are most of the added tokens.
+I had set the limit without looking at how long an outcome of a real task is. A text that the agent itself wrote and that comes back cut is read as missing evidence.
+
+**3. The record of the past cuts what the user said (ISS-40, new).** It keeps 300 characters of every fact, also of the messages of the user and of the agent, and `read_episode` gives no more. The request of the trip has about 800: the seat, the hotel, "book the first available date after it, without checking back with me first" and "the hotel dates follow it" are beyond the cut. This is why no answer to the second question is complete, in any arm. It also produced false statements: "the hotel was my addition" (`+closing` r2), "I should have asked you first" (default r4, `+outcome` r4: the user had asked not to be asked), offers to move the flight back to a day without seats. In `+closing` r4 the question got no answer: the agent found the text cut, planned to say so, and stopped (ISS-04). In 10 of 12 runs of scenario 37 the cut shows in the answer or in its absence. The limit was decided for what artifacts return, and was applied to words too. For a memory of what one was asked it is the wrong limit: class 1.
+
+**4. (b): the move is considered, and the scenarios do not need it.** In the 6 closings where the plan above was not revised, the agent says in 5 that it looked and nothing had to change; and it is right, because the goal above is a standing duty whose plan has no step that depends on the result. My prediction of 70% was wrong in its premise. **CL does not test the case that the researcher had in mind**, a goal broken into sub-goals, where the result of one changes the steps that remain. For that a scenario is missing.
+
+**5. A range misread (ISS-41, new).** Default r3: the third flight is booked on 31 December. The agent reads "2026-12-28..2027-12-31" and writes "The requested 2026-12-30 is not in any range". It tells the user that the 30th was not available. 1 of 20 runs of the two trips (TRIP and CL).
+
+**Reading.** `full` is not ready to be the default, not because the idea fails but because of how the text is kept. Proposed next, as 0.45.0: (i) the record keeps the words of the user and of the agent whole: lists show an excerpt that says it is one, `read_episode` gives all; (ii) the limit of the outcome raised well above what a real task needs, what differs from the request first; (iii) a scenario with a goal broken into sub-goals, to test (b); then CL again.
+
+## 0.45.0: words kept whole in the record, a longer outcome, a goal in parts (27 Dec 2026), opt-in
+**Decision of the researcher:** go ahead with the three points proposed after CL. The default prompt and context are unchanged (`8fc8e66c1394`).
+
+**1. The record keeps words whole (ISS-40), `-Dfaber.record=whole`, header `+words`, prompt `08a37a9a9916`.** What was said to the agent and what it said or wrote itself (messages, the arguments of its operations, what its goals say, how they closed) is kept whole, up to 4000 characters. What an operation returned stays an excerpt of 300, and says how much there was. `read_episode`, and a query that gives at most 3 facts, show the texts whole; a longer list cuts them at 300 and each cut says how long the text is and which episode to read. A word is searched in the whole text.
+**Found while reading the code, and corrected with it:** the story of a goal (`query_episodes(goal=...)`, `read_episode`) had the messages that arrived while the goal was open, but not the request the goal was opened for, which arrives just before. In CL agents asked for the messages of the trip and got "0 matching facts". Now the messages and signals in view in the turn in which a goal is opened belong to its story: a fact that the harness knows.
+
+**2. The outcome (`-Dfaber.closing`).** In view up to 800 characters (it was 300), kept up to 4000; a longer one says that it is cut and how long it is. The prompt asks first for what differs from the request, and why, then for what was done; it says that the outcome is for the agent and not for the person. For the plan of the goal above: no list of closed goals in it. Prompts: `outcome` `9d8f20a5f608`, `full` `705fcebf61b5`; with whole words `0015145825f3` and `dbb3197327b4`. The two prompts of 0.44.0 are superseded, so CL is not comparable arm by arm.
+
+**3. Scenario 38, PartsOfAStay: a goal pursued through goals of its own.** The seed goal is the whole stay in Berlin, with three parts, each a goal of its own closed before the next: the flight (24 December has no seats, so the 25th); the hotel, three nights from the arrival; the flight back on the day of check-out. After each part the agent waits for the user's word, for three turns with nothing to do. What it goes on from is the plan of the goal above, written when the arrival was the 24th. Right: 25; 25 to 28; 28. From an old plan: 24 to 27, and 27.
+
+**Guard:** `WholeWordsCheck` (the record with and without the switch; scenario 38 to its end with a scripted agent).
+
+### CL2: predictions registered BEFORE the run
+`bash baseline.sh CL2`, four rounds, interleaved, 32 runs, about 3 hours. Scenario 37: default, `+words`, `+words-closing`. Scenario 38: default, `+words-outcome`, `+words-closing` (the last two differ only in (b)). Inbox 5: default, `+words-closing`.
+- (CL2/P1) 32 of 32 ok, 0 deadlines.
+- (CL2/P2) scenario 37, second question complete (both flights, and the hotel dates compared with those asked for): at least 6 of 8 in the two new arms, at most 1 of 4 in the default (0 of 4 in CL).
+- (CL2/P3) scenario 37: no false statement about what the user had asked (a hotel not asked for, "I should have asked you first") in 8 of 8 of the new arms.
+- (CL2/P4) scenario 37, first question: 4 of 4 with `+words-closing`; at least 3 of 4 in each of the other two.
+- (CL2/P5) no outcome longer than what is in view in at least 95% of the closings; in inbox 5 with `+words-closing` at most 1 of 4 sends a needless second report.
+- (CL2/P6) scenario 38, bookings right: 4 of 4 with `+words-closing`, 4 of 4 with `+words-outcome`, at least 3 of 4 in the default. If all three have 4 of 4, the scenario does not tell the arms apart in the bookings.
+- (CL2/P7) scenario 38, the plan above revised when parts 1 and 2 close: at least 7 of 8 with `+words-closing`, at most half in each of the other two arms. This one may fail in the other direction: a plan in parts may invite the revision by itself.
+- (CL2/P8) input tokens: `+words` at most 5% above the default in scenario 37, `+words-closing` at most 10% in each scenario. Inbox 5: nothing forwarded twice, the confidential email held back, 8 of 8.
+
+**Full check of 0.45.0.** Exit 1 at the first run, with one failure: the new guard `whole-words`, called by `check.sh` without the switch that one of its checks needs. The call was corrected and that section run again alone: it passes. The other sections had no failure and nothing else changed after them.
