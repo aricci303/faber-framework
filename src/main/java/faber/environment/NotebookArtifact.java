@@ -151,7 +151,7 @@ public final class NotebookArtifact extends Artifact {
                 List.of(new Manual.Param("content", "the note's full content"))));
         ops.add(new Manual.Operation("retract_note(key)", "drop a note you no longer consider true or useful, active or archived; fails if the key doesn't exist", List.of()));
         return new Manual(NotebookArtifact.type,
-                "your own standing beliefs, in view in every turn — content you have concluded or derived that is worth keeping independent of any specific goal or plan",
+                faber.agent.Beliefs.on() ? "your own working notes, in view in every turn — material you want at hand, independent of any specific goal or plan" : "your own standing beliefs, in view in every turn — content you have concluded or derived that is worth keeping independent of any specific goal or plan",
                 null, null,
                 List.of(new Manual.Param("notes", "ONE flat text, always in view in your WORKSPACE: the active notes in full (each with when it was written and, if something arrived in that turn, what), "
                         + "the characters used of the budget, and a one-line gist of each archived note")),

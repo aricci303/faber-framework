@@ -29,3 +29,9 @@ closingfull=705fcebf61b5
 words=08a37a9a9916
 wordsoutcome=0015145825f3
 wordsclosing=dbb3197327b4
+# 0.46.0: wordsclosing= IS THE DEFAULT PROMPT (decision of 28 Dec 2026, after CL2; header m2+triggers+episodes-front+words+closing). No prompt text changed. -Dfaber.record=excerpt -Dfaber.closing=off gives episodesfront=, the default of 0.43.0 to 0.45.0; m3 and the earlier prompts have neither and are unchanged.
+# 0.47.0: beliefs, opt-in (-Dfaber.beliefs=ledger; Beliefs.java; doc/BELIEF-LEDGER.md): on top of the default, a concept, a rule, and the places that spoke of the same things under other names; the default is unchanged. The differences: dev/prompt/0.46-to-0.47-beliefs.diff.
+# 0.47.1: words revised after the first run (what can be observed is already held true; a signature may be a belief): 3d7ab2de5269 was 0.47.0.
+# 0.49.0: two sentences at the end of the concept (hold each thing once; keep apart what was told and what was assumed): 7a23582cdbad was 0.47.1.
+# 0.51.0: the beliefs in ONE LIST (-Dfaber.beliefs=list), no longer kept inside goals; 43f751b0014e was 0.49.0 to 0.50.2 (-Dfaber.beliefs=ledger, battery BL), whose words are in dev/prompt/0.46-to-0.47-beliefs.diff. The differences of this one from the default: dev/prompt/0.46-to-0.51-beliefs.diff.
+beliefs=23609a5a21f4

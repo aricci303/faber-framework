@@ -25,9 +25,12 @@ import org.json.JSONObject;
  * What it does not keep: the content that artifacts hold (ask the artifact), the model's own reasoning, plan revisions. The result of an operation is kept as a bounded excerpt (EXCERPT characters) with the
  * operation's correlation id; the arguments of an operation likewise.
  *
- * WHOLE WORDS (0.45.0, -Dfaber.record=whole, opt-in; ISS-40). The bound was meant for what artifacts return, and it also cut what a person had asked and what the agent had said or written itself, which nothing else keeps. With the switch the record
+ * WHOLE WORDS (0.45.0; ISS-40; the DEFAULT since 0.46.0, with "front"; -Dfaber.record=excerpt gives the record as it was). The bound was meant for what artifacts return, and it also cut what a person had asked and what the agent had said or written itself, which nothing else keeps. With whole words the record
  * keeps these whole (WHOLE characters at most): messages, the arguments of the agent's own operations, what its goals say and how they closed. What came back from an operation and signals stay excerpts. A long list shows long texts cut, and each cut says
  * how much there is and where to read it whole. And a goal's story begins with the message that was in view in the turn in which the goal was opened (it arrived just before, so "while the goal was open" left out the request itself).
+ *
+ * WHAT A RESULT LEAVES OUT (0.46.0; ISS-42). In CL2 an agent read "the 30 newest shown" and concluded that an older attempt had never been made, and another asked for its messages under the wrong goal, got 0 facts and concluded that it had sent none. A result now
+ * says what the limit left out, by kind and episode, and, when a goal and something else are asked for, how many facts that match the rest belong to other goals. Facts only; the prompt and the manual are unchanged. Not with -Dfaber.record=excerpt.
  */
 public final class EpisodesArtifact extends Artifact {
 
@@ -35,8 +38,8 @@ public final class EpisodesArtifact extends Artifact {
     public static final String ID = "episodes-01";
     public static final int EXCERPT = 300, DIGEST_PART = 70, DEFAULT_LAST = 12, MAX_DIGEST_FACTS = 8, WHOLE = 4000, FEW = 3;
 
-    /** -Dfaber.record=whole: words are kept whole. */
-    public static boolean whole() { return on() && "whole".equals(System.getProperty("faber.record")); }
+    /** Words are kept whole: the default where the record is announced in the body of the prompt (0.46.0); -Dfaber.record=excerpt for the record as it was. */
+    public static boolean whole() { String v = System.getProperty("faber.record"); return v == null ? front() : on() && "whole".equals(v); }
 
     /** The strategy in force. Since 0.41.0 the DEFAULT is "front" (decision of 20 Dec 2026, FR1 to FR3): with the property absent the agent is the milestone m3 plus the Episodes artifact announced in the body of the prompt.
      *  -Dfaber.episodes=off gives m3 (d49cd38fb237) byte for byte, the control; =on appends the extension at the end of the prompt. The earlier prompts (-Dfaber.prompt=v0.23, -Dfaber.attention=off, -Dfaber.triggers=single) have no anchors for it: with them the default is off. */
@@ -249,17 +252,21 @@ public final class EpisodesArtifact extends Artifact {
             case "query_episodes": {
                 String kind = params.optString("kind", "").strip(), goal = params.optString("goal", "").strip(), art = params.optString("artifact", "").strip(), text = params.optString("text", "").strip().toLowerCase(Locale.ROOT);
                 int limit = Math.min(30, Math.max(1, params.optInt("limit", 10)));
-                List<Fact> out = new ArrayList<>(); int total = 0; java.util.Map<String, Integer> hidden = new java.util.HashMap<>();
+                List<Fact> out = new ArrayList<>(); int total = 0; java.util.Map<String, Integer> hidden = new java.util.HashMap<>(), cut = new java.util.TreeMap<>(), elsewhere = new java.util.TreeMap<>(); java.util.Set<String> cutIn = new java.util.TreeSet<>(java.util.Comparator.comparingInt((String s) -> Integer.parseInt(s.substring(2))));
                 for (int i = facts.size() - 1; i >= 0; i--) {
                     Fact f = facts.get(i);
-                    if (!goal.isEmpty() && !goal.equals(f.goal) && !arrivedDuring(f, goal)) continue;          // the goal's own facts, and the messages and signals that arrived while it was open
+                    boolean ofGoal = goal.isEmpty() || goal.equals(f.goal) || arrivedDuring(f, goal);          // the goal's own facts, and the messages and signals that arrived while it was open
+                    if (!ofGoal && !whole()) continue;
                     if (!art.isEmpty() && !art.equals(f.artifact)) continue;
                     boolean kindOk = kind.isEmpty() || f.kind.equals(kind) || (kind.equals("said") && f.kind.equals("invoked") && "send_msg_to_user".equals(f.op));
                     boolean textOk = text.isEmpty() || ((f.text == null ? "" : f.text) + " " + (f.op == null ? "" : f.op)).toLowerCase(Locale.ROOT).contains(text);
+                    if (!ofGoal) { if (kindOk && textOk) elsewhere.merge(f.goal == null ? "no goal" : f.goal, 1, Integer::sum); continue; }          // it matches all but the goal: counted, to be said
                     if (!kindOk || !textOk) { hidden.merge(f.kind, 1, Integer::sum); continue; }              // in scope (goal, artifact) but left out by kind or text: counted, to be said
-                    total++; if (out.size() < limit) out.add(f);
+                    total++; if (out.size() < limit) out.add(f); else { cut.merge(f.kind, 1, Integer::sum); cutIn.add(f.ep); }
                 }
                 StringBuilder sb = new StringBuilder(total + " matching facts, newest first" + (total > out.size() ? " (the " + out.size() + " newest shown)" : "") + ". Coverage: " + coverage() + "\n");
+                if (whole() && !cut.isEmpty()) sb.append("Not shown, because this result is limited to ").append(limit).append(": ").append(total - out.size()).append(" older matching facts, by kind: ").append(counts(cut)).append(". They are in the record: a query for one kind, or read_episode (").append(cutIn.size() <= 4 ? String.join(", ", cutIn) : cutIn.size() + " episodes, see recall()").append("), gives them.\n");
+                if (whole() && !elsewhere.isEmpty() && !(kind.isEmpty() && text.isEmpty() && art.isEmpty())) sb.append("Goal asked for: ").append(goal).append(". Facts that match the rest of the query but belong elsewhere, by goal: ").append(elsewhere.size() <= 6 ? counts(elsewhere) : elsewhere.values().stream().mapToInt(Integer::intValue).sum() + " under " + elsewhere.size() + " goals").append(". They are in the record; this result does not show them.\n");
                 if (!hidden.isEmpty() && (!kind.isEmpty() || !text.isEmpty())) {
                     StringBuilder h = new StringBuilder();
                     for (java.util.Map.Entry<String, Integer> e : new java.util.TreeMap<>(hidden).entrySet()) h.append(h.length() > 0 ? ", " : "").append(e.getKey()).append(' ').append(e.getValue());
@@ -280,6 +287,8 @@ public final class EpisodesArtifact extends Artifact {
         if (kept) return cap(f.text, EXCERPT) + " [cut here: " + f.length + " characters in all, read_episode(" + f.ep + ") gives them]";
         return f.length <= f.text.length() ? f.text : (all ? f.text : cap(f.text, EXCERPT)) + " [" + f.length + " characters in all; the record keeps only the first " + (f.length > WHOLE && !f.kind.equals("result") && !f.kind.equals("percept") ? WHOLE : EXCERPT) + "]";
     }
+
+    private static String counts(java.util.Map<String, Integer> m) { StringBuilder h = new StringBuilder(); for (java.util.Map.Entry<String, Integer> e : m.entrySet()) h.append(h.length() > 0 ? ", " : "").append(e.getKey()).append(' ').append(e.getValue()); return h.toString(); }
 
     private String factLine(Fact f, long now, boolean all) {
         StringBuilder sb = new StringBuilder(Clock.stamp(f.ms)).append(" [").append(f.ep).append("] ").append(f.kind);

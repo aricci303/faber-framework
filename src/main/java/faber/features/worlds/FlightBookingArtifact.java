@@ -57,6 +57,8 @@ public final class FlightBookingArtifact extends Artifact {
         return b.append("] failed=").append(failedAttempts).toString();
     }
 
+    /** How many bookings are confirmed so far, for a driver or a test's ground truth. */
+    public synchronized int bookingCount() { return bookings.size(); }
     /** The seats of the confirmed bookings, in order, for a test's ground truth ("none" where no preference was passed). */
     public synchronized String seatsSummary() { return String.valueOf(seats); }
 

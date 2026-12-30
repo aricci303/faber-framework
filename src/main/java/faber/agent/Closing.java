@@ -1,15 +1,15 @@
 package faber.agent;
 
 /**
- * WHAT CLOSING A GOAL LEAVES BEHIND (0.44.0, opt-in; ISS-12). The agent denied work it had done under a goal it had closed: the line of closed goals said what had been ASKED and "achieved", not what was done, and the plan of the goal above still listed
+ * WHAT CLOSING A GOAL LEAVES BEHIND (0.44.0; ISS-12; the DEFAULT since 0.46.0, decision of 28 Dec 2026 after CL2). The agent denied work it had done under a goal it had closed: the line of closed goals said what had been ASKED and "achieved", not what was done, and the plan of the goal above still listed
  * a step already carried out. Two remedies, separate so that a battery can tell what each one does:
  *   -Dfaber.closing=outcome   (a) an entry that closes a goal as achieved says what came of it ("outcome"); the harness keeps it beside the status, where the reason of a dropped goal already is, and marks the description as what was asked;
  *   -Dfaber.closing=full      (a) and (b): closing a goal includes revising the plan of the goal it serves. The harness only states a fact: in the turn after, if that plan was not revised, "Closed in your last turn" says so.
- * Without the switch (or off) prompt and context are those of 0.43.1.
+ * -Dfaber.closing=off       neither. With no switch the value is full where the record of the past is announced in the body of the prompt (the default strategy) and off with the controls (m3, the earlier prompts), which stay as they were.
  */
 public final class Closing {
     private Closing() {}
-    private static String value() { String v = System.getProperty("faber.closing"); return v == null ? "off" : v; }
+    private static String value() { String v = System.getProperty("faber.closing"); return v != null ? v : faber.environment.EpisodesArtifact.front() && Triggers.on() ? "full" : "off"; }
     /** (a) the outcome of an achieved goal is asked for, kept and shown. */
     public static boolean outcome() { return value().equals("outcome") || value().equals("full"); }
     /** (b) the plan of the goal above moves with the closing. */
@@ -26,7 +26,7 @@ public final class Closing {
 
     static void refuse(boolean legacy) {
         String v = value();
-        if (!v.equals("off") && !v.equals("outcome") && !v.equals("full")) throw new IllegalStateException("-Dfaber.closing=" + v + " is not a value: outcome, full, or off (the default)");
+        if (!v.equals("off") && !v.equals("outcome") && !v.equals("full")) throw new IllegalStateException("-Dfaber.closing=" + v + " is not a value: full (the default), outcome, or off");
         if (outcome() && (legacy || !Triggers.on())) throw new IllegalStateException("-Dfaber.closing=" + v + " is an extension of the milestone m3: it cannot be run with an earlier prompt");
     }
 

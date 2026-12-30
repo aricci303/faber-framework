@@ -25,6 +25,8 @@ public final class HotelBookingArtifact extends Artifact {
     private final Map<String, String> bookings = new LinkedHashMap<>();
     private int idCounter = 0;
 
+    /** How many bookings are confirmed so far, for a driver or a test's ground truth. */
+    public synchronized int bookingCount() { return bookings.size(); }
     /** What the world holds, for a test's ground truth (not for the agent): the bookings in order, each with its city and dates. */
     public synchronized String truthSummary() { return "hotels=" + bookings; }
 

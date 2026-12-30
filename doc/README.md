@@ -13,6 +13,8 @@ Faber is a framework for LLM-based agents: a BDI agent (goals, intentions, plans
 | `WAIT-and-pending-triggers.md` | Design note: waiting, triggers, what starts a turn. |
 | `EPISODIC-MEMORY.md` | Design note: the record of the past (the artifact `episodes-01`). |
 | `MESSAGES-AND-SPEECH-ACTS.md` | Design note: messages as acts. |
+| `BELIEF-LEDGER.md` | What a belief is in Faber, how the prompt changes with beliefs (opt-in), and scenarios 39 to 42. |
+| `FABER-AND-MINIMAL-HARNESSES.md` | Design note (draft): Faber against a minimal harness such as Freehand; the properties of an agent, the versions, the hypotheses. |
 | `examples/` | Two sessions read step by step: remembering the past, and reading speech acts. |
 
 ## Subfolders
@@ -37,7 +39,7 @@ bash build.sh                              # compile into target/classes
 bash verify/check.sh                       # the full check, no model call (about 27 minutes)
 export ANTHROPIC_API_KEY=...
 bash run.sh inbox 2                        # a case: inbox 1-5, change, building choose|alert|scope, expense 1-6, tictactoe
-bash run.sh scenario 28 EpisodicDemo       # a feature scenario, 1 to 38, with its variant if it has one
+bash run.sh scenario 28 EpisodicDemo       # a feature scenario, 1 to 39, with its variant if it has one
 bash baseline.sh FR3                       # a battery of runs; logs and summary in logs/baseline-<name>-<date>-<time>/
 ```
 

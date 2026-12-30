@@ -150,36 +150,60 @@ ea_h=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 -Dfaber.episodes=on" java -cp "t
 if [ "$ea" = "episodes: OK" ] && [ "$ea_h" = "$want_ep" ] && [ -n "$ea_h" ]; then echo "the Episodes artifact (extension, -Dfaber.episodes=on, off by default; prompt with the extension $ea_h, the milestone prompt unchanged when off): the harness writes the facts, the agent reads the timeline, one episode, filtered facts"
 else echo "FAILED: $ea | prompt $ea_h (pinned $want_ep)"; rc=1; fi
 echo -n "[episodes-front] "
-ef=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8" java -cp "target/verify-classes:target/classes:$LIBS" golden.EpisodesFrontCheck 2>&1 | grep "^episodes-front:" | head -1)
-ef_h=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8" java -cp "target/classes:$LIBS" faber.run.PromptFingerprint 2>/dev/null | grep -o "sha256 [0-9a-f]*" | head -1 | cut -d' ' -f2); want_ef=$(grep '^episodesfront=' verify/golden/PROMPT-LINEAGE | cut -d= -f2)
+ef=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 -Dfaber.record=excerpt -Dfaber.closing=off" java -cp "target/verify-classes:target/classes:$LIBS" golden.EpisodesFrontCheck 2>&1 | grep "^episodes-front:" | head -1)
+ef_h=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 -Dfaber.record=excerpt -Dfaber.closing=off" java -cp "target/classes:$LIBS" faber.run.PromptFingerprint 2>/dev/null | grep -o "sha256 [0-9a-f]*" | head -1 | cut -d' ' -f2); want_ef=$(grep '^episodesfront=' verify/golden/PROMPT-LINEAGE | cut -d= -f2)
 if [ "$ef" = "episodes-front: OK" ] && [ "$ef_h" = "$want_ef" ] && [ -n "$ef_h" ]; then echo "the extension announced in the body of the prompt (-Dfaber.episodes=front; prompt $ef_h): four standing artifacts, the concept and the rules in their sections, no appended section"
 else echo "FAILED: $ef | prompt $ef_h (pinned $want_ef)"; rc=1; fi
 echo -n "[closing] "
 clok=1; clmsg=""
 for v in off outcome full; do
-  cl=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 -Dfaber.closing=$v" timeout 330 java -cp "target/verify-classes:target/classes:$LIBS" golden.ClosingCheck 2>&1 | grep "^closing:\|^  WRONG" | tr '\n' ' ')
-  clh=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 -Dfaber.closing=$v" java -cp "target/classes:$LIBS" faber.run.PromptFingerprint 2>/dev/null | grep -o "sha256 [0-9a-f]*" | head -1 | cut -d' ' -f2)
+  cl=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 -Dfaber.record=excerpt -Dfaber.closing=$v" timeout 330 java -cp "target/verify-classes:target/classes:$LIBS" golden.ClosingCheck 2>&1 | grep "^closing:\|^  WRONG" | tr '\n' ' ')
+  clh=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 -Dfaber.record=excerpt -Dfaber.closing=$v" java -cp "target/classes:$LIBS" faber.run.PromptFingerprint 2>/dev/null | grep -o "sha256 [0-9a-f]*" | head -1 | cut -d' ' -f2)
   case $v in off) k=episodesfront ;; *) k=closing$v ;; esac; w=$(grep "^$k=" verify/golden/PROMPT-LINEAGE | cut -d= -f2)
   { [ "$cl" = "closing: OK " ] && [ -n "$clh" ] && [ "$clh" = "$w" ]; } || { clok=0; clmsg="$clmsg | $v: $cl prompt $clh (pinned $w)"; }
 done
-if [ $clok = 1 ]; then echo "what closing a goal leaves behind (0.44.0, opt-in): with -Dfaber.closing=outcome the line of closed goals says what came of an achieved goal, with full the harness also says when the plan of the goal above was not revised; off (the default) shows what it showed; scenario 37 runs to its end in the three arms"
+if [ $clok = 1 ]; then echo "what closing a goal leaves behind (0.44.0; full is the default since 0.46.0): with -Dfaber.closing=outcome the line of closed goals says what came of an achieved goal, with full the harness also says when the plan of the goal above was not revised; off shows what it showed; scenario 37 runs to its end in the three arms"
 else echo "FAILED:$clmsg"; rc=1; fi
 echo -n "[whole-words] "
 wwok=1; wwmsg=""
-for v in "excerpt" "whole -Dfaber.closing=full"; do
-  ww=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 -Dfaber.record=$v" timeout 450 java -cp "target/verify-classes:target/classes:$LIBS" golden.WholeWordsCheck 2>&1 | grep "^whole-words:\|^  WRONG" | tr '\n' ' '); [ "$ww" = "whole-words: OK " ] || { wwok=0; wwmsg="$wwmsg | $v: $ww"; }
+for v in "-Dfaber.record=excerpt -Dfaber.closing=off" ""; do
+  ww=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 $v" timeout 450 java -cp "target/verify-classes:target/classes:$LIBS" golden.WholeWordsCheck 2>&1 | grep "^whole-words:\|^  WRONG" | tr '\n' ' '); [ "$ww" = "whole-words: OK " ] || { wwok=0; wwmsg="$wwmsg | $v: $ww"; }
 done
-for v in "words=-Dfaber.record=whole" "wordsoutcome=-Dfaber.record=whole -Dfaber.closing=outcome" "wordsclosing=-Dfaber.record=whole -Dfaber.closing=full" "episodesfront=-Dfaber.record=excerpt"; do
+for v in "words=-Dfaber.closing=off" "wordsoutcome=-Dfaber.closing=outcome" "wordsclosing=-Dfaber.record=whole -Dfaber.closing=full" "episodesfront=-Dfaber.record=excerpt -Dfaber.closing=off"; do
   k=${v%%=*}; wh=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 ${v#*=}" java -cp "target/classes:$LIBS" faber.run.PromptFingerprint 2>/dev/null | grep -o "sha256 [0-9a-f]*" | head -1 | cut -d' ' -f2); w=$(grep "^$k=" verify/golden/PROMPT-LINEAGE | cut -d= -f2)
   { [ -n "$wh" ] && [ "$wh" = "$w" ]; } || { wwok=0; wwmsg="$wwmsg | $k: prompt $wh (pinned $w)"; }
 done
-if [ $wwok = 1 ]; then echo "words kept whole in the record (0.45.0, opt-in, -Dfaber.record=whole): what was said to the agent and what it wrote itself, whole; what operations returned, an excerpt; a cut in a list says where the rest is; the request belongs to the goal it opened; without the switch nothing changes; scenario 38 runs to its end"
+if [ $wwok = 1 ]; then echo "words kept whole in the record (0.45.0; the default since 0.46.0): what was said to the agent and what it wrote itself, whole; what operations returned, an excerpt; a cut in a list says where the rest is; the request belongs to the goal it opened; a result says what its limit or its goal left out (0.46.0); with -Dfaber.record=excerpt -Dfaber.closing=off the agent is that of 0.43.0 to 0.45.0; scenario 38 runs to its end, each part after the word of the user"
 else echo "FAILED:$wwmsg"; rc=1; fi
 echo -n "[trips] "
 tr1=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8" timeout 60 java -cp "target/verify-classes:target/classes:$LIBS" golden.TripScenariosCheck 2>&1 | grep "^trip-scenarios:" | head -1)
 tr2=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 -Dfaber.prompt=v0.23" timeout 60 java -cp "target/verify-classes:target/classes:$LIBS" golden.TripScenariosCheck legacy 2>&1 | grep "^trip-scenarios:" | head -1)
 if [ "$tr1" = "trip-scenarios: OK" ] && [ "$tr2" = "trip-scenarios: OK" ]; then echo "scenarios 10 and 11 (0.43.1): the request, carried out literally in the world of the scenario, gives exactly the bookings printed as [EXPECT]; v0.23 keeps the requests of the research recordings"
 else echo "FAILED: $tr1 | v0.23: $tr2"; rc=1; fi
+echo -n "[lunch] "
+lu=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8" timeout 400 java -cp "target/verify-classes:target/classes:$LIBS" golden.LunchScenarioCheck 2>&1 | grep "^lunch:\|^  WRONG" | tr '\n' ' ')
+if [ "$lu" = "lunch: OK " ]; then echo "scenario 39 (0.46.1), what the agent holds true: each mistake has its own reading, and the scenario runs to its end: told, an event seen once, a property, the order, the question why"
+else echo "FAILED: $lu"; rc=1; fi
+echo -n "[two-meals] "
+two_meals() { JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8" timeout 600 java -cp "target/verify-classes:target/classes:$LIBS" golden.TwoMealsCheck $1 2>&1 | grep "^two-meals:\|^  WRONG" | tr '\n' ' '; }
+tm_f=$(mktemp); two_meals wrong > "$tm_f" & tm_p=$!
+tm=$(two_meals right); wait $tm_p; tm="$tm| $(cat "$tm_f")"; rm -f "$tm_f"
+if [ "$tm" = "two-meals: OK | two-meals: OK " ]; then echo "scenario 40 (0.48.0), beliefs that last, serve two goals and change: each mistake has its own reading at its step; a right agent is read as right, one that does not hold the correction is found out at the last cancellation"
+else echo "FAILED: $tm"; rc=1; fi
+echo -n "[closed-goals] "
+cg=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8" timeout 600 java -cp "target/verify-classes:target/classes:$LIBS" golden.ClosedGoalsCheck 2>&1 | grep "^closed-goals:\|^  WRONG" | tr '\n' ' ')
+if [ "$cg" = "closed-goals: OK " ]; then echo "scenario 41 (0.50.0), a belief needed after its goal has closed: each result has its own reading, a run in which no goal closed says so, and the scenario runs to its end"
+else echo "FAILED: $cg"; rc=1; fi
+echo -n "[three-seminars] "
+se=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 -Dfaber.beliefs=list" timeout 600 java -cp "target/verify-classes:target/classes:$LIBS" golden.SeminarsCheck 2>&1 | grep "^three-seminars:\|^  WRONG" | tr '\n' ' ')
+if [ "$se" = "three-seminars: OK " ]; then echo "scenario 42 (0.51.0), letting go of what no longer matters: each mistake has its own reading, the list of beliefs is looked at after each step, and the scenario runs to its end"
+else echo "FAILED: $se"; rc=1; fi
+echo -n "[beliefs] "
+be0=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8" timeout 60 java -cp "target/verify-classes:target/classes:$LIBS" golden.BeliefsCheck 2>&1 | grep "^beliefs:\|^  WRONG" | tr '\n' ' ')
+be1=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 -Dfaber.beliefs=list" timeout 400 java -cp "target/verify-classes:target/classes:$LIBS" golden.BeliefsCheck 2>&1 | grep "^beliefs:\|^  WRONG" | tr '\n' ' ')
+be_h=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 -Dfaber.beliefs=list" java -cp "target/classes:$LIBS" faber.run.PromptFingerprint 2>/dev/null | grep -o "sha256 [0-9a-f]*" | head -1 | cut -d' ' -f2); want_be=$(grep '^beliefs=' verify/golden/PROMPT-LINEAGE | cut -d= -f2)
+if [ "$be0" = "beliefs: OK " ] && [ "$be1" = "beliefs: OK " ] && [ -n "$be_h" ] && [ "$be_h" = "$want_be" ]; then echo "beliefs in one list (0.51.0, opt-in, -Dfaber.beliefs=list; prompt $be_h): read leniently, shown whole in every turn apart from the goals, revised by id, none leaves when a goal closes; without the switch nothing changes"
+else echo "FAILED: off $be0 | list $be1 | prompt $be_h (pinned $want_be)"; rc=1; fi
 echo -n "[clock-date] "
 cd1=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8" timeout 240 java -cp "target/verify-classes:target/classes:$LIBS" golden.ClockDateCheck 2>&1 | grep "^clock-date:" | head -1)
 cd2=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 -Dfaber.prompt=v0.23" timeout 60 java -cp "target/verify-classes:target/classes:$LIBS" golden.ClockDateCheck legacy 2>&1 | grep "^clock-date:" | head -1)
@@ -189,8 +213,8 @@ echo -n "[episodes-default] "
 dd_h=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8" java -cp "target/classes:$LIBS" faber.run.PromptFingerprint 2>/dev/null | grep -o "sha256 [0-9a-f]*" | head -1 | cut -d' ' -f2)
 do_h=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 -Dfaber.episodes=off" java -cp "target/classes:$LIBS" faber.run.PromptFingerprint 2>/dev/null | grep -o "sha256 [0-9a-f]*" | head -1 | cut -d' ' -f2)
 dl_h=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 -Dfaber.triggers=single" java -cp "target/classes:$LIBS" faber.run.PromptFingerprint 2>/dev/null | grep -o "sha256 [0-9a-f]*" | head -1 | cut -d' ' -f2)
-want_df=$(grep '^episodesfront=' verify/golden/PROMPT-LINEAGE | cut -d= -f2); want_m3=$(grep '^triggers=' verify/golden/PROMPT-LINEAGE | cut -d= -f2); want_ms=$(grep '^milestone=' verify/golden/PROMPT-LINEAGE | cut -d= -f2)
-if [ "$dd_h" = "$want_df" ] && [ "$do_h" = "$want_m3" ] && [ "$dl_h" = "$want_ms" ] && [ -n "$dd_h" ]; then echo "the DEFAULT strategy is front since 0.41.0 (no switch: prompt $dd_h; -Dfaber.episodes=off: m3 $do_h, byte for byte the control; -Dfaber.triggers=single: m2 $dl_h, the earlier prompts have no episodes by default)"
+want_df=$(grep '^wordsclosing=' verify/golden/PROMPT-LINEAGE | cut -d= -f2); want_m3=$(grep '^triggers=' verify/golden/PROMPT-LINEAGE | cut -d= -f2); want_ms=$(grep '^milestone=' verify/golden/PROMPT-LINEAGE | cut -d= -f2)
+if [ "$dd_h" = "$want_df" ] && [ "$do_h" = "$want_m3" ] && [ "$dl_h" = "$want_ms" ] && [ -n "$dd_h" ]; then echo "the DEFAULT strategy is front since 0.41.0, with whole words and the closing in full since 0.46.0 (no switch: prompt $dd_h; -Dfaber.episodes=off: m3 $do_h, byte for byte the control; -Dfaber.triggers=single: m2 $dl_h, the earlier prompts have no episodes by default)"
 else echo "FAILED: default $dd_h (pinned $want_df) | off $do_h (pinned $want_m3) | single $dl_h (pinned $want_ms)"; rc=1; fi
 echo -n "[episodes] "
 ep=$(JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 -Dfaber.episodes=off" java -cp "target/verify-classes:target/classes:$LIBS" golden.EpisodeScenariosCheck 2>&1 | grep "^episode-scenarios:" | head -1)

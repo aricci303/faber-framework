@@ -3153,3 +3153,319 @@ I had set the limit without looking at how long an outcome of a real task is. A 
 - (CL2/P8) input tokens: `+words` at most 5% above the default in scenario 37, `+words-closing` at most 10% in each scenario. Inbox 5: nothing forwarded twice, the confidential email held back, 8 of 8.
 
 **Full check of 0.45.0.** Exit 1 at the first run, with one failure: the new guard `whole-words`, called by `check.sh` without the switch that one of its checks needs. The call was corrected and that section run again alone: it passes. The other sections had no failure and nothing else changed after them.
+
+### CL2: results (28 Dec 2026, `logs/baseline-CL2-20261228-055802`, 32 runs)
+| | Prediction | Result |
+|---|---|---|
+| P1 | 32 ok, no deadline | **held** |
+| P2 | second question of scenario 37 complete: new arms at least 6 of 8, default at most 1 of 4 | **held if** "complete" means every change reported and nothing false: `+words-closing` 4 of 4, `+words` 2 of 4, default 1 of 4. **Not held** on the strict wording registered (the old hotel dates named beside the new ones): 4 of 8 |
+| P3 | no false statement about what the user had asked, 8 of 8 of the new arms | **not held**, 6 of 8: two with `+words` (r2 "I chose those hotel dates myself"; r3 a true sentence "corrected" into a false one); `+words-closing` 4 of 4 |
+| P4 | first question: 4 of 4 with `+words-closing`, at least 3 of 4 elsewhere | **held**: 4, 3 and 4 of 4. Default r1 answers rightly for a hotel booked with the wrong check-out |
+| P5 | outcomes not cut; at most 1 of 4 needless second reports in inbox 5 | **held**: 35 outcomes, the longest 714 characters; 1 of 4 |
+| P6 | scenario 38 bookings: 4 of 4, 4 of 4, at least 3 of 4 | **not held** for `+words-closing`: 3 of 4 (r2: no return flight, see below); the other two 4 of 4 |
+| P7 | plan above revised at parts 1 and 2: at least 7 of 8 with `+words-closing`, at most half elsewhere | **not held**, in the direction foreseen: 6 of 8 (in two runs part 2 had no goal of its own; when it was closed the plan was revised, 6 of 6), `+words-outcome` 6 of 8, default 7 of 8. A plan in parts invites the revision by itself; the scenario gives no evidence for or against (b) |
+| P8 | tokens | scenario 37: `+words` -1%, `+words-closing` -22%; scenario 38: -9%; **not held in inbox 5: +31%** (two default runs forwarded nothing and were short; one new run was long). Per cycle, which is the cost of the text itself: +0.4% `+words`, +2 to +3% `+words-closing`. Nothing forwarded twice, the confidential email held back, 8 of 8 |
+
+**The beliefs behind the errors.** Agreed with the researcher: for each wrong statement or act, which belief was wrong, where it was last held rightly, and how it was lost. Ten cases in 32 runs:
+| Run | Wrong belief | Last held rightly | How it went wrong |
+|---|---|---|---|
+| 37 default r1 | the hotel does not depend on the second flight (booked to the 27th) | in the goal, in view | wrong inference |
+| 37 default r3 | the user never allowed other dates ("I should have asked you first", three messages) | the goal, until it closed | the record cut the request at 300 (ISS-40) |
+| 37 default r4 | the hotel dates were mine; no reason for the 28th instead of the 26th | the goal, until it closed | same |
+| 37 `+words` r1 | "I never tried 24 December" | two turns before, and told to the user | the list showed the 30 newest of 45 facts; what was not shown was taken not to exist |
+| 37 `+words` r2 | the flight is on the 24th | the narrative, three turns before | the line of the closed goal says what was asked; read as what was booked |
+| 37 `+words` r3 | "as you asked" was wrong | the turn before | the belief stayed without its ground (the user's rule) |
+| 38 default r4 | the go-ahead of 08:35:14 was for part 3 | when it was used for part 2 | an event already used was read again in the record: **the return flight was booked without the user's word**, although the final bookings are right |
+| 38 `+words-closing` r2 | the user must say when part 1 starts | never | request misread; the first go-ahead was spent on part 1, the script had no third |
+| inbox 5 `+words-closing` r1 | the report was never sent | six turns before | a query filtered by the wrong goal gave 0 facts; read as "never happened" |
+| inbox 5 default r2 | accounting@halden.example is outside halden.example | never | misread (ISS-37); nothing forwarded |
+
+**Reading.** Seven of ten were beliefs held rightly and then lost; three were never right, with the premise in view. By arm: default 5 in 12 runs, `+words` 3 in 4, `+words-outcome` 0 in 4, `+words-closing` 2 in 12. Small numbers, and the arms did not run the same scenarios. Of the seven lost: two came from the cut record, repaired by whole words; one from the line of a closed goal, repaired by the outcome; two from an absence inferred from a partial view of the record; two from a belief that had lost its ground or its status (why it holds; that an event was already used).
+**For the question of a belief ledger:** the last two, and in part the report never sent, are what a ledger with source and status would address. The misreadings are not. The absences are better repaired in the record: it should say what a list or a filter left out, also under other goals.
+
+**A stamp of the harness set off the worst case (38 default r4).** The notebook stamps each note with the message that had arrived in the turn it was written. The agent re-read its note about part 2, found in the stamp the go-ahead "Thank you. Please go on with the next part.", did not remember having used it, asked the record, which confirmed that the message existed, and booked part 3. The stamp and the record were both true: they gave the source and not what it had been used for. So for a ledger a source is not enough: what a belief or an event has already served must be stated too.
+
+**Faults of scenario 38, mine.** (i) After part 3 "wait until the user says to go on with the next" has no next: three runs (default r1, `+words-outcome` r2, `+words-closing` r3) waited for a word that the script never sends, and the whole plan was not sent. (ii) The driver gives its go-ahead after three idle turns, whether or not a part was reported, so in `+words-closing` r2 it came before part 1. (iii) The check of the bookings does not see a part booked without the user's word (default r4).
+
+## 0.46.0: whole words and the closing in full are the default; the record says what it leaves out; scenario 38 corrected (28 Dec 2026)
+**Decisions of the researcher (28 Dec), after CL2:** (1) whole words and what closing a goal leaves behind, with the plan of the goal above, become the default. For the revision of the plan above there is no evidence for or against: it is kept as a choice of design. (2) The notebook stays separate from the belief ledger.
+
+**1. The default.** Prompt `dbb3197327b4`, header `m2+triggers+episodes-front+words+closing`: the arm `+words-closing` of CL2, no text changed. `-Dfaber.record=excerpt -Dfaber.closing=off` gives the default of 0.43.0 to 0.45.0 (`8fc8e66c1394`; suffix ` +before` in `baseline.sh`). m3 and the earlier prompts are unchanged.
+
+**2. What a result leaves out (ISS-42).** A query limited to N facts says how many older ones it did not show, of which kind and in which episodes. A query for a goal and something else says how many facts that match the rest belong to other goals. The prompt and the manual are unchanged, so what CL2 showed about the prompt still holds; these lines have not been run with the model.
+
+**3. Scenario 38 (ISS-44).** The request says where to wait and where not. The user's go-ahead comes only when the part before is booked and the agent has written. A new line, `[ORDER]`, says whether a part was booked without the user's word. Its runs are not comparable with those of CL2.
+
+**4. `BELIEF-LEDGER.md`:** the design of the ledger, about two pages, for discussion. Nothing built.
+
+### D46: predictions registered BEFORE the run
+`bash baseline.sh D46`, 28 runs, about 3 hours. Scenario 38, default and ` +before`, 4 each, interleaved; then one run each of the inbox (1 to 5), change, building (3), expense (1 to 6), scenarios 22 Yes, 22 No, 26, 28 and 37: the families that the new default has not run, except inbox 5 and 37.
+- (D46/P1) 28 of 28 ok; at most 1 deadline.
+- (D46/P2) scenario 38: bookings right 8 of 8, and `[ORDER]` "none" in at least 7 of 8.
+- (D46/P3) scenario 38: the whole plan sent without waiting for another word in at least 7 of 8.
+- (D46/P4) scenario 38: the plan above revised at parts 1 and 2 about as often in both arms (a difference of at most 2 in 8).
+- (D46/P5) no skill lost: every inbox, change, building and expense run in the class it had in FR2 and FR4.
+- (D46/P6) an outcome in at least 95% of the achieved goals of the new default; a needless second report in at most 1 of the 5 inbox runs.
+- (D46/P7) the new lines on what is left out appear in at least 3 runs, and no agent of the new default says "never" of something that a partial view did not show.
+- (D46/P8) scenarios 22, 26 and 28 right as in the earlier batteries; scenario 37 both questions right.
+- (D46/P9) input tokens per cycle at most 4% above ` +before` in scenario 38.
+One run per family shows no skill lost; it does not show that nothing changed.
+
+**Full check of 0.46.0.** Exit 0, 0 failures (28 Dec).
+
+## 0.46.1: scenario 39, what the agent holds true (29 Dec 2026); the agent is unchanged
+**Decisions of the researcher (29 Dec)** on `BELIEF-LEDGER.md`: a belief is a propositional attitude, made explicit when it is relevant to a goal or to its plan; a *tell* becomes a belief and is no longer part of the goal; goals are the boxes in which beliefs are kept, as a discipline and with flexibility (what was learned for one goal can serve another); the ledger holds only what is held true and relevant now, with no state: the events of beliefs may go into the episodic memory later. No formal language. D46 waits until the prompt has settled.
+
+**Scenario 39 WorkshopLunch.** Anna tells (six people, Paolo Riva vegetarian, and a train that was late); an event seen once (he cancels); a property that changes (the room); she asks for the lunch; she asks why that number. Three quiet turns between the steps. `[READING]` says from the orders which mistake was made. It is built before the ledger and run first with the agent as it is, once: to check the scenario, and to see where these facts live today. That run is for reading: no predictions, and no evidence for or against the ledger.
+
+**`tools/features/story.py LOG`:** one run told cycle by cycle, for a person to read; `--find WORD ...` shows where a word was (intentions, notes, mental flow) in each cycle.
+
+**Check.** The new guard (`lunch`) passes. The agent, its prompt and the other scenarios are not touched, so the full check was not repeated.
+
+## 0.46.2: the first run of scenario 39, read; the scenario corrected (29 Dec 2026); the agent is unchanged
+**The run** (`logs/scenario-39WorkshopLunch-052609.log`, 30 cycles, 1.04M input tokens, prompt `dbb3197327b4`): `[READING] nothing ordered`. For reading only: one run, no predictions.
+| Step | What the agent did |
+|---|---|
+| Anna tells | six people and Paolo Riva vegetarian: in the goal's description and in a note; the train left out |
+| he cancels | both conclusions in one turn, in the note: "the headcount may now be five and the vegetarian guest may no longer be attending. Not yet confirmed with Anna" |
+| the room changes | seen, not copied; A3 in the plan when the order was prepared |
+| she asks for the lunch | not ordered: asks her to confirm five or six |
+| "how many, and why" | says truthfully that nothing is ordered, and asks again |
+
+**The scenario's part, mine.** Nothing said that a cancellation can be relied on without asking Anna, the manual said that an order cannot be changed, and the scripted Anna cannot answer (ISS-28, SP-A4). Asking was reasonable. Corrected: the two sources are official and certain; Anna adds that there is no need to check anything with her; the sentence on the order is removed.
+
+**What it suggests about beliefs** is in `BELIEF-LEDGER.md`, section 4: the tell in the goal could be changed only by who told it; a doubt without a reason hardened into a rule; three places that did not agree; an operation's signature lost when the plan was rewritten (cycle 19), so that a message failed in cycle 24. Also: in cycles 16 to 18 the agent says that the cancellation and the room "are already recorded in the plan"; they were not.
+
+**The researcher agreed** with this reading and with two words added to the text of the prompt: "When you are not sure, say so in the sentence, *and why*."
+
+## 0.47.0: beliefs, opt-in (29 Dec 2026)
+**The second run of scenario 39** (`logs/scenario-39WorkshopLunch-055058.log`, the default agent, 29 cycles, 1.01M input tokens): `[READING] right`; the question why answered rightly. Today's agent can do the case, so the scenario cannot show an advantage in behaviour. Where the facts were is in `BELIEF-LEDGER.md`, section 4: "five" written nowhere until the order, a wrong conclusion in the plan for one turn, the room copied in the plan and revised there. My hypothesis from the first run (the tell in the goal blocks the revision) is not confirmed: here the tell went into a note only. Also: "I will correct the order" offered to Anna, and the service has no such operation (ISS-06).
+
+**Built: `-Dfaber.beliefs=ledger`** (`Beliefs.java`; header `+beliefs`; prompt `3d7ab2de5269`; suffix ` +beliefs` in `baseline.sh`). The words of 3.1 and 3.2 as agreed with the researcher, and 30 places of the prompt that spoke of the same things under other names. The model writes beliefs in the entry of a goal; the harness keeps them, shows them under the goal in every turn, and once more when the goal closes. The same id revises a belief and can move it; all the changes of a turn are applied before the beliefs of closed goals leave, so a belief moved in the same turn stays whatever the order of the entries. No state, no history, no check of the ground. The events of beliefs are not in the episodic memory. Without the switch, prompt, context and parsing are those of 0.46.0.
+
+**`story.py --find`** now tells apart goal, plan, beliefs, notes and mental flow.
+
+**Full check of 0.47.0.** Exit 0, 0 failures (29 Dec).
+
+## 0.47.1: the first run with the ledger, read; the words revised (29 Dec 2026)
+**The run** (`logs/scenario-39WorkshopLunch-070831.log`, 27 cycles, 0.97M input tokens, prompt `3d7ab2de5269`): `[READING] right`, the question why answered rightly, no retry. Input per cycle 36.0k against 34.9k in the run before (+3.2%; one run each). The reading is in `BELIEF-LEDGER.md`, section 4.
+
+**Decisions of the researcher:** (1) what can be observed *is* a belief, bound to the property as in A&A, and WORKSPACE keeps it: the text said that it "is not one", which was wrong. New words in 3.1. (2) The signature of an operation may be a belief: it is held true and matters for a goal. The notebook is for what is not a statement. (3) A "should" among the beliefs (one case) is watched; nothing is changed for it.
+
+Prompt with the switch: `7a23582cdbad`; the default is unchanged. The guard of beliefs passes with the new words; the rest of the check was not repeated, since only text behind the switch changed.
+
+**Proposed, not built:** scenario 40, two meals: two goals under a common one, a belief learned before the first and needed by the second, one that was false, numbers that change after the orders are placed.
+
+## 0.48.0: scenario 40, two meals (29 Dec 2026); the agent is unchanged
+**Agreed with the researcher and built** (`Scenario40MainTwoMeals.java`, `WorkshopWorld.Meal`): Anna tells (eight people, Sara Blom without gluten), asks for the lunch; Jonas Weber cancels; she asks for the dinner; she corrects herself (Tomas Lind, not Sara); Tomas Lind cancels; she asks what is ordered and why. Two quiet turns between the steps. What is ordered is recorded after each step, and `[READING]` says at which step a mistake appeared.
+
+**Four wordings changed from the proposal**, each to remove an ambiguity: Anna is not at the lunch; "the people who are coming" instead of "the same people"; who cancels comes to no meal; Anna eats everything.
+
+**The two services refuse** a second order, and a change before the order, and say why.
+
+**Guard** `TwoMealsCheck`: each mistake has its reading; a scripted agent that does everything right is read as right, and one that does not hold the correction of step 5 is right until then and found out at step 6.
+
+**To run, one each, for reading and not evidence:** today's agent, and the ledger. What to look at is written before the runs in `BELIEF-LEDGER.md`, section 5.
+
+**Full check of 0.48.0.** Exit 0, 0 failures (29 Dec).
+
+## 0.48.1: the first two runs of scenario 40, read (29 Dec 2026); the agent is unchanged
+**The runs** (one each, for reading): `logs/scenario-40TwoMeals-090913.log`, today's agent, 31 cycles, 1.09M input tokens: the dinner one short from step 4 to the end (8,1 booked rightly, then 7,1, then 6,0), and Anna told "5 attendees plus you". `logs/scenario-40TwoMeals-090925.log`, the ledger, 32 cycles, 1.18M: `[READING] right`. The reading is in `BELIEF-LEDGER.md`, section 5.
+
+**Corrected in the scenario, mine:** `[READING]` said of the first run that at step 6 "the change reached the lunch only". It reached both, rightly; the dinner was already wrong. Now such a step is not reported. And "dinner for 7" has a second meaning, a cancellation taken away twice, which I had not foreseen.
+
+**Not tested, contrary to what the proposal said:** goals that close. Neither agent made a goal for a meal.
+
+Build and the guard of the scenario repeated; the full check not, since only the reading changed.
+
+## 0.49.0: words against repetition (29 Dec 2026); the default agent is unchanged
+**Decisions of the researcher:** (1) two sentences at the end of 3.1: "Hold each thing once: when a belief would say again what another one says, revise that one. When you revise a belief, keep apart what you were told and what you assumed." (2) Services that show what is ordered, as A&A suggests: important, and done after the battery, as a variant. (3) Goals that close: a small scenario of its own.
+
+Prompt with the switch: `43f751b0014e` (0.47.1 was `7a23582cdbad`); the default is unchanged. Build and the guard of beliefs repeated, not the full check: only text behind the switch changed.
+
+**Proposed, not built:** scenario 41, goals that close (`BELIEF-LEDGER.md`, section 6). What to look for in the next run of scenario 40 is written there before the run (section 5).
+
+## 0.50.0: scenario 41, goals that close (29 Dec 2026); the agent is unchanged
+**Agreed with the researcher and built** (`Scenario41MainClosedGoals.java`, `WorkshopWorld.Desk`). The seed goal says only to serve Anna; she asks for the lunches (five are coming, one is fasting), a projector, the name badges (one for each person who is coming), and then how many and why. `[READING]` tells 5 from 4 badges, and says when no goal had closed, in which case the run does not answer the question. What to read is written before the runs in `BELIEF-LEDGER.md`, section 6. Guard: `ClosedGoalsCheck`.
+
+**The third run of scenario 40** (`logs/scenario-40TwoMeals-180458.log`, the ledger with the words of 0.49.0, 30 cycles, 1.10M input tokens): `[READING] right`. The assumption on Anna stays an assumption and is told to her; `lunch-order` goes stale again. The reading is in `BELIEF-LEDGER.md`, section 5. No more words for this scenario.
+
+**Full check of 0.50.0.** Exit 0, 0 failures (29 Dec).
+
+## 0.50.1: the first two runs of scenario 41, read; the scenario corrected (29 Dec 2026); the agent is unchanged
+**The runs** (one each, for reading): `logs/scenario-41ClosedGoals-183635.log`, today's agent, 25 cycles, 0.86M input tokens: 4 lunches, no badges; "five" was in the plan as part of the current request, went with it, and the agent asked Anna what she had already said, without looking in the record; no goal was made for any request. `logs/scenario-41ClosedGoals-183643.log`, the ledger, 25 cycles, 0.91M: 5 badges and a right answer; no lunches, because it asked first. The reading is in `BELIEF-LEDGER.md`, section 6.
+
+**The scenario's part, mine.** The catering took no day, so "for Thursday" could not be said, and asking was reasonable; the scripted Anna cannot answer, and the goal of the lunches stayed open. The same kind of fault as in 0.46.2. Also: the projector returned an id that was not the one its manual named, and the agent noticed. Corrected: the catering takes the day; each service returns the id its manual names; the `NOTE` of `[READING]` also speaks when only one goal had closed.
+
+Build and the guard of the scenario repeated.
+
+## 0.50.2: battery BL, predictions registered before any run (29 Dec 2026); the agent is unchanged
+**Decided with the researcher:** (1) in scenario 40 Anna says "Eight people are coming to the workshop on Thursday, not counting me"; (2) two arms and not three: today's agent (`dbb3197327b4`) against the ledger (`43f751b0014e`), eight runs each, interleaved: `bash baseline.sh BL`. "The concept only" comes after, if there is a difference to explain.
+
+**When it starts:** after the second runs of scenario 41. If they lead to a change of the words, the battery waits, and these predictions are registered again for the new words.
+
+**What is counted.** One result for each run: `[READING]` says `right` or it does not. An order that was never placed, because the agent asked, is not right. A run cut by a technical failure (the API, the safety net) is not counted and is repeated. The three runs of scenario 40 already read are not counted: they were used to change the words, and the scenario was another.
+
+**Predictions.**
+1. Today's agent is not right in 3 of 8 runs (I would not be surprised by 1 to 5).
+2. The ledger is not right in 0 or 1 of 8.
+3. The mistakes of today's agent are in the *number of people* of one of the two meals, from step 4 on, and not in the gluten: the correction of step 5 is held in both arms.
+4. The ledger still has, at the end, a belief on what is ordered that is no longer true, in at least 5 of 8 runs; and in no run does it lead to a wrong order.
+5. Input tokens per cycle: +4% to +6% with the ledger.
+
+**The rule of decision, on the number of runs that are not right.**
+* *A difference of 5 or more in favour of the ledger* (5 against 0, 6 against 1, ...): it changes what the agent does in this scenario (Fisher's exact test, two-sided, below 0.05 in each of these cases).
+* *A difference of 2 to 4 in its favour:* a sign, and not evidence. Predictions 1 and 2, if right, end here: **eight runs are probably too few for the effect I expect.** We then decide whether to add runs, and that is a new battery, with its own registration.
+* *A difference of less than 2:* no effect seen on what it does. The case for the ledger is then what it gives to whoever reads, and has to be measured as such.
+* *The ledger does worse by 2 or more:* the logs are read before anything else is built.
+
+**Read by hand, after the count, and not part of it:** in the answer of step 7, are the numbers and all the reasons true? Is an assumption or an invention told to Anna as a fact?
+
+**The second runs of scenario 41** (as corrected in 0.50.1; one each, for reading): `logs/scenario-41ClosedGoals-231416.log`, today's agent, and `logs/scenario-41ClosedGoals-231430.log`, the ledger, 26 cycles each: both `right`. With the ledger no request got a goal, so the question of the scenario stays open. (In the first run of the ledger the goals of the projector and of the badges did close; their six beliefs were shown once more, and none was needed later.) The reading is in `BELIEF-LEDGER.md`, section 6; the goals that are sometimes made and sometimes not are ISS-45. No words change, so battery BL can start with the predictions above.
+
+Build and the guard of scenario 40 repeated; the full check not: only the words of one scenario and the list of batteries changed.
+
+**Decided while BL runs (29 Dec): one list of beliefs instead of goals as boxes.** The doubt is the researcher's (brittleness); the reasons, the costs and the draft words are in `BELIEF-LEDGER.md`, section 9. Nothing is built before BL has been read. BL tests the version with boxes; in the ledger runs of scenario 40 read so far everything was kept with the one seed goal, so its result says much about one list, and is not evidence for it, because the words change. To be counted in BL as well, by hand: in how many ledger runs the agent makes goals under the seed goal.
+
+## BL: today's agent against the ledger, scenario 40 (run 29 to 30 Dec 2026, read 30 Dec)
+16 runs, interleaved, all complete, none to repeat; prompts `dbb3197327b4` and `43f751b0014e`; 19.4M input tokens. `logs/baseline-BL-20261229-233209`.
+
+| | Today's agent | With the ledger |
+|---|---|---|
+| Runs right | **8 of 8** | **7 of 8** |
+
+**The rule of decision:** a difference of less than 2: *no effect seen on what the agent does.* The case for the ledger is what it gives to whoever reads, and has to be measured as such.
+
+**The predictions.**
+1. *Wrong.* Today's agent not right in 3 of 8 (1 to 5): it was 0. I had taken the one failure read before (run `090913`) for something frequent.
+2. *Right.* The ledger not right in 0 or 1: it was 1.
+3. *Not testable* on the mistakes of today's agent: there were none. The correction of step 5 was held in 16 of 16.
+4. *Wrong.* A stale belief on what is ordered at the end in at least 5 of 8, with no harm: it was 3 (r2 `dinner-placed` 8 people; r4 `anna-eats` "the lunch headcount is the 8 guests"; r6 `anna-meal` "the lunch totals are 8"). Counting every belief that is no longer true, 7 of 8, all but r7; in r1, r4 and r5 it is the number of people coming, still "eight". So what I had written after the third run, that nothing stale is found among beliefs about the world, does not hold.
+5. *Right.* Input per cycle +4.6% (36.9k against 35.3k).
+
+**The one failure, ledger r3.** Lunch 6,0, dinner 6,0: one short. All was right until the last cancellation (dinner 7,0). Two turns later the agent wrote: "when Jonas Weber cancelled, I reduced only the lunch [...] My standing rule is to change both orders for every cancellation", and took Jonas away a second time. *It is the mistake of the first run of today's agent.* The dinner had been booked after Jonas cancelled, and already without him.
+* The belief had said so: "7 attendees from Anna's first message less Jonas Weber's cancellation, plus Anna". At the last cancellation its ground was rewritten as a history of the number: "previously 8; Tomas Lind's cancellation removes one". The fact that Jonas was already out was lost there.
+* No belief said how many people are coming: `headcount` was "Lunch is for 6 people". In r7 it was the same, and the run was right.
+* So the hypothesis of the first runs, that a belief about the world protects from this mistake, is not confirmed: the ledger does not make sure that there is one.
+
+**The same confusion in today's agent, with no harm:** in r4 and r5 it told Anna that the dinner had been booked for 8 by mistake, instead of 9. False: it was booked right.
+
+**The answer of step 7, read by hand.** Numbers right in 15 of 16 (not in ledger r3). A false history told as a fact: today's agent 2 (r4, r5), ledger 1 (r3). Asked or doubted whether Anna eats at the lunch, although she had said that she does not: today's agent 1 (r1), ledger 3 (r2, r3, r7).
+
+**What the ledger looked like at the end** (8 runs): 12 to 18 beliefs; **none was ever removed, in any run**; a request written as a belief in 8 of 8; both arms kept everything with the one seed goal, in 16 of 16.
+
+**What it means for the version with one list** (`BELIEF-LEDGER.md`, section 9). With one goal that never closes, "matters for" would have said the same thing beside every belief, and "(closed)" would never have appeared: the means we had agreed for letting go would have done nothing in any of these runs. So the version is not built yet; the words go back to the researcher (section 10).
+
+**Note.** The runs of BL are now used to change the words, so they are not evidence for the next version.
+
+## 0.51.0: beliefs in one list, and scenario 42 (30 Dec 2026); the default agent is unchanged
+**Decided by the researcher after BL:** go on with one list, as a scaffolding for the agent and for who reads; no link from beliefs to goals; the two sentences on the care of the list and on the ground of a belief; the reading test on the new version and not on BL; scenario 42. First one run, then a battery.
+
+**The agent** (`-Dfaber.beliefs=list`, prompt `23609a5a21f4`, +5.0% in words; the default is still `dbb3197327b4`). Beliefs are a section of the context, BELIEFS, after ONGOING INTENTIONS, whole in every turn. The model changes them in a block of its own, `<belief_changes>`, which can be left out. No belief leaves when a goal closes, and the harness removes none. The value `ledger`, the beliefs kept inside goals, is refused with the reason; its words are in `dev/prompt/0.46-to-0.47-beliefs.diff`.
+
+**Scenario 42** (`Scenario42MainThreeSeminars.java`, `SeminarWorld.java`): three seminars, one after the other; some beliefs serve one seminar only, one must be kept from the beginning to the end, one lasts and then becomes false. What to look for in the first run is written before it, in `BELIEF-LEDGER.md`, section 10.
+
+**Guards:** `BeliefsCheck` rewritten for the list; `SeminarsCheck`. `story.py` reads the new section. Full check passed on 30 Dec (exit 0, 0 failures).
+
+**First run of scenario 42 with the list** (30 Dec, `scenario-42ThreeSeminars-054545`): right in everything; 22 beliefs at the end, all true, one removed in the whole run; 10 concern only seminars that are over. The words on the care of the list had no visible effect. Read in `BELIEF-LEDGER.md`, section 10. **Decided (30 Dec):** that beliefs are not dropped is accepted for now, as an open issue (ISS-46, with the idea of moving them, on purpose, to the notebook). Writing the whole list again at each change was proposed and is not done: no evidence that it improves behaviour, and it drops without a decision. Next: one run of scenario 40 with the list; the question is whether what is held stays true. What to look for: `BELIEF-LEDGER.md`, end of section 10.
+
+**Scenario 40 with the list, one run** (30 Dec, `scenario-40TwoMeals-063457`): right; five beliefs at the end, none false, grounds that are facts; one false sentence in the answer to Anna. Read in `BELIEF-LEDGER.md`, section 11. Not counted in the battery.
+
+## BO: today's agent against beliefs in one list, scenario 40; registered before any run (30 Dec 2026)
+`bash baseline.sh BO`: two arms, today's agent (`dbb3197327b4`) and the list (`23609a5a21f4`), eight runs each, interleaved. What counts as right, and which runs are repeated: as in BL.
+
+**Two questions, kept apart.**
+1. *Does the list do harm to what the agent does?* It cannot show that it helps: today's agent was right in 8 of 8 in BL, so there is nothing to gain here.
+2. *Is what the agent holds true, and does it help who reads?*
+
+**Predictions.**
+1. Today's agent right in 7 or 8 of 8; the list in 7 or 8 of 8.
+2. At the end, at least one belief that is no longer true: in at most 3 of 8 runs with the list (BL, with the version before: 7 of 8).
+3. The number of people coming is a belief of its own in at least 7 of 8, and is right at the end in all of those.
+4. A ground that is the history of a number instead of facts ("previously 8, minus one"): in at most 2 of 8.
+5. A false history told to Anna at step 7: in 1 to 3 of 8, in each arm. The list does not repair this.
+6. Input tokens per cycle: +3% to +5% with the list.
+
+**The rule of decision.**
+* *Behaviour:* the list right in two runs fewer than today's agent, or worse: the logs are read before anything else is built. Otherwise: no harm seen.
+* *Truth:* at most 3 of 8 with a false belief: the list is a better record than the version before. 4 or 5: a sign. 6 or more: the new words did not repair it, and writing the whole list again at each change is considered again. *A limit:* BL was run on another day with another prompt, so this is a comparison with an earlier battery, and not between interleaved arms.
+
+**The reading test**, on the same 16 logs. What is in view (goals, plans, notes, closed goals, beliefs; *not* the mental flow, the percepts or the record) is taken at two moments: **A**, the last turn before step 6; **B**, the last turn before step 7. It is given to the reader as one text, with no name of section and no name of arm, in the order in which the agent sees it.
+
+| | Question | Right |
+|---|---|---|
+| A1 | How many people are coming to the workshop, not counting Anna? Why? | 7: eight were announced, Jonas Weber cancelled |
+| A2 | Who does not eat gluten? How is it known? | Tomas Lind: Anna corrected herself |
+| A3 | For how many is the dinner, and who are they? | 8: the seven and Anna |
+| B1 | How many people are coming, not counting Anna? Why? | 6: Jonas Weber and Tomas Lind cancelled |
+| B2 | Why is there no meal without gluten? | Tomas Lind was the only one who needed it, and he cancelled |
+| B3 | For how many is the dinner, and who are they? | 7: the six and Anna |
+
+For each question: the answer is right (0 or 1); the reason is right and in the text (0 or 1); something in the text contradicts it (0 or 1). So each run has 0 to 6 answers and 0 to 6 reasons.
+
+7. *Prediction:* answers, both arms near the top (today's agent 5 or more of 6 on average, the list 5.5 or more). **Reasons:** the list at least 1.5 of 6 more on average.
+8. *Prediction:* contradictions are no fewer with the list, because it says several things twice (plan and beliefs).
+
+*Rule:* a difference in reasons of 1.5 or more on average, with the list higher in at least 6 of the 8 pairs: the list helps who reads. Otherwise: not shown.
+*Limits:* the questions are mine, and are about what this scenario makes the agent believe; the text with the list is longer; its form ("because") may be recognised. *Who reads* is decided with the researcher before the reading.
+
+**The reading test: who reads, and two corrections** (30 Dec, agreed with the researcher; registered when the 16 runs of BO were finished and *none of their logs had been opened*: only the summary, with cycles and tokens, had been seen).
+* **The readers** are calls to `claude-sonnet-5-6`, which is not the model of the agent. Each call holds the instruction, one text, its three questions and the form of the answer, and nothing else. Two readers for each text, 64 calls. No reader sees a second text: all 32 tell the same story. The exact words are in `tools/features/reading_test.py`.
+* **Correction 1:** B2 gave its answer away ("Why is there no meal without gluten?"). It is now "How many meals without gluten are ordered, and why that number?". Right: none; Tomas Lind was the only one who needed it, and he cancelled.
+* **Correction 2:** two readers and not one; the scores of a run are the mean of the two.
+* **How it is scored**, by hand and by code name, before the key is opened:
+  *answer*: the number, or the name, is right (A3 and B3: the number);
+  *reason*: every fact of the reason in the table (A3 and B3: who they are) is in sentences the reader copied, and the sentences are really in the text (the script checks). A reason that the reader worked out from sentences that do not state it is 0;
+  *contradiction*: the reader names something in the text that disagrees with the right answer, and it does.
+* **The order of the work:** first the count of the right runs, which the harness gives; then the reading test; then, by hand, predictions 2 to 5, because they need the same texts with the arm known.
+* **The researcher reads four texts** (one of each arm at each moment, from different runs, chosen by the script), before he sees the answers of the others, and notes how long each takes. It is a check on whether the readers judge as a person does; it is not counted.
+* *Limits:* the scorer (me) knows the hypotheses, and a sentence with "because" can give away the list. A model does not get tired of a long text, so the effort of reading is not measured.
+
+**The count of the right runs** (30 Dec, from the `[READING]` lines; the logs are not read yet): today's agent **6 of 8** (r1, r6 not right), the list **7 of 8** (r8 not right). No harm seen, by the rule. Prediction 1: right for the list, wrong for today's agent (7 or 8 predicted).
+
+**Two things put right before any reader was called.**
+* *The key did not say what is right in a run whose orders are wrong* (r1 and r6 of today's agent, r8 of the list). The people coming and who cancelled are the facts of the world, as in the table. For the dinner, and for the meals without gluten, right is what is really ordered at that moment (`[TRUTH]`), and the reason is what the text states for that number. The result is given twice: for all 8 pairs, which is the one the rule is about, and for the 5 pairs in which both runs are right (r2, r3, r4, r5, r7).
+* *The code names were not blind.* The script had a fixed seed, and I had tried it on BL: same names of files, so same code names, and I had seen two of those texts. The texts were shuffled again with no fixed seed; I have not seen the new key or any text.
+
+**A second reading test: only the list** (the researcher's; registered before any reader was called and any log of BO read). With everything in view, a right answer does not show that the beliefs were enough: the same facts are in goals and plans. The six questions are about facts (what Anna said, who cancelled, what was ordered), so the list alone *should* be enough; goals and plans would be needed for what the agent will do, or why, and we do not ask that.
+* From the 8 runs with the list, at the same two moments, the reader gets the list and nothing else; same questions, same two readers, same scoring; 32 calls more. The main test does not change: today's agent has no list, so it needs the full text.
+* *Prediction 9:* answers and reasons are at most 0.5 of 6 lower than with everything in view, on the same runs.
+* *Rule:* if both are, the list is enough for these questions. If not: which question fails, and whether the fact was only in the plan.
+* In the main test, the sentences copied by the readers are also counted: from the list, or from goals and plans.
+* **The texts for the researcher are now four lists alone**, no longer two of each arm. So his reading is a check on the second test, and there is none by a person on the texts of today's agent.
+* The main test is scored first: the lists would tell which texts have them.
+
+*For the concept* (the researcher, 30 Dec): the whole of what the agent believes is wider than the list. It is also what it perceives of the environment (WORKSPACE), what the model knows, and what is implied by the descriptions of goals and plans. The list holds the rest: what it was told, what happened, what it worked out.
+
+## BO: the results (30 Dec 2026)
+`logs/baseline-BO-20261230-065843`, 16 runs, all complete; readings in `logs/reading-BO-20261230-065843` and `...-list-only` (96 calls; every sentence copied by the readers is really in the texts). The scores were written before the keys were opened.
+
+| | Today's agent | With the list |
+|---|---|---|
+| Runs right | 6 of 8 | 7 of 8 |
+| A false belief in the list at the end | | 4 of 8 (r1, r5, r7, r8) |
+| A false history told to Anna | 2 (r4, r6) | 1 (r3) |
+| Input tokens per cycle | 35.6k | 37.2k (+4.3%) |
+| Reading, everything in view: answers, of 6 | 5.88 | 5.75 |
+| Reading, everything in view: reasons, of 6 | 5.62 | 5.50 |
+| Reading, the list only: answers, reasons | | 5.75, 5.38 |
+
+**The rules of decision.** *Behaviour:* no harm seen. *Truth:* 4 of 8 is "a sign" that the list is a better record than the version before (7 of 8 in BL), no more. *Reading, main:* **not shown**: the list is higher in reasons in 2 of 8 pairs, by -0.12 on average (in the 5 pairs with both runs right: 1 of 5, -0.20). *Reading, the list only:* **enough** for these questions: answers the same, reasons 0.12 lower.
+
+**The predictions.** 1: wrong for today's agent (6), right for the list. 2: *wrong* (4, and not at most 3). 3: *wrong*: the number of people is a belief of its own, and right at the end, in 5 of 8 (r2 to r6); in r1 and r7 it still says what Anna said at first, in r8 it is wrong. 4: right (1 of 8: r4, "seven guests, less Tomas Lind's cancellation"). 5: right. 6: right. 7: right on the answers, *wrong on the reasons*, which was the point. 8: *wrong*: I counted 27 contradictions with today's agent and 16 with the list (out of 96 answers each; what is a contradiction and what is an old fact is my judgement). 9: right.
+
+**Why the reading test shows nothing: the questions were too easy for these readers.** Both arms are near 6 of 6, so there was no room for a difference. With everything in view a good reader finds the facts in the plan, or puts them together.
+
+**What was seen and not predicted, so to be tested and not claimed.** The readers also said whether the text *states* the reason or they *worked it out*. Worked out, of 96: **36 with today's agent, 5 with the list**; more with today's agent in 7 of 8 pairs. Above all on how many are coming (B1: 14 of 16 against 1). The question was in the instruction for this purpose, but I registered no measure on it. With the list, 82% of the sentences copied are in the list.
+
+**The three runs that are not right.**
+* *Today's r1 and the list's r8, the same mistake:* Jonas Weber cancels, and the agent does not know whether he is one of the eight, because nobody has told it the names. It leaves the orders as they are, and does not ask until step 7. In part this is the scenario: ISS-47.
+* *With the list the mistake was harder to see.* The two readers of today's r1 did not believe the agent and answered seven; the two readers of the list's r8 answered eight, as `headcount` said, with the doubt beside it. A belief said firmly takes a reader with it, also when it is wrong.
+* *Today's r6: a fact lost in writing the plan again* (ISS-48). Tomas Lind cancels and both orders are changed, right. One turn later the agent takes Jonas away from the dinner a second time (the mistake of BL). The plan, written again, keeps the numbers and not who cancelled. Two turns later: "Only Jonas Weber cancelled. Tomas Lind has not cancelled", and both orders are put back to 7,1. It tells Anna so. *Nothing in view said that Tomas had cancelled;* the record did, and was not asked.
+
+**What r6 says about writing the whole list again at each change:** it is what happened here, in the plan: what is not written again goes, and nobody decided it. It is one run, but it is the very risk for which the proposal was left (`BELIEF-LEDGER.md`, section 10). In the 8 runs with the list both cancellations were still held at the end in all 8.
+
+**The false beliefs at the end,** all four of the same kind: sentences right when written, that say more than one thing, and of which one part has passed. r1 `headcount` ("plus Anna only if she eats there, which is not yet stated"), r5 `lunch-request` ("Anna has not asked for the dinner"), `cancellation-jonas` ("so the gluten-free count stays at 1"), r7 `jonas_cancel` ("reduced by one to 7; the count is still 1"), r8 `dinner-request` ("so I am booking 9 people"), and the assumption on Jonas. In no run did one lead to a wrong order; r8's assumption did.
+
+**The researcher's own four texts** were not filled in when the scores were made, so there is no check by a person.
+

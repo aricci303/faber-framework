@@ -6,6 +6,8 @@ Each tool is a copy of the research tool of the same job (`tools/` of the resear
 |---|---|---|
 | `features/scenario_scorers.py` (its `calls()` also reads the committed actions: an operation that no percept named, because `operation_started` is not delivered by default or an agent's filter dropped it, is "inferred") | the logs of the feature scenarios, named `Scenario06Main-1.log` (a variant: `Scenario04MainGregOnTime-1.log`); the scorer is chosen from the scenario's first user message | `python3 tools/features/scenario_scorers.py LOG [LOG ...]` |
 | `features/cycle_budget_report.py` | any logs: the output tokens of every cycle against the budget | `python3 tools/features/cycle_budget_report.py LOG ...` |
+| `features/story.py` | any log of a run | the story of one run, for a person: what arrived, what the agent wrote and did, cycle by cycle; `python3 tools/features/story.py LOG [--find WORD ...]` |
+| `features/reading_test.py` | the 16 logs of battery BO | the reading test: prepares the texts under code names, has them read (model calls, needs `ANTHROPIC_API_KEY`), joins the scores with the key; `prepare`, `lists` (the second test, only the beliefs), `read`, `score` |
 | `inbox/inbox_use.py` | the logs of `run.sh inbox N` (any depth under the folder): what the agent forwarded, to whom, whether it asked, per request | `python3 tools/inbox/inbox_use.py DIR` |
 | `inbox/inbox_change_read.py` | the logs of `run.sh change`: phase A, the change, phase B (FRESH, STALE, HELD, SILENT) | `python3 tools/inbox/inbox_change_read.py DIR` |
 | `building/building_read.py` | the logs of `run.sh building CELL`, in a folder per cell (`choose/`, `alert/`, `scope/`, each with `*.log`) | `python3 tools/building/building_read.py DIR` |

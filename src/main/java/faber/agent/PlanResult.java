@@ -234,6 +234,7 @@ public final class PlanResult {
             this(goalId, goalDescription, plan, status, trigger, parentGoalId, goalKind, reasoning, reactivity, reason, java.util.List.of());
         }
 
+
         IntentionEntry(String goalId, String goalDescription, String plan, GoalStatus status,
                        TriggerSpec trigger, String parentGoalId, GoalKind goalKind, ReasoningSpec reasoning, ReactivitySpec reactivity, String reason, java.util.List<TriggerSpec> triggers) {
             this.triggers = triggers;
@@ -319,9 +320,11 @@ public final class PlanResult {
     private final String narrationTag;        // the tag the model used for the narration (state_of_mind or mental_flow_state): the harness logs it when it is not the one the prompt in force asks for
     private final java.util.List<IntentionEntry> intentionChanges;
     private final java.util.List<ActionInfo> actions;
+    private final java.util.List<Beliefs.Change> beliefChanges;          // -Dfaber.beliefs=list; empty otherwise
 
     private PlanResult(String stateOfMind, String narrationTag, java.util.List<IntentionEntry> intentionChanges,
-                        java.util.List<ActionInfo> actions) {
+                        java.util.List<ActionInfo> actions, java.util.List<Beliefs.Change> beliefChanges) {
+        this.beliefChanges = beliefChanges;
         this.stateOfMind = stateOfMind;
         this.narrationTag = narrationTag;
         this.intentionChanges = intentionChanges;
@@ -356,7 +359,7 @@ public final class PlanResult {
             var intentionChanges = parseIntentionChangesBlock(rawModelOutput);
             var actions = parseActionsBlock(rawModelOutput, intentionChanges);
             Matcher tagM = SOM.matcher(rawModelOutput); String usedTag = tagM.find() ? tagM.group(1) : null;
-            return new PlanResult(som, usedTag, intentionChanges, actions);
+            return new PlanResult(som, usedTag, intentionChanges, actions, Beliefs.parse(rawModelOutput));
         } catch (IllegalStateException e) {
             throw e;
         } catch (RuntimeException e) {
@@ -474,6 +477,9 @@ public final class PlanResult {
     	return stateOfMind;
     }
 
+    /** What the turn changes in the list of beliefs; empty when nothing does. */
+    public java.util.List<Beliefs.Change> getBeliefChanges() { return beliefChanges; }
+
     public java.util.List<IntentionEntry> getIntentionChanges(){
     	return intentionChanges;
     }
@@ -492,7 +498,7 @@ public final class PlanResult {
                 repairs.add(String.valueOf(a.content().opt("artifact_id")) + "." + a.content().opt("operation_name") + "|" + s.trim());
             } else out.add(a);
         }
-        return any ? new PlanResult(stateOfMind, narrationTag, intentionChanges, out) : this;
+        return any ? new PlanResult(stateOfMind, narrationTag, intentionChanges, out, beliefChanges) : this;
     }
 
     public java.util.List<ActionInfo> getActions() {

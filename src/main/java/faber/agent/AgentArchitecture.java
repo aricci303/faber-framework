@@ -149,6 +149,9 @@ public class AgentArchitecture {
 	/** With -Dfaber.closereason=on: the reason of each closing, by goal, and what the last turn closed ({goal, status, reason}), shown in ONGOING INTENTIONS in the turn after. */
 	private final java.util.Map<String, String> closingReasons = new java.util.HashMap<>();
 	private java.util.List<String[]> closedLastTurn = new java.util.ArrayList<>();
+	/** What the agent holds true now (-Dfaber.beliefs=list); empty and never shown otherwise. */
+	private final Beliefs beliefs = new Beliefs();
+	public java.util.List<Beliefs.Belief> beliefsHeld() { return beliefs.held(); }
 	
 
     
@@ -508,6 +511,7 @@ public class AgentArchitecture {
 			intentionLedger.resolveGoal(g.goalId, g.status);
 			intentionLedger.setReactivity(g.goalId, g.reactivity);
 		}
+		beliefs.apply(currentPlanResult.getBeliefChanges());
 		if (Closing.above()) for (String[] c : closedLastTurn) {          // 0.44.0: a fact, not a judgement: the goal above is still active and its plan was not touched in the turn of the closing
 			String up = goalLedger.parentOf(c[0]);
 			if (up != null && intentionLedger.isActive(up) && currentPlanResult.getIntentionChanges().stream().noneMatch(e -> up.equals(e.goalId) && e.plan != null)) c[3] = up;
@@ -669,7 +673,7 @@ public class AgentArchitecture {
 
 	private String getFullStateOfMind() {
 		StringBuffer sb = new StringBuffer("");
-		sb.append("[ONGOING INTENTIONS]\n").append(ongoingIntentionsBlock()).append("\n");
+		sb.append("[ONGOING INTENTIONS]\n").append(ongoingIntentionsBlock()).append("\n").append(beliefs.block());
 		sb.append("[" + MentalFlowTerms.label() + "]\n").append(stateOfMind.current()).append("\n");
 		return sb.toString();
 	}
@@ -693,7 +697,7 @@ public class AgentArchitecture {
 		StringBuilder sb = new StringBuilder();
 		sb.append("[MECHANICAL LOG]\n").append(mechanicalLog.toContextBlock()).append("\n\n");
 		sb.append("[WORKSPACE]\n").append(this.getWorkspaceContextBlock()).append("\n");
-		sb.append("[ONGOING INTENTIONS]\n").append(ongoingIntentionsBlock()).append("\n\n");
+		sb.append("[ONGOING INTENTIONS]\n").append(ongoingIntentionsBlock()).append("\n\n").append(Beliefs.on() ? beliefs.block() + "\n" : "");
 		sb.append("[" + MentalFlowTerms.label() + "]\n").append(stateOfMind.current()).append("\n\n");
 		sb.append(currentClockBlock).append('\n');
 		if (!currentReflexBlock.isEmpty()) sb.append(currentReflexBlock).append('\n');
@@ -743,6 +747,9 @@ public class AgentArchitecture {
 		return sb.toString();
 	}
 	
+	/** The changes of the list of beliefs in the last cycle, as a section of the log; nothing when there are none. */
+	public String dumpLastCycleBeliefChanges() { return currentPlanResult == null ? "" : Beliefs.logged(currentPlanResult.getBeliefChanges()); }
+
 	public String dumpLastCycleIntentionChanges() {
 		StringBuilder sb = new StringBuilder();
 		if (currentPlanResult.getIntentionChanges().size() > 0) {

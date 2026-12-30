@@ -188,3 +188,7 @@ Everything after 0.33.1 changed scenarios, drivers and reading tools, **not the 
 ## Addition of 27 Dec 2026 (0.45.0, opt-in): words whole, returns as excerpts
 
 The cap of 300 characters was decided for what operations return, and the code applied it to every fact. In CL (scenario 37) this lost the end of the user's request, and no answer to "is anything different from what I first asked for?" was complete (ISS-40). With `-Dfaber.record=whole` the record keeps whole what was said to the agent and what it said or wrote itself (nothing else keeps these); what an artifact returned stays an excerpt (the artifact can be asked again). A cut in what is *shown* always says that it is one and where the whole text is. The story of a goal begins with the messages and signals in view when it was opened. To be decided after CL2.
+
+## Addition of 28 Dec 2026 (0.46.0): the default, and what a result leaves out
+
+Words kept whole are the default. In CL2 two agents took what a result did not show for something that had never happened: an attempt older than the 30 facts shown, and a report sent under another goal. A result now says so: how many older facts the limit left out, by kind and episode, and how many facts match the query but belong to other goals. The harness knows this, and only states it (ISS-42).

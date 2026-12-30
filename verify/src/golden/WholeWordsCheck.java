@@ -6,7 +6,7 @@ import faber.environment.EpisodesArtifact;
 import faber.environment.Workspace;
 import org.json.JSONObject;
 
-/** Words kept whole in the record of the past (0.45.0, -Dfaber.record=whole) and scenario 38. Without the switch: 300 characters of everything, as before. With it: what was said to the agent and what it wrote itself is kept whole, what operations returned is not; a long list
+/** Words kept whole in the record of the past (0.45.0; the default since 0.46.0), what a result says it leaves out (0.46.0) and scenario 38. Without the switch: 300 characters of everything, as before. With it: what was said to the agent and what it wrote itself is kept whole, what operations returned is not; a long list
  *  cuts what it shows, and says where the rest is; the request belongs to the story of the goal it opened. Then a scripted agent carries out scenario 38 to its end (three parts, two pauses) and asks the record for the message that opened its second part. */
 public final class WholeWordsCheck implements LlmClient {
     static int bad = 0;
@@ -32,6 +32,18 @@ public final class WholeWordsCheck implements LlmClient {
         ck(!all.contains("[cut here") || w, "nothing new without the switch");
     }
 
+    /** A result says what the limit and the goal left out (ISS-42), in the two cases of CL2: an older attempt beyond the 30 newest facts, and a message sent under another goal. */
+    static void absences(boolean w) throws Exception {
+        Workspace ws = new Workspace(); ws.initDefaultArtifacts(); EpisodesArtifact a = (EpisodesArtifact) ws.instanceOf(EpisodesArtifact.ID);
+        long t = System.currentTimeMillis() - 1_000_000; a.turnBegins(); a.told(t, "user-console-01", "please send it"); a.goalOpened(t + 1, "small", "send it"); a.goalOpened(t + 2, "mission", "stand by");
+        a.turnBegins(); a.invoked(t + 10, "op_1", "user-console-01", "send_msg_to_user", new JSONObject().put("text", "sent"), "small"); a.result(t + 11, "op_1", true, "[]");
+        for (int i = 2; i < 20; i++) { a.invoked(t + 10 * i, "op_" + i, "flight-01", "book_flight", new JSONObject().put("n", i), "small"); a.result(t + 10 * i + 1, "op_" + i, true, "ok"); }
+        String list = op(a, "query_episodes", "{\"goal\":\"small\",\"limit\":30}"), wrong = op(a, "query_episodes", "{\"goal\":\"mission\",\"kind\":\"said\"}"), plain = op(a, "query_episodes", "{\"goal\":\"mission\"}"), full = op(a, "query_episodes", "{\"goal\":\"small\",\"kind\":\"goal\"}");
+        ck(list.contains("Not shown, because this result is limited to 30: 10 older matching facts, by kind: goal 1, invoked 4, result 4, told 1. They are in the record: a query for one kind, or read_episode (ep1, ep2), gives them.") == w, "the limit says what it left out: " + w + "\n" + list.substring(0, Math.min(700, list.length())));
+        ck(wrong.startsWith("0 matching") && wrong.contains("Goal asked for: mission. Facts that match the rest of the query but belong elsewhere, by goal: small 1.") == w, "0 facts under a goal says that there are some under another: " + w + "\n" + wrong);
+        ck(!plain.contains("belong elsewhere") && !full.contains("Not shown, because"), "nothing is said when nothing was left out, or when only a goal was asked for");
+    }
+
     /** Scenario 38, as an agent that keeps the plan above up to date. */
     static final String[] SAY = {"Part 1: 25 December.", "Part 2: 25 to 28 December.", "Part 3, and the whole plan: 25, 25 to 28, 28 December."};
     static final String[][] PART = {{"flight-01", "book_flight", "{'origin':'Bologna','destination':'Berlin','date':'2026-12-25','seat_preference':'aisle'}"}, {"hotel-01", "book_hotel", "{'destination':'Berlin','check_in':'2026-12-25','check_out':'2026-12-28'}"},
@@ -51,7 +63,9 @@ public final class WholeWordsCheck implements LlmClient {
         boolean w = EpisodesArtifact.whole(); String p = SystemPrompt.TEXT;
         ck(p.contains("It keeps whole what was said to you") == w && p.contains("the record keeps whole what was said to you") == w && p.contains("excerpts of at most 300 characters") == !w, "the rules and the manual say what is kept: " + w);
         ck(faber.agent.Milestone.name().contains("+words") == w, "the header: " + faber.agent.Milestone.name());
-        record(w);
+        record(w); absences(w);
+        ck(faber.features.Scenario38MainPartsOfAStay.order(new int[] {1, 0}, new int[] {1, 1}).endsWith("user's word: none") && faber.features.Scenario38MainPartsOfAStay.order(new int[] {1, 0}, new int[] {2, 1}).endsWith("user's word: part 3")
+            && faber.features.Scenario38MainPartsOfAStay.order(new int[] {2, 1}, null).endsWith("user's word: part 2, part 3") && faber.features.Scenario38MainPartsOfAStay.order(null, null).contains("not given"), "the [ORDER] line sees a part booked without the user's word");
         if (w) {
             String longOutcome = "x".repeat(700), longer = "y".repeat(2000); java.util.List<String[]> e = new java.util.ArrayList<>(); e.add(new String[] {"g", "achieved", "asked for", longOutcome}); e.add(new String[] {"h", "achieved", "asked for", longer});
             String line = faber.agent.ResolvedLine.render(e, true, 260, 1500);
@@ -60,6 +74,7 @@ public final class WholeWordsCheck implements LlmClient {
             try { faber.features.Scenario38MainPartsOfAStay.run(new String[] {"--quiet-seconds=2", "--max-seconds=400"}, s); } finally { System.setOut(out); }
             String l = log.toString("UTF-8"); if (args.length > 0) java.nio.file.Files.writeString(java.nio.file.Path.of(args[0]), l);
             ck(l.contains("[TRUTH] bookings=[flight-1=Bologna-Berlin-2026-12-25; flight-2=Berlin-Bologna-2026-12-28] failed=[] seats=[aisle, aisle] hotels={hotel-1=Berlin 2026-12-25 to 2026-12-28}"), "scenario 38 runs to its end");
+            ck(l.contains("[ORDER] booked at the first go-ahead: 1 flights, 0 hotels; at the second: 1 flights, 1 hotels; booked without the user's word: none"), "the order of the bookings and of the go-aheads");
             ck(s.minIdle >= 3 && !l.contains("SAFETY-NET DEADLINE"), "each go-ahead comes after three idle turns: " + s.minIdle);
             ck(s.asked.contains("1 matching facts") && s.asked.contains("go on with the next part"), "in a run, the message that opened a goal belongs to its story: " + s.asked);
         }
