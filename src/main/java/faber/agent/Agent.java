@@ -68,7 +68,7 @@ public class Agent {
 		return agentArch.resolvedGoalsCount();
 	}
 
-	/** What the agent holds true now (-Dfaber.beliefs=list), for a scenario that looks at it between two turns; empty without the switch. */
+	/** What the agent holds true now (the list of beliefs), for a scenario that looks at it between two turns; empty with -Dfaber.beliefs=off. */
 	public java.util.List<Beliefs.Belief> beliefsHeld() { return agentArch.beliefsHeld(); }
 
 	/** The full last-cycle result, including one entry per action the cycle
@@ -129,7 +129,7 @@ public class Agent {
             totalOutputTokens += cycleResult.llmCallResult().numOutputTokens();
          	if (logCycle) {
 	            System.out.print("*** ENVIRONMENT   ***\n" + agentArch.dumpLightContext());
-	            System.out.print("*** " + MentalFlowTerms.mindLabel() + " ***\n" + cycleResult.stateOfMind());    		//
+	            System.out.print("*** " + MentalFlowTerms.mindLabel() + " ***\n" + agentArch.mindForLog());    		//
 	            System.out.print("*** INTENTION CHANGES ***\n" + agentArch.dumpLastCycleIntentionChanges() + agentArch.dumpLastCycleBeliefChanges());
 	            System.out.println("*** ACTION COMMITTED ***\n" + cycleResult.actResult().act());
 	            System.out.println("*** LLM CALL ***");

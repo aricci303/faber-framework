@@ -1,18 +1,18 @@
 # Status
 
-**Version 0.51.0** (30 Dec 2026: beliefs in one list, opt-in, and scenario 42; 29 Dec: scenarios 40 and 41; beliefs, opt-in, and scenario 39; the default agent is that of 0.46.0, 28 Dec: words kept whole in the record, and what closing a goal leaves behind, are now the default; the record says what a result leaves out). Model used in all the evidence: `claude-haiku-5-5`. The full history is in `history/STATUS-LOG.md`.
+**Version 0.53.0** (31 Dec 2026: the list of beliefs is in the default, with three changes of words; 30 Dec: scenario 40 with services that show what is ordered; beliefs in one list and scenario 42; 29 Dec: scenarios 40 and 41; beliefs, opt-in, and scenario 39; 28 Dec: words kept whole in the record, and what closing a goal leaves behind, are the default; the record says what a result leaves out). Model used in all the evidence: `claude-haiku-5-5`. The full history is in `history/STATUS-LOG.md`.
 
 ## The agent today
 
 | | |
 |---|---|
-| Default | `front`: the agent with the record of the past announced in the body of the prompt. With words kept whole and the closing in full (outcome, plan of the goal above). Prompt `dbb3197327b4`, log header `m2+triggers+episodes-front+words+closing` |
+| Default | `front`: the agent with the record of the past announced in the body of the prompt. With words kept whole, the closing in full (outcome, plan of the goal above) and the list of beliefs. Prompt `7df229779834`, log header `m2+triggers+episodes-front+words+closing+belief-list` |
+| 0.46.0 to 0.52.0 | without the list: `-Dfaber.beliefs=off`, prompt `dbb3197327b4`, suffix ` +no-beliefs` |
 | Before 0.46.0 | `-Dfaber.record=excerpt -Dfaber.closing=off`, prompt `8fc8e66c1394` (0.43.0 to 0.45.0), suffix ` +before` |
 | Control | m3: `-Dfaber.episodes=off`, prompt `d49cd38fb237` |
-| Opt-in | `-Dfaber.beliefs=list`: what the agent holds true, in one list, apart from goals (0.51.0); prompt `23609a5a21f4`, header `+belief-list`, suffix ` +beliefs`. Until 0.50.2 beliefs were kept inside goals (`ledger`, tested by BL) |
 | Built in | flat notebook, line of closed goals with reason and gist, turn with no action, timed WAIT, attention rule, list of triggers, Episodes artifact |
 | Date | in the clock line (0.42.0) and in every stamp (0.43.0); scenarios take place on 2026-12-01 (`--today=...`, `off` for the control) |
-| Full check | passed on 0.51.0 (30 Dec), 0 failures; after it only the list of batteries changed (BO) |
+| Full check | running on 0.53.0 (passed on 0.52.0, 30 Dec, 0 failures) |
 
 ## What is established
 
@@ -35,19 +35,19 @@ Within one model, small samples and a well-behaved user:
 2. Scenarios wait for **events, not for the clock**, unless time is the subject (18 Dec).
 3. Every issue is sorted into **architecture, specification or model** (19 Dec; `ISSUES.md`).
 4. The harness **states facts**, the model draws the conclusions; the instructions of the prompt are general, and examples only exemplify.
-5. `front` is the **default** (20 Dec), with whole words and the closing in full (28 Dec).
+5. `front` is the **default** (20 Dec), with whole words and the closing in full (28 Dec), and the list of beliefs (31 Dec).
 6. The **notebook stays separate** from the belief ledger (28 Dec): beliefs in the ledger, in the notebook what is not a statement (lists, drafts, texts to quote). A signature may be a belief (29 Dec).
-7. A **belief** is something the agent holds to be true and that is relevant to a goal or its plan. What a person tells is a belief, what a person asks is a goal. Beliefs belong to the agent: goals are the reason to keep them, and not the place (29 Dec, instead of "goals are the boxes for beliefs"), and no link is written from one to the other (30 Dec). Only the present is kept. What can be observed is already believed: WORKSPACE keeps it, and it is not written again (29 Dec).
+7. A **belief** is something the agent holds to be true and that is relevant to a goal or its plan. What a person tells is a belief, what a person asks is a goal. Beliefs belong to the agent: goals are the reason to keep them, and not the place (29 Dec, instead of "goals are the boxes for beliefs"), and no link is written from one to the other (30 Dec). Only the present is kept. What can be observed is already believed: WORKSPACE keeps it; a belief says what it means for the work, and is no repetition (31 Dec). What is worth keeping is the agent's judgement, which can be wrong (31 Dec).
 8. An element of the harness is a scaffolding for the model, or an abstraction for people, or both; one that is neither should go (28 Dec).
 
 ## Open, in order
 
-1. **Beliefs** (`BELIEF-LEDGER.md`). **Battery BL is read (30 Dec): scenario 40, today's agent right in 8 of 8, the ledger in 7 of 8. No effect on what the agent does**, at +4.6% input per cycle; by the rule registered before, the case for the ledger is what it gives to whoever reads, still to be measured. No belief was removed in any run, and in 7 of 8 at least one was no longer true at the end. **The version with one list is built (0.51.0)**, with no link to goals and with words on the care of the list; so is scenario 42, on letting go. The first run is right, and nothing true is lost, but the list only grows: 22 beliefs at the end, 10 about seminars that are over (section 10). Not dropping is accepted for now (ISS-46). One run of scenario 40 with the list: right, five beliefs at the end, none false (section 11). **BO and the reading tests are read** (30 Dec; `BELIEF-LEDGER.md`, section 11): no harm to behaviour (7 of 8, today 6 of 8), a passed belief at the end in 4 of 8, the list alone enough for the facts, help to who reads *not shown*. **To be decided:** what comes next.
-   **Battery D46** (28 runs), the regression of the default of 0.46.0, is ready and postponed until the prompt has settled (29 Dec).
+1. **The kernel** (decided 31 Dec). 0.53.0 has every feature discussed so far in the default. **Now:** three single runs, read together (scenario 40 with the orders shown, scenario 38, inbox 5); then the regression, battery K53 (54 runs, in place of D46); then a wrap-up: the features, the evidence for each, the open issues, the scenarios to keep as reference. How the list was reached and what BL, BO and the reading tests said: `BELIEF-LEDGER.md`. *Not shown:* that the list improves what the agent does, or helps who reads.
+   After the kernel: **DevL**, how the agent can learn from what happened, first of all to judge better what is relevant (the researcher, 31 Dec).
 2. **Offers the tool cannot do** (ISS-06): a small battery on the manual with and without one sentence that says what the tool does not do. Proposed, not decided.
 3. **Should an offer lapse when the user does not take it up?** (ISS-05, SP-B4). A design choice for the researcher.
 4. **The cost of `front`** (ISS-03).
-5. **Removing the switches of the old prompts** (v0.23, m1, m2), as a version of its own with a full check. The comparison with the original research build runs on v0.23 and would be retired with it.
+5. **Removing the switches of the old prompts** (v0.23, m1, m2), as a version of its own with a full check, when the kernel is stable (31 Dec). The comparison with the original research build runs on v0.23 and would be retired with it.
 6. **A second model** on OO and OT, to separate architecture from model (class 3).
 7. **The theme "robustness to user input"**, with ISS-01 as its first case.
 8. **The theme "ambiguity"**: scenarios made only to study the kinds of ambiguity of a request, one kind each, with the ambiguous and the clear wording side by side (SP-Q3).

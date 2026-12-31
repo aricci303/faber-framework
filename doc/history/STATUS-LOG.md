@@ -3469,3 +3469,17 @@ For each question: the answer is right (0 or 1); the reason is right and in the 
 
 **The researcher's own four texts** were not filled in when the scores were made, so there is no check by a person.
 
+## 0.52.0 (30 Dec 2026): scenario 40 with services that show what is ordered
+Decided with the researcher after BO. `scenario 40 TwoMeals --orders=shown`: each service has an observable property with its order, observed from the start (`BELIEF-LEDGER.md`, section 12); without the option, as before. For both, Anna now says that the eight "have registered" for the workshop (ISS-47), so the runs from here on are not directly comparable with BL and BO. The log says which kind it is (`[VARIANT]`). No change in the agent or in the prompts (`dbb3197327b4`, `23609a5a21f4`).
+**Guard:** `TwoMealsCheck` plays the scenario a third time with the orders shown: the agent sees `none`, then each order and change, already right when the operation ends; without the option it never sees them. Full check passed (30 Dec, exit 0, 0 failures).
+**Next:** one run with today's agent and one with the list, read together; what to look for is written in section 12.
+
+**The two runs** (30 Dec, `scenario-40TwoMeals-214417`, `-214431`): both right. With the list 4 beliefs of 12 still copy the orders in view, and 3 are out of date, two of them copies of the new property. Today's agent stopped observing the services in its second turn. Read in `BELIEF-LEDGER.md`, section 12. No battery until this is discussed.
+
+## 0.53.0 (31 Dec 2026): the list of beliefs in the default
+Decided with the researcher: consolidate a kernel with all the features discussed so far, then a regression, then a wrap-up. His reading of the two runs of 0.52.0, which corrects mine, is in `BELIEF-LEDGER.md`, section 13.
+* **Default:** the list of beliefs, on top of what was there (record of the past, whole words, closing in full, notebook, triggers, attention). Prompt `7df229779834`, header `...+closing+belief-list`. `-Dfaber.beliefs=off` gives `dbb3197327b4`, the default until now. A run that asks for an earlier part has no list by default, so every earlier prompt keeps its hash.
+* **Three changes of words** on beliefs: what can be seen need not be copied, what it means for the work is worth writing; what to keep is the agent's judgement; one thing in each belief (`dev/prompt/0.52-to-0.53-beliefs.diff`).
+* **Scenario 40, `--orders=shown`:** the seed goal says "catering-01 and restaurant-01 show what is ordered", as it says what `registrations-01` is for.
+* **A bug found by a guard and repaired:** a scenario read the list of beliefs from its own thread, inside the last cycle's result, while the agent was changing it; once in a while this ended the scenario. The goals had the same weakness, more rarely. That text is now made only for the log, by the thread of the agent. No trace of it in the 1460 error files and consoles of the runs so far.
+* **`baseline.sh`:** ` +no-beliefs`; battery K53, the regression, in place of D46.

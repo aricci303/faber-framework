@@ -13,7 +13,7 @@ Faber is a framework for LLM-based agents: a BDI agent (goals, intentions, plans
 | `WAIT-and-pending-triggers.md` | Design note: waiting, triggers, what starts a turn. |
 | `EPISODIC-MEMORY.md` | Design note: the record of the past (the artifact `episodes-01`). |
 | `MESSAGES-AND-SPEECH-ACTS.md` | Design note: messages as acts. |
-| `BELIEF-LEDGER.md` | What a belief is in Faber, how the prompt changes with beliefs (opt-in), and scenarios 39 to 42. |
+| `BELIEF-LEDGER.md` | What a belief is in Faber, the words of the prompt on beliefs (in the default since 0.53.0), and scenarios 39 to 42. |
 | `FABER-AND-MINIMAL-HARNESSES.md` | Design note (draft): Faber against a minimal harness such as Freehand; the properties of an agent, the versions, the hypotheses. |
 | `examples/` | Two sessions read step by step: remembering the past, and reading speech acts. |
 
@@ -43,7 +43,7 @@ bash run.sh scenario 28 EpisodicDemo       # a feature scenario, 1 to 39, with i
 bash baseline.sh FR3                       # a battery of runs; logs and summary in logs/baseline-<name>-<date>-<time>/
 ```
 
-The default agent is `front`. The control without the record of the past is m3: `JAVA_TOOL_OPTIONS=-Dfaber.episodes=off`, or a battery entry that ends in ` +m3`.
+The default agent is `front` with the list of beliefs; without the list: `-Dfaber.beliefs=off`, or ` +no-beliefs`. The control without the record of the past is m3: `JAVA_TOOL_OPTIONS=-Dfaber.episodes=off`, or a battery entry that ends in ` +m3`.
 
 ## Where things are
 

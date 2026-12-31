@@ -149,7 +149,7 @@ public class AgentArchitecture {
 	/** With -Dfaber.closereason=on: the reason of each closing, by goal, and what the last turn closed ({goal, status, reason}), shown in ONGOING INTENTIONS in the turn after. */
 	private final java.util.Map<String, String> closingReasons = new java.util.HashMap<>();
 	private java.util.List<String[]> closedLastTurn = new java.util.ArrayList<>();
-	/** What the agent holds true now (-Dfaber.beliefs=list); empty and never shown otherwise. */
+	/** What the agent holds true now (the list of beliefs); empty and never shown with -Dfaber.beliefs=off. */
 	private final Beliefs beliefs = new Beliefs();
 	public java.util.List<Beliefs.Belief> beliefsHeld() { return beliefs.held(); }
 	
@@ -192,7 +192,6 @@ public class AgentArchitecture {
 	public static record CycleResult(
 			long cycleNumber, 
 			List<Percept> senseResult,
-			String stateOfMind,
 			PlanResult planResult, 
 			ActResult actResult,
 			LlmCallResult llmCallResult) {
@@ -594,7 +593,7 @@ public class AgentArchitecture {
 	public int pendingOperationCount() { return mechanicalLog == null ? 0 : mechanicalLog.pendingCount(); }
 
 	public CycleResult getLastCycleResult() {
-		return new CycleResult(nextCycleToRun, currentPercepts, this.getFullStateOfMind(), currentPlanResult, currentActResult, currentLLMCallResult);
+		return new CycleResult(nextCycleToRun, currentPercepts, currentPlanResult, currentActResult, currentLLMCallResult);
 	}
 
 	/**
@@ -671,7 +670,8 @@ public class AgentArchitecture {
 		return active;
 	}
 
-	private String getFullStateOfMind() {
+	/** The goals, the beliefs and the mental flow state, for the log. Only the thread of the agent calls it, at the end of a cycle: until 0.52.0 it was part of the last cycle's result, which a scenario reads from its own thread, and a change of the list in that moment could end the scenario. */
+	String mindForLog() {
 		StringBuffer sb = new StringBuffer("");
 		sb.append("[ONGOING INTENTIONS]\n").append(ongoingIntentionsBlock()).append("\n").append(beliefs.block());
 		sb.append("[" + MentalFlowTerms.label() + "]\n").append(stateOfMind.current()).append("\n");

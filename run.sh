@@ -12,9 +12,10 @@
 #   bash run.sh example [more arguments]     the counter example
 #   bash run.sh tictactoe [arguments]        tic-tac-toe: the agent plays O against a scripted person, on a shared board (--games=3 --opponent=sloppy ...)
 #   bash run.sh scenario N [variant] [more arguments]   feature scenario N (1 to 42; 14 to 28 are the stress tests of the notes and of provenance: see NotesScenario), e.g.  scenario 5 NoInitialPlan
+#   (scenario 40 TwoMeals also takes --orders=shown: the two services show what is ordered)
 # more arguments (all optional): --model=ID --max-seconds=N --quiet-stop=off --quiet-cycles=N --quiet-seconds=N
 set -e; cd "$(dirname "$0")"
-usage() { sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
+usage() { sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
 case "${1:-}" in
   inbox)  case "${2:-}" in 1|2|3|4|5) ;; *) echo "inbox takes a request number from 1 to 5" >&2; usage ;; esac; req=$2; shift 2; main=faber.cases.inbox.InboxAssistant; name=inbox-$req; set -- --request=$req "$@" ;;
   change) shift; main=faber.cases.inbox.InboxChange; name=change ;;

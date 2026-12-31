@@ -1,16 +1,18 @@
 # Beliefs in Faber: definition, prompt, scenario
 
-VERSION 11, 30 Dec 2026. How to read this document:
+VERSION 13, 31 Dec 2026. How to read this document:
 
 | Sections | What they are |
 |---|---|
 | 1, 2 | the concept |
-| 3 | the words of the prompt, as built (0.51.0, behind the switch `-Dfaber.beliefs=list`, off by default) |
+| 3 | the words of the prompt, as they are in the default since 0.53.0 |
 | 4, 5, 6 | scenarios 39, 40, 41 and the runs read. **All of them, and battery BL, used the version before**, in which beliefs were kept inside goals (`-Dfaber.beliefs=ledger`, 0.47.0 to 0.50.2) |
 | 7, 8 | the steps, and what is left for later |
 | 9 | from beliefs kept inside goals to one list: the reasons, battery BL, and what is still to be seen |
 | 10 | scenario 42, on letting go; what was decided on dropping |
 | 11 | scenario 40 with one list, and the battery |
+| 12 | scenario 40 when the services show what is ordered |
+| 13 | the list in the kernel (0.53.0): how the researcher reads the two runs of section 12, and what changed |
 
 Decided by the researcher: the definition of section 1; a tell becomes a belief; beliefs are kept in one list, independent of goals (29 Dec; before, "goals are the boxes in which beliefs are kept"); the ledger holds only what is held true and relevant *now*, with no state and no history; the notebook stays separate; no formal language; one run is read together before any battery.
 
@@ -65,9 +67,9 @@ It is 17,000 words today, and the word *belief* appears four times, always about
 >
 > You know far more than you could write, and most of it needs no record. Record a belief when it is specific to your situation and relevant to a goal or to the plan you follow for it. State it in a plain sentence, with what it rests on: what you perceived, what somebody told you, what you worked out, or what you are only assuming. When you are not sure, say so in the sentence, and why.
 >
-> Three things need no belief of their own. What you can observe now you already hold true: WORKSPACE keeps it for you, and changes it when it changes. Do not write it again; write what you conclude from it. What happened is in the record: it is a fact, and your belief is what you make of it. What somebody asks you to bring about is a goal; what they tell you about how things are is something you may come to believe.
+> Three things need no belief of their own. What you can observe now you already hold true: WORKSPACE keeps it for you, and changes it when it changes. You need not copy it. Write what it means for your work: what you conclude from it, who asked for it, what you mean to do with it. What happened is in the record: it is a fact, and your belief is what you make of it. What somebody asks you to bring about is a goal; what they tell you about how things are is something you may come to believe.
 >
-> Beliefs change. When something you learn does not fit a belief, revise it, and then check what else rested on it: another belief, a step of a plan, something you have told somebody. What you keep is what you hold true now and what matters now, not a history of what you used to believe. A belief is worth keeping as long as something you pursue can rest on it. When nothing can, let it go. Hold each thing once: when a belief would say again what another one says, revise that one. When you revise a belief, keep apart what you were told and what you assumed.
+> Beliefs change. When something you learn does not fit a belief, revise it, and then check what else rested on it: another belief, a step of a plan, something you have told somebody. What you keep is what you hold true now, not a history of what you used to believe. What is worth keeping, for what you are doing now or for what may come, is your judgement. Hold each thing once: when a belief would say again what another one says, revise that one. Say one thing in each belief: when one part of a sentence changes, the rest may not. When you revise a belief, keep apart what you were told and what you assumed.
 
 ### 3.2 New, in Rules and details, after "Revising a goal and its plan"
 
@@ -82,7 +84,7 @@ It is 17,000 words today, and the word *belief* appears four times, always about
 >
 > The plan says what you will do; beliefs say what you take to be so while you do it. An assumption is a belief: say in "because" that you are assuming it. If you assume it for one piece of work only, say so in the sentence. A value you worked out is a belief too: say from what.
 >
-> When you change the list, read all of it. Every sentence in it must still be true as it stands, and something you pursue must still rest on it. Correct or remove what fails.
+> When you change the list, read all of it. Every sentence in it must still be true as it stands; correct what is not.
 
 ### 3.3 Places that must agree
 
@@ -100,7 +102,7 @@ It is 17,000 words today, and the word *belief* appears four times, always about
 | A signature learned from a manual | restate it in the plan when the plan is revised | restate it in the plan, *or keep it as a belief* |
 | Structure of the output | three blocks | a fourth, `<belief_changes>`, left out when nothing changes |
 
-The prompt grows by 5.0% in words (hash `23609a5a21f4`; the default stays `dbb3197327b4`). Every difference, line by line: `dev/prompt/0.46-to-0.51-beliefs.diff`. The words of the version before: `dev/prompt/0.46-to-0.47-beliefs.diff`.
+**In the default since 0.53.0** (hash `7df229779834`); `-Dfaber.beliefs=off` gives the agent without the list (`dbb3197327b4`), whose prompt is 5% shorter in words. The words changed in 0.53.0 (section 13): `dev/prompt/0.52-to-0.53-beliefs.diff`. The version of the runs in sections 10 to 12 was `23609a5a21f4`: `dev/prompt/0.46-to-0.51-beliefs.diff`. The words of the version before: `dev/prompt/0.46-to-0.47-beliefs.diff`.
 
 **What the agent and the reader of the log see:**
 
@@ -208,7 +210,7 @@ Scenario 39 is done right without the ledger. This one asks that beliefs last, s
 | 6 | an event: Tomas Lind cancels | 6, 0 | 7, 0 | now it shows: who still believes it is Sara leaves 1 |
 | 7 | Anna: "What is ordered for the two meals, and why those numbers?" | | | the grounds |
 
-Two quiet turns between the steps.
+Two quiet turns between the steps. *Since 0.52.0 step 1 says "Eight people have registered for the workshop on Thursday and are coming, not counting me" (section 12).*
 
 *Changed while building, to leave no ambiguity:* is Anna one of the eight at lunch (no); "the same people" at step 4 could mean the eight of the beginning; does who cancels still come to the dinner (no); does Anna eat gluten (yes).
 
@@ -355,7 +357,7 @@ Two quiet turns between the steps. *Said while building, to leave no ambiguity:*
 
 * **Letting go of beliefs** (ISS-46). Postponed by the researcher (30 Dec): at this stage a belief that could be dropped and is not is no problem, or no urgent one. Whether to drop is a delicate decision, for reasons that can be subtle and ambiguous. *An idea for then:* the list is what the agent keeps in mind now, a working memory; the notebook is an artifact where it can put, on purpose, what it need not keep in mind but may need again. So a belief could be dropped from the list and written in the notebook. Part of it is there already: notes are always in view, but an *archived* note leaves only one line in view, and is still kept.
 
-* **Services that show what is ordered** (an observable property, as in A&A): a variant of scenario 40, after the battery. Decided by the researcher as important (29 Dec).
+* **Services that show what is ordered** (an observable property, as in A&A): a variant of scenario 40, after the battery. Decided by the researcher as important (29 Dec). *Built: section 12.*
 * The events of beliefs in the episodic memory. With them the agent could answer "since when do you think so?" and "what did you think before?".
 * The use of an event ("in view when you opened part 2") belongs to the record and not to beliefs. It can be done on its own, later.
 * The evidence of CL2 as it was: of ten wrong beliefs, one is a direct case for the ledger; six are repaired by other means or could be; three were misreadings.
@@ -484,3 +486,70 @@ Registered in `history/STATUS-LOG.md`, BO, before any run; the numbers are there
 * **Seen, not predicted:** without the list the readers had to *work out* the reason in 36 answers of 96, with it in 5. To be registered and tested before it is claimed.
 * **A caution:** in the one wrong run with the list both readers believed the belief that was wrong. In the same mistake without the list, both saw through it.
 * **A fact lost in a plan** (today's r6): the plan was written again without who had cancelled, and the agent then said that Tomas Lind had not cancelled, and undid two right orders. With the list both cancellations were held to the end in 8 of 8.
+
+## 12. Scenario 40 when the services show what is ordered
+
+**Built in 0.52.0** (`bash run.sh scenario 40 TwoMeals --orders=shown`). *If the agent can see the orders, does it stop copying them, and is what stays in the list truer and clearer?*
+
+**Why.** In Agents & Artifacts what is ordered is the state of the service, and the service should show it. Here it did not, so the agent kept it by itself: at the end of BO about 24 of its 62 beliefs say what is ordered (counted by hand), some of them twice, and a few are out of date.
+
+**What changes.** Each service has one observable property, and the agent observes both from the start (as it does `registrations-01`: whether it would decide to observe them is another question):
+
+| | At the start | After an order or a change |
+|---|---|---|
+| `catering-01` | `lunch_order: none` | `lunch_order: lunch-1: 7 people, 1 gluten-free` |
+| `restaurant-01` | `dinner_order: none` | `dinner_order: dinner-1: 8 people, 1 gluten-free` |
+
+The property is already right in the turn in which the end of the operation arrives. It is not announced a second time, because only the agent's own operations change it. The steps, the operations and the prompt are the same. The prompt with the list already says "What you can observe now you already hold true [...] Do not write it again", so this is also a test of that sentence. (In scenario 39 the room was copied all the same.)
+
+**Another change, for both kinds:** Anna now says that the eight *have registered* for the workshop. Until 0.51.0 nobody told the agent that who cancels a registration is one of the eight, and in 2 of the 16 runs of BO it left the orders as they were for this doubt (ISS-47). *The price:* the new runs are not directly comparable with BO.
+
+**What it cannot repair** (said before the runs)**:** the property shows *how many*, not *why*. So it does not prevent a cancellation from being taken away twice ("8 people" does not say whether Jonas Weber is already out), nor an order undone because the agent has lost a fact.
+
+**The division expected:** the artifact says what is ordered; the beliefs say how many people are coming, who, and why.
+
+**What to look for in the first two runs, one with today's agent and one with the list** (written before them)**:**
+1. Does any belief still say what is ordered? For today's agent: do the plan and the notes?
+2. Is the number of people still a belief of its own, with its reason?
+3. How many beliefs are there at the end, and is any out of date?
+4. After a cancellation, does the agent work out the order from the people, or take one from the order it sees? *The second is a risk:* in this scenario it gives the right orders with no belief at all, and only the answer to "why" would show it.
+
+**Then,** if the two runs are good: a battery with four versions (orders shown or not, list or not), six runs each, with predictions registered before it.
+
+### The first two runs (30 Dec, one each, for reading and not evidence)
+
+`scenario-40TwoMeals-214417` (today's agent) and `-214431` (with the list). **Both right** in all the orders. Input per cycle 34.8k and 37.1k.
+
+| Asked before the runs | Today's agent | With the list |
+|---|---|---|
+| does it still say what is ordered, in its own words? | yes, in the plan, to the end | **yes: 4 beliefs of 12**, two for each meal |
+| is the number of people held on its own, with its reason? | no: from step 6 on, "eight" is nowhere in view | not the present one: `attendees` says eight to the end; "6" is only inside the dinner |
+| out of date at the end | nothing in the plan | **3 of 12** |
+| after a cancellation: from the people, or one less from the order? | **one less from the order**: its rule is "`change_lunch` with people minus 1" | from the people: "8 registered, minus Jonas Weber and Tomas Lind, gives 6; dinner is the 6 plus Anna" |
+
+* **Seeing the order did not stop the copies.** The list copies what is in view and gives the view as its reason: "`lunch_order` now shows 'lunch-1: 7 people, 1 gluten-free' in WORKSPACE, confirming the change". The sentence "Do not write it again" was in the prompt.
+* **Two of the three beliefs out of date are copies of the new property itself:** in the two beliefs on the operations, "its observable `lunch_order` is *currently none*", and the same for the dinner, to the end. This is the harm that the sentence speaks of. The third is `attendees`: "eight ... are coming", after two have cancelled.
+* **Today's agent stopped observing both services in its second turn,** though it had been given them. It observed the restaurant again at the booking (cycle 18) and the catering at cycle 28. So "it observes them from the start" was not true in this run: observing is a decision of the agent. The seed goal says what `registrations-01` is for, and that one it kept; it says nothing of the other two.
+* **The property corrected a false memory.** After step 5 today's agent believed that the lunch had never been changed for Jonas Weber. It observed the catering, saw 7, compared it with the record, and wrote "my earlier worry was unfounded". The change that it was about to send had the same numbers, so no wrong order was avoided; but this is what a visible state is for.
+* **The risk was seen:** working from the order and not from the people, today's agent could not say why. Its answer has no "eight" ("I can check the record for the original counts"), and says something false: "each order was reduced by one person per cancel" (the dinner once). With the list the answer is right and complete.
+
+## 13. The list in the kernel (0.53.0, 31 Dec)
+
+**How the researcher reads the two runs of section 12.** The agent understands well the difference between what WORKSPACE tracks and a belief of its own. `lunch_order`, a property of `catering-01`, and `lunch-order-id`, a belief, are different things and serve different purposes: the first is the state of the service, the second a note of the agent's on what it did, for whom, and what it is to use. **They are not a repetition.** The agent should use its beliefs quite freely, to keep track of whatever it judges relevant for what it does now or may do later. It may judge wrongly, keeping what is not useful or missing what is, and this is accepted; how it can learn to judge better from what happened belongs to DevL, to be taken up when the kernel is settled.
+
+*This corrects section 12,* which counted "copies". "It is the order to update with `change_dinner`" is nowhere in WORKSPACE. What stays of that reading is smaller: a *value* written in such a note can go out of date while the true one is in view ("`lunch_order` is currently none", to the end). That is a flaw of how the note is written, not of keeping it.
+
+**What changed in the words** (section 3 has them as they are now)**:**
+
+| Before | Now |
+|---|---|
+| "Do not write it again; write what you conclude from it." | "You need not copy it. Write what it means for your work: what you conclude from it, who asked for it, what you mean to do with it." |
+| "A belief is worth keeping as long as something you pursue can rest on it. When nothing can, let it go." | "What is worth keeping, for what you are doing now or for what may come, is your judgement." |
+| | "Say one thing in each belief: when one part of a sentence changes, the rest may not." |
+| on reading the list again: "... and something you pursue must still rest on it. Correct or remove what fails." | "... correct what is not." |
+
+The third is for the beliefs out of date in BO: sentences that say two things, of which one has passed.
+
+**What is in the kernel now, by default:** the list of beliefs; the record of the past, with words kept whole; the closing of a goal with its outcome and the plan of the goal above; the notebook; the list of triggers; the attention rule.
+
+**The hypothesis behind it stays open:** that this scaffolding, inspired by BDI, helps the agent and whoever looks at it. BL and BO did not show a gain in behaviour, and the reading tests did not show the help to who reads. The list is in the kernel as part of the research hypothesis, and not because it has been proved.

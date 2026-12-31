@@ -320,7 +320,7 @@ public final class PlanResult {
     private final String narrationTag;        // the tag the model used for the narration (state_of_mind or mental_flow_state): the harness logs it when it is not the one the prompt in force asks for
     private final java.util.List<IntentionEntry> intentionChanges;
     private final java.util.List<ActionInfo> actions;
-    private final java.util.List<Beliefs.Change> beliefChanges;          // -Dfaber.beliefs=list; empty otherwise
+    private final java.util.List<Beliefs.Change> beliefChanges;          // empty with -Dfaber.beliefs=off
 
     private PlanResult(String stateOfMind, String narrationTag, java.util.List<IntentionEntry> intentionChanges,
                         java.util.List<ActionInfo> actions, java.util.List<Beliefs.Change> beliefChanges) {

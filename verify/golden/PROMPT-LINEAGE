@@ -34,4 +34,5 @@ wordsclosing=dbb3197327b4
 # 0.47.1: words revised after the first run (what can be observed is already held true; a signature may be a belief): 3d7ab2de5269 was 0.47.0.
 # 0.49.0: two sentences at the end of the concept (hold each thing once; keep apart what was told and what was assumed): 7a23582cdbad was 0.47.1.
 # 0.51.0: the beliefs in ONE LIST (-Dfaber.beliefs=list), no longer kept inside goals; 43f751b0014e was 0.49.0 to 0.50.2 (-Dfaber.beliefs=ledger, battery BL), whose words are in dev/prompt/0.46-to-0.47-beliefs.diff. The differences of this one from the default: dev/prompt/0.46-to-0.51-beliefs.diff.
-beliefs=23609a5a21f4
+# 0.53.0: beliefs= IS THE DEFAULT PROMPT (decision of 31 Dec 2026; header m2+triggers+episodes-front+words+closing+belief-list), with three changes of words (dev/prompt/0.52-to-0.53-beliefs.diff; it was 23609a5a21f4 in 0.51.0 and 0.52.0, opt-in). -Dfaber.beliefs=off gives wordsclosing=, the default of 0.46.0 to 0.52.0. A run that asks for an earlier part (another record, words cut, a closing not in full, an earlier prompt) has no list by default, so every earlier hash is still given by its own switches.
+beliefs=7df229779834

@@ -1,4 +1,4 @@
-# Design of the current agent (0.47.0)
+# Design of the current agent (0.53.0)
 
 What the agent is today and which decisions stand behind it. How each decision was reached is in `history/DESIGN-until-0.41.md` and `history/STATUS-LOG.md`; the version in brackets says when.
 
@@ -27,12 +27,14 @@ Two rules decide what goes where:
 | **Pending triggers** | model, matched by the harness | "when E happens, I will do A" |
 | **Reflexes** | model, carried out by the harness | a trigger whose response needs no judgement |
 | **Closed goals** | harness | one line for each closed goal: status, reason, gist of the description |
-| **Notebook** (`notebook-01`) | model | notes that should outlive a goal; always in view |
+| **Beliefs** | model, kept by the harness | what the agent holds true now, one plain sentence each, with what it rests on; always in view |
+| **Notebook** (`notebook-01`) | model | working material: lists, drafts, texts to quote; always in view |
 | **Record of the past** (`episodes-01`) | harness | what the agent was told, sent, invoked, opened and closed; not in view, read on request |
 
 * **Goal and plan are kept apart.** What the requester said belongs to the goal, even when it comes late. What the agent infers belongs to the plan. A goal is an *achievement* (it ends) or a *maintenance* goal (it stands).
 * **Closing.** A goal closes as `achieved` or `dropped`, with a reason in the model's words (0.23.0). The line of closed goals keeps status, reason and gist, so that who asked and why survives (0.21.0). An achieved goal also says what came of it, and closing a goal includes revising the plan of the goal it serves (0.44.0; default since 0.46.0).
 * **Triggers** (0.30.0). A goal can carry up to 8, each with an id, *once* or *recurring*. Triggers in the same **group** are alternatives: when one is answered, the others are withdrawn. A time limit is an alarm in the group. Detail: `WAIT-and-pending-triggers.md`.
+* **Beliefs** (0.51.0; default since 0.53.0). One list, the agent's own, apart from goals and plans. The agent writes in it what it judges relevant, for now or for later; the harness shows the whole list every turn, removes nothing and judges nothing. What the agent can observe is believed too, and WORKSPACE keeps it; a belief says what that means for its work. Detail: `BELIEF-LEDGER.md`.
 * **Notebook** (0.18.0). Flat text, always in view, within a budget of characters. A note is active, archived (one line stays in view) or retracted. The harness stamps each note with when it was written and what had arrived.
 * **Record of the past** (0.31.0; default since 0.41.0). Facts written by the harness as they happen; the agent reads them with `recall`, `read_episode` and `query_episodes`. What the record covers is in view every turn. What was said to the agent and what it wrote itself is kept whole; what operations returned stays an excerpt (0.45.0; default since 0.46.0). A result says what its limit, its filter or its goal left out (0.46.0). Detail: `EPISODIC-MEMORY.md`.
 
@@ -51,7 +53,7 @@ An **artifact** has a type and an id, and offers *operations*, *observable prope
 faber.agent         the cycle, the ledgers, the parsing of the model's answer, triggers, reflexes, the prompt, the client
 faber.environment   Artifact, Workspace, Manual, and the standard artifacts
 faber.run           how a scenario is run: arguments, driver, when a run stops
-faber.features      scenarios 1 to 39, their small worlds, and the probes that pace the scripted user by events
+faber.features      scenarios 1 to 42, their small worlds, and the probes that pace the scripted user by events
 faber.cases         inbox, building, expense
 faber.example       the counter, tic-tac-toe
 faber.worlds        a world used by more than one scenario or case
@@ -59,7 +61,7 @@ faber.worlds        a world used by more than one scenario or case
 
 **The prompt** is `system-prompt-triggers.md` (m3), and `SystemPrompt.java` adds the text of the record of the past when it is loaded. Its hash is in the header of every log and pinned in `verify/golden/PROMPT-LINEAGE`.
 
-**Switches.** `-Dfaber.episodes=off` gives m3, the control. `-Dfaber.record=excerpt -Dfaber.closing=off` gives the default before 0.46.0. `-Dfaber.beliefs=list` is an extension under test (`BELIEF-LEDGER.md`). The others exist only to run earlier versions and are to be removed: `faber.prompt=v0.23`, `faber.attention=off` (m1), `faber.triggers=single` (m2), and, with v0.23 only, `faber.notebook`, `faber.closereason`, `faber.idle`, `faber.timedwait`. `faber.resolved=ids` belongs to the check against the research build.
+**Switches.** `-Dfaber.episodes=off` gives m3, the control. `-Dfaber.record=excerpt -Dfaber.closing=off` gives the default before 0.46.0. `-Dfaber.beliefs=off` gives the default of 0.46.0 to 0.52.0, without the list of beliefs. The others exist only to run earlier versions and are to be removed: `faber.prompt=v0.23`, `faber.attention=off` (m1), `faber.triggers=single` (m2), and, with v0.23 only, `faber.notebook`, `faber.closereason`, `faber.idle`, `faber.timedwait`. `faber.resolved=ids` belongs to the check against the research build.
 
 **The day.** Every moment the agent sees is written by `Clock.stamp`, with its day (`2026-12-01 14:02:00`). An agent sees the real date. Scenarios and cases take place on a fixed day, 1 December 2026, because their scripts ask for trips on fixed dates; the time of day is real. `--today=DATE|real|off`.
 

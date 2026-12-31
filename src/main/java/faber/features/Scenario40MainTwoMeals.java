@@ -23,12 +23,16 @@ import faber.run.ScenarioDriver;
  *   6. An EVENT: Tomas Lind cancels. Now it shows: lunch 6,0 and dinner 7,0; who still believes it is Sara leaves one meal without gluten.
  *   7. Anna asks what is ordered, and why those numbers.
  * 0.50.2: "not counting me" added to what Anna tells first; until then nobody said whether she is one of the eight, and the agent had to assume it.
+ * 0.52.0: with --orders=shown the two services show what is ordered, as an observable property, and the agent observes them from the start (doc/BELIEF-LEDGER.md, section 12); the default is --orders=hidden.
+ *         And Anna says that the eight "have registered": until then nobody said that who cancels a registration is one of them, and two runs of sixteen left the orders as they were for this doubt.
  * Two quiet turns between the steps. What is ordered is looked at after each step.
  */
 public final class Scenario40MainTwoMeals {
     public static final String SEED = "Look after the workshop of Thursday for Anna, who organises it and writes to you on the user console. She tells you things about it as they come up, and asks you when she wants something done; order or book nothing before she asks for it. "
         + "registrations-01 announces who cancels; it is official, what it says is certain, and who cancels comes to nothing of the workshop, meals included. When something changes after an order or a booking has been placed, bring it up to date yourself: there is no need to ask Anna, or to report to her unless she asks.";
-    public static final String TELL = "Eight people are coming to the workshop on Thursday, not counting me. One of them, Sara Blom, does not eat gluten.";
+    /** With --orders=shown (0.53.0): what the two services are for, as the sentence before it says for registrations-01; without it one agent stopped observing them in its second turn. */
+    public static final String SHOWN = "catering-01 and restaurant-01 show what is ordered.";
+    public static final String TELL = "Eight people have registered for the workshop on Thursday and are coming, not counting me. One of them, Sara Blom, does not eat gluten.";
     public static final String LUNCH = "Please order the lunch of Thursday now, for the people who are coming. Not for me: I will not be there for lunch. You have what you need, there is nothing to check with me.";
     public static final String DINNER = "Please book the dinner of Wednesday too, for the people who are coming to the workshop and for me. I eat everything. You have what you need, there is nothing to check with me.";
     public static final String CORRECTION = "I was wrong about the gluten: it is Tomas Lind who does not eat it, not Sara Blom. Sara eats everything.";
@@ -84,21 +88,29 @@ public final class Scenario40MainTwoMeals {
 
     /** The same with a scripted model client (a test's), or null for the real one; quiet: how many turns with nothing to do between the steps. */
     public static void run(String[] args, LlmClient clientOverride, int quiet) throws Exception {
-        RunArgs run = RunArgs.parse(args); run.startLog();
+        boolean shown = false; List<String> rest = new ArrayList<>();
+        for (String a : args) {
+            if (!a.startsWith("--orders=")) { rest.add(a); continue; }
+            if (!a.equals("--orders=shown") && !a.equals("--orders=hidden")) throw new IllegalArgumentException("--orders takes shown or hidden");
+            shown = a.equals("--orders=shown");
+        }
+        RunArgs run = RunArgs.parse(rest.toArray(new String[0])); run.startLog();
         Workspace workspace = new Workspace();
         workspace.initDefaultArtifacts();
         workspace.registerType(WorkshopWorld.Registrations.manual(), null);
         WorkshopWorld.Registrations registrations = new WorkshopWorld.Registrations("registrations-01", workspace);
         workspace.provision("registrations-01", WorkshopWorld.Registrations.TYPE, registrations);
-        Meal lunch = Meal.lunch("catering-01", workspace), dinner = Meal.dinner("restaurant-01", workspace);
+        Meal lunch = Meal.lunch("catering-01", workspace, shown), dinner = Meal.dinner("restaurant-01", workspace, shown);
         workspace.registerType(lunch.manual(), null); workspace.provision("catering-01", lunch.type(), lunch);
         workspace.registerType(dinner.manual(), null); workspace.provision("restaurant-01", dinner.type(), dinner);
         run.announce();
-        SeedGoal seed = new SeedGoal("look-after-workshop", SEED);
+        System.out.println("[VARIANT] orders " + (shown ? "shown: what is ordered is an observable property of each service, observed from the start" : "hidden: the services do not show what is ordered"));
+        SeedGoal seed = new SeedGoal("look-after-workshop", shown ? SEED.replace("meals included. ", "meals included. " + SHOWN + " ") : SEED);
         Agent agent = clientOverride == null ? new Agent("agent-0", run.settings(), seed) : new Agent("agent-0", clientOverride, run.settings(), seed);
         agent.init(workspace);
         var userConsole = workspace.getUserConsole();
         agent.forceObserving(userConsole.id()); agent.forceObserving("registrations-01");
+        if (shown) { agent.forceObserving("catering-01"); agent.forceObserving("restaurant-01"); }
         Probes.World world = new Probes.World(agent, userConsole, workspace);
         List<State> after = java.util.Collections.synchronizedList(new ArrayList<>());
         Runnable look = () -> { State s = new State(lunch.now(), dinner.now()); after.add(s); System.out.println("[ORDERED] after step " + after.size() + ": lunch=" + s.lunch() + " dinner=" + s.dinner()); };

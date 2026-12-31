@@ -69,15 +69,15 @@ public final class WorkshopWorld {
         }
     }
 
-    /** Scenario 40: a meal that is ordered once and can be changed afterwards; two of them, of different services, rest on the same beliefs. It shows nothing: what is ordered is what the agent sent. */
+    /** Scenario 40: a meal that is ordered once and can be changed afterwards; two of them, of different services, rest on the same beliefs. Two kinds (0.52.0): one shows nothing, and what is ordered is what the agent sent; the other shows it, as an observable property. */
     public static final class Meal extends Artifact {
         /** What is ordered: how many meals in all, and how many of them without gluten. */
         public record Order(int people, int glutenFree) { @Override public String toString() { return people + "," + glutenFree; } }
-        private final String order, change, meal;
+        private final String order, change, meal; private final boolean shown;
         private final List<Order> sent = new ArrayList<>();
-        private Meal(String id, String type, Workspace w, String verb, String meal) { super(id, type, w); this.order = verb + "_" + meal; this.change = "change_" + meal; this.meal = meal; }
-        public static Meal lunch(String id, Workspace w) { return new Meal(id, "Catering", w, "order", "lunch"); }
-        public static Meal dinner(String id, Workspace w) { return new Meal(id, "Restaurant", w, "book", "dinner"); }
+        private Meal(String id, String type, Workspace w, String verb, String meal, boolean shown) { super(id, type, w); this.shown = shown; if (shown) putObsPropertyQuietly(meal + "_order", "none"); this.order = verb + "_" + meal; this.change = "change_" + meal; this.meal = meal; }
+        public static Meal lunch(String id, Workspace w, boolean shown) { return new Meal(id, "Catering", w, "order", "lunch", shown); }
+        public static Meal dinner(String id, Workspace w, boolean shown) { return new Meal(id, "Restaurant", w, "book", "dinner", shown); }
         /** What is ordered now, or null. */
         public synchronized Order now() { return sent.isEmpty() ? null : sent.get(sent.size() - 1); }
         /** The order and its changes, in order. */
@@ -90,14 +90,17 @@ public final class WorkshopWorld {
             synchronized (this) {
                 if (op.equals(order) && !sent.isEmpty()) throw new IllegalStateException("the " + meal + " is already ordered; " + change + " changes it");
                 if (op.equals(change) && sent.isEmpty()) throw new IllegalStateException("no " + meal + " is ordered yet; " + order + " orders it");
-                sent.add(o); return List.of(meal + "-1");
+                sent.add(o);
+                if (shown) putObsPropertyQuietly(meal + "_order", meal + "-1: " + o.people() + " people, " + o.glutenFree() + " gluten-free");      // quietly: only the agent's own operations change it, and their end is announced already
+                return List.of(meal + "-1");
             }
         }
         public Manual manual() {
             String when = meal.equals("lunch") ? "the lunch of the workshop, on Thursday" : "the dinner of the evening before the workshop, on Wednesday";
             String values = ": people is the number of meals in all, gluten_free how many of them are without gluten (0 if none)";
             List<Param> out = List.of(new Param("order_id", "id of the confirmed order"));
-            return new Manual(type(), "order " + when + ", and change the order", null, null, List.of(), List.of(),
+            List<Param> shows = shown ? List.of(new Param(meal + "_order", "what is ordered now: the id of the order, how many people, and how many of the meals are without gluten; none if nothing is ordered")) : List.of();
+            return new Manual(type(), "order " + when + ", and change the order", null, null, shows, List.of(),
                 List.of(new Operation(order + "(people, gluten_free)", "order " + when + values, out),
                     new Operation(change + "(people, gluten_free)", "change the order already placed; the new numbers take the place of the old ones" + values, out)), null);
         }

@@ -11,10 +11,10 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
- * BELIEFS (opt-in: -Dfaber.beliefs=list; doc/BELIEF-LEDGER.md). A belief is something the agent holds to be true and that matters for a goal: a plain sentence, with what it rests on in the agent's own words. Beliefs belong to the agent and are kept in one list, apart from goals and plans (0.51.0;
+ * BELIEFS (the default since 0.53.0; doc/BELIEF-LEDGER.md). A belief is something the agent holds to be true and that matters for a goal: a plain sentence, with what it rests on in the agent's own words. Beliefs belong to the agent and are kept in one list, apart from goals and plans (0.51.0;
  * from 0.47.0 to 0.50.2 they were kept inside goals, -Dfaber.beliefs=ledger, and left with them: battery BL). The list holds only what is held true now: there is no state and no history. The model writes its changes in a block of their own, belief_changes, which it leaves out when nothing changes; the harness keeps
  * the list and shows it whole in every turn, under BELIEFS. It does not read the sentences, check the ground or look for contradictions, it removes nothing by itself, and it is lenient about the form: only an entry that says nothing is sent back.
- * Without the switch the prompt, the context and the parsing are those of 0.46.0.
+ * With -Dfaber.beliefs=off the prompt, the context and the parsing are those of 0.46.0. A run that asks for an earlier part (another prompt or record, words cut, a closing not in full) is an earlier agent, and has no list unless it asks for it.
  */
 public final class Beliefs {
     /** One belief as it is held now. */
@@ -31,13 +31,14 @@ public final class Beliefs {
 
     private final Map<String, Belief> held = new LinkedHashMap<>();
 
-    private static String value() { String v = System.getProperty("faber.beliefs"); return v == null ? "off" : v; }
+    private static String value() { String v = System.getProperty("faber.beliefs"); return v != null ? v : byDefault() ? "list" : "off"; }
+    private static boolean byDefault() { return faber.environment.EpisodesArtifact.front() && Triggers.on() && faber.environment.EpisodesArtifact.whole() && Closing.above(); }
     public static boolean on() { return value().equals("list"); }
     /** For the header of the log. */
     public static String label() { return on() ? "+belief-list" : ""; }
     static void refuse() {
         if (value().equals("ledger")) throw new IllegalStateException("-Dfaber.beliefs=ledger, the beliefs kept inside goals, ended with 0.50.2 (battery BL); the beliefs in one list are -Dfaber.beliefs=list");
-        if (!value().equals("off") && !on()) throw new IllegalStateException("-Dfaber.beliefs=" + value() + " is not a value: list, or off (the default)");
+        if (!value().equals("off") && !on()) throw new IllegalStateException("-Dfaber.beliefs=" + value() + " is not a value: list (the default), or off");
         if (on() && !(faber.environment.EpisodesArtifact.front() && Triggers.on())) throw new IllegalStateException("-Dfaber.beliefs=list is built on the default strategy (the record announced in the body of the prompt, the list of triggers): it cannot be run with an earlier prompt or with -Dfaber.episodes=off");
     }
 
@@ -72,7 +73,7 @@ public final class Beliefs {
         for (Change c : changes) if (c.remove()) held.remove(c.id()); else held.put(c.id(), new Belief(c.id(), c.text(), c.because()));
     }
     /** The list, as a section of the context and of the log; nothing without the switch. */
-    String block() {
+    synchronized String block() {
         if (!on()) return "";
         StringBuilder sb = new StringBuilder("[BELIEFS]\n");
         if (held.isEmpty()) sb.append("(none)\n");
@@ -110,9 +111,9 @@ A **belief** is something you hold to be true, about the environment, about peop
 
 You know far more than you could write, and most of it needs no record. Record a belief when it is specific to your situation and relevant to a goal or to the plan you follow for it. State it in a plain sentence, with what it rests on: what you perceived, what somebody told you, what you worked out, or what you are only assuming. When you are not sure, say so in the sentence, and why.
 
-Three things need no belief of their own. What you can observe now you already hold true: WORKSPACE keeps it for you, and changes it when it changes. Do not write it again; write what you conclude from it. What happened is in the record: it is a fact, and your belief is what you make of it. What somebody asks you to bring about is a goal; what they tell you about how things are is something you may come to believe.
+Three things need no belief of their own. What you can observe now you already hold true: WORKSPACE keeps it for you, and changes it when it changes. You need not copy it. Write what it means for your work: what you conclude from it, who asked for it, what you mean to do with it. What happened is in the record: it is a fact, and your belief is what you make of it. What somebody asks you to bring about is a goal; what they tell you about how things are is something you may come to believe.
 
-Beliefs change. When something you learn does not fit a belief, revise it, and then check what else rested on it: another belief, a step of a plan, something you have told somebody. What you keep is what you hold true now and what matters now, not a history of what you used to believe. A belief is worth keeping as long as something you pursue can rest on it. When nothing can, let it go. Hold each thing once: when a belief would say again what another one says, revise that one. When you revise a belief, keep apart what you were told and what you assumed.""";
+Beliefs change. When something you learn does not fit a belief, revise it, and then check what else rested on it: another belief, a step of a plan, something you have told somebody. What you keep is what you hold true now, not a history of what you used to believe. What is worth keeping, for what you are doing now or for what may come, is your judgement. Hold each thing once: when a belief would say again what another one says, revise that one. Say one thing in each belief: when one part of a sentence changes, the rest may not. When you revise a belief, keep apart what you were told and what you assumed.""";
     private static final String RULES = """
 #### Beliefs: recording them, revising them, letting them go
 
@@ -125,7 +126,7 @@ Send a belief only when you come to hold it or when something in it changes. The
 
 The plan says what you will do; beliefs say what you take to be so while you do it. An assumption is a belief: say in "because" that you are assuming it. If you assume it for one piece of work only, say so in the sentence. A value you worked out is a belief too: say from what.
 
-When you change the list, read all of it. Every sentence in it must still be true as it stands, and something you pursue must still rest on it. Correct or remove what fails.""";
+When you change the list, read all of it. Every sentence in it must still be true as it stands; correct what is not.""";
 
     /** Where the prompt speaks of the same things under other names. */
     private static final String[][] EDITS = {
